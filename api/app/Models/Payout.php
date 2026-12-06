@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Payout extends Model
 {
     protected $fillable = [
+        'payout_batch_id',
+        'orders_count',
         'order_id',
         'reservation_id',
         'restaurant_id',
@@ -28,6 +30,7 @@ class Payout extends Model
         'amount' => 'float',
         'response' => 'array',
         'attempts' => 'integer',
+        'orders_count' => 'integer',
         'disbursed_at' => 'datetime',
     ];
 
@@ -44,5 +47,17 @@ class Payout extends Model
     public function restaurant(): BelongsTo
     {
         return $this->belongsTo(Restaurant::class);
+    }
+
+    /** Release C: the weekly run this line belongs to (null for the old one-order payouts). */
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(PayoutBatch::class, 'payout_batch_id');
+    }
+
+    /** Release C: the orders a weekly line pays. */
+    public function paidOrders(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Order::class, 'payout_id');
     }
 }

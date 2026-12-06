@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Venyo Business - Payouts</title>
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/business.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/dashboard.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Outfit:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="dashboard-page">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo"><span class="v-letter">V</span>ENYO</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <i class="fa fa-tachometer"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="reservations.html" class="nav-item">
+                <i class="fa fa-calendar-check-o"></i>
+                <span>Reservations</span>
+            </a>
+            <a href="customers.html" class="nav-item">
+                <i class="fa fa-users"></i>
+                <span>CRM</span>
+            </a>
+            <a href="campaigns.html" class="nav-item">
+                <i class="fa fa-paper-plane"></i>
+                <span>Campaigns</span>
+            </a>
+            <a href="menu.html" class="nav-item">
+                <i class="fa fa-cutlery"></i>
+                <span>Menu</span>
+            </a>
+            <a href="slots.html" class="nav-item">
+                <i class="fa fa-clock-o"></i>
+                <span>Time Slots</span>
+            </a>
+            <a href="subscription.html" class="nav-item">
+                <i class="fa fa-diamond"></i>
+                <span>Subscription</span>
+            </a>
+            <a href="payouts.html" class="nav-item active">
+                <i class="fa fa-money"></i>
+                <span>Payouts</span>
+            </a>
+            <a href="promotions.html" class="nav-item">
+                <i class="fa fa-bullhorn"></i>
+                <span>Promotions</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fa fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="profile-progress" id="profile-progress">
+                <div class="progress-header">
+                    <span class="label">Profile Complete</span>
+                    <span class="percentage" id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <a href="logout.html" class="nav-item logout-link"><i class="fa fa-sign-out"></i><span>Logout</span></a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebar-toggle"><i class="fa fa-bars"></i></button>
+                <h1 class="page-title">Payouts</h1>
+            </div>
+            <div class="header-right">
+                <div class="notification-bell" id="notification-bell">
+                    <i class="fa fa-bell-o"></i>
+                    <span class="badge" id="notification-count" style="display: none;">0</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <style>
+                .po-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-bottom:18px; }
+                .po-card { background:#fff; border-radius:16px; padding:20px 22px; box-shadow:0 2px 12px rgba(0,0,0,.05); }
+                .po-big { font-size:34px; font-weight:800; color:#2d1030; margin:6px 0; }
+                .po-k { font-size:13px; color:#8a7d8f; text-transform:uppercase; letter-spacing:.08em; font-weight:700; }
+                .po-note { font-size:14px; color:#5e566b; line-height:1.7; }
+                .po-warn { background:#fff4e5; border:1px solid #ffd8a8; color:#8a4b00; border-radius:12px; padding:12px 16px; margin-bottom:16px; }
+            </style>
+
+            <div class="po-warn" id="po-account" style="display:none;">Your payout details are not complete, so we cannot send your money yet. Please complete them in <a href="settings.html">Settings</a>.</div>
+
+            <div class="po-grid">
+                <div class="po-card"><div class="po-k">Next payout</div><div class="po-big" id="po-total">-</div><div class="po-note" id="po-when">Loading...</div></div>
+                <div class="po-card"><div class="po-k">How your share is worked out</div><div class="po-note">Pre-order deposit: what the guest paid online, minus Venyo's commission on the pre-order total.<br>Points or vouchers a guest uses are paid by Venyo; your share does not change.<br>Paymob's card fee is not taken from you.<br><span id="po-waiting"></span></div></div>
+            </div>
+
+            <div class="section-header mt-4"><h3>In the next payout</h3><p class="section-subtitle">Bookings whose time passed before the cutoff, marked Completed or No-show.</p></div>
+            <div class="table-card"><div class="table-responsive"><table class="data-table">
+                <thead><tr><th>Date</th><th>Guest</th><th>Pre-order total</th><th>Paid online</th><th>Venyo commission</th><th>Your share</th><th>Booking</th></tr></thead>
+                <tbody id="po-body"><tr><td colspan="7" class="loading-skeleton">Loading...</td></tr></tbody>
+            </table></div></div>
+
+            <div class="section-header mt-4"><h3>Past payouts</h3></div>
+            <div class="table-card"><div class="table-responsive"><table class="data-table">
+                <thead><tr><th>Sent</th><th>Bookings</th><th>Amount</th><th>Reference</th><th>Status</th></tr></thead>
+                <tbody id="po-past"><tr><td colspan="5" class="loading-skeleton">Loading...</td></tr></tbody>
+            </table></div></div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/restaurant/auth.js"></script>
+    <script src="../shared/js/restaurant/profile-progress.js"></script>
+
+    <!-- Pusher for Real-Time Notifications -->
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+    <script src="../shared/js/restaurant/pusher-notifications.js"></script>
+
+    <script>
+        // Release C: weekly payouts (paid every Thursday at 1:00 PM; B181, B182).
+        $(document).ready(function () {
+            REST_AUTH.checkAccess();
+            $('#sidebar-toggle').on('click', function () { $('#sidebar').toggleClass('open'); });
+            var esc = function (v) { return $('<div>').text(v == null ? '' : String(v)).html(); };
+            var egp = function (n) { return 'EGP ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+            var day = function (iso) { return iso ? new Date(iso).toLocaleDateString('en-GB', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'short' }) : '-'; };
+            var when = function (iso) { return iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '-'; };
+
+            VENYO_API.get('/restaurant/payouts', null, true).done(function (res) {
+                var d = res.data, n = d.next;
+                $('#po-account').toggle(!d.payout_account_complete);
+                $('#po-total').text(egp(n.total));
+                $('#po-when').html('Sent <strong>' + when(n.send_at) + '</strong>. It reaches your account within 2 working days: by <strong>' + day(n.arrives_by) + '</strong>, at the latest ' + day(n.arrives_latest) + '.');
+                $('#po-waiting').text(d.waiting.count ? d.waiting.count + ' paid pre-order(s) for later bookings (' + egp(d.waiting.total) + ') will be paid after their booking time passes.' : '');
+
+                var $b = $('#po-body').empty();
+                if (!n.lines.length) { $b.html('<tr><td colspan="7">Nothing in the next payout yet.</td></tr>'); }
+                $.each(n.lines, function (_, l) {
+                    $b.append('<tr><td>' + esc(l.date) + '</td><td>' + esc(l.guest) + ' · ' + l.guests + ' guests</td><td>' + egp(l.total) + '</td><td>' + egp(l.paid_online) + '</td><td>' + egp(l.venyo) + '</td><td><strong>' + egp(l.share) + '</strong></td><td>' + esc(l.booking_status) + '</td></tr>');
+                });
+
+                var $p = $('#po-past').empty();
+                if (!d.past.length) { $p.html('<tr><td colspan="5">No payouts yet.</td></tr>'); }
+                $.each(d.past, function (_, p) {
+                    $p.append('<tr><td>' + when(p.date) + '</td><td>' + p.orders + '</td><td><strong>' + egp(p.amount) + '</strong></td><td>' + esc(p.reference || '-') + '</td><td>' + esc(p.status) + '</td></tr>');
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

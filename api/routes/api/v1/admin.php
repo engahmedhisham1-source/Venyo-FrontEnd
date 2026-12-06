@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\Admin\BannerController;
 use App\Http\Controllers\Api\V1\Admin\FaqController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\CampaignAdminController;
+use App\Http\Controllers\Api\V1\Admin\PayoutAdminController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -135,6 +136,14 @@ Route::middleware(['auth:sanctum', 'only.admin'])->group(function () {
     // Release B: campaigns, credits and leads
     Route::get('campaigns/overview', [CampaignAdminController::class, 'overview']);
     Route::post('campaigns/resume/{restaurantId}', [CampaignAdminController::class, 'resume'])->whereNumber('restaurantId');
+    // Release C: weekly payouts to restaurants (every Thursday)
+    Route::get('payouts', [PayoutAdminController::class, 'index']);
+    Route::get('payouts/batches/{id}', [PayoutAdminController::class, 'batch'])->whereNumber('id');
+    Route::post('payouts/batches/{id}/pause', [PayoutAdminController::class, 'pause'])->whereNumber('id');
+    Route::post('payouts/batches/{id}/resume', [PayoutAdminController::class, 'resume'])->whereNumber('id');
+    Route::get('payout-settings', [PayoutAdminController::class, 'settings']);
+    Route::put('payout-settings', [PayoutAdminController::class, 'updateSettings']);
+
     Route::get('campaign-settings', [CampaignAdminController::class, 'settings']);
     Route::put('campaign-settings', [CampaignAdminController::class, 'updateSettings']);
     Route::get('credit-packages', [CampaignAdminController::class, 'packages']);

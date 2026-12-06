@@ -25,6 +25,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('campaigns:send')->everyMinute()->withoutOverlapping();
         // Release B: retry restaurant payouts that failed, and e-mail Venyo about unpaid ones
         $schedule->command('payouts:retry')->everyTenMinutes()->withoutOverlapping();
+        // Release C: weekly payouts. Closes the week every Thursday at 12:00 PM and sends at 1:00 PM (Cairo).
+        $schedule->command('payouts:weekly')->everyMinute()->withoutOverlapping();
         // update promotion status every minute
         $schedule->command('promotions:update-status')->everyMinute();
         // Owner 1-hour reminders (Check every minute, dispatched to queue)
