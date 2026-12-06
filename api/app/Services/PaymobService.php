@@ -466,24 +466,9 @@ class PaymobService
             return $transaction;
         });
 
-        // Once the payment has settled and committed, disburse the restaurant's
-        // 60% share immediately (i.e. at booking + payment time — funded by the
-        // 70% collected online). Runs AFTER commit so we never hold DB locks
-        // during the outbound Paymob disbursement call. Idempotent & non-blocking:
-        // a payout problem must never break the payment callback response.
-        if ($success && $transaction->payable_type === 'order' && $transaction->status === 'success') {
-            try {
-                $order = \App\Models\Order::find($transaction->payable_id);
-                if ($order && $order->payment_status === 'paid') {
-                    app(\App\Services\PayoutManager::class)->payoutForOrder($order);
-                }
-            } catch (\Throwable $e) {
-                Log::channel('billing')->error('Payout trigger error on pre-order payment', [
-                    'order_id' => $transaction->payable_id,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-        }
+        // Release C (B181, B182): the restaurant's share is no longer sent the moment the deposit
+        // is paid. It is collected into the weekly payout (WeeklyPayoutService), closed every
+        // Thursday at 12:00 PM and sent at 1:00 PM.
 
         return $transaction;
     }

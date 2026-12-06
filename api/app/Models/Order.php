@@ -22,7 +22,8 @@ class Order extends Model
         'restaurant_share',
         'paid_at',
         'payment_transaction_id',
-        'refund_policy_accepted'
+        'refund_policy_accepted',
+        'payout_id',
     ];
 
     protected $casts = [

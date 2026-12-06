@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\Restaurant\PaymentController;
 use App\Http\Controllers\Api\V1\Restaurant\CrmController;
 use App\Http\Controllers\Api\V1\Restaurant\CampaignController;
 use App\Http\Controllers\Api\V1\Restaurant\CreditController;
+use App\Http\Controllers\Api\V1\Restaurant\PayoutController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -154,6 +155,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [CreditController::class, 'index']);
         Route::post('topup', [CreditController::class, 'topup'])->middleware('throttle:20,1');
     });
+
+    // Release C: weekly payouts (what Venyo owes this restaurant, paid every Thursday)
+    Route::get('payouts', [PayoutController::class, 'index']);
 
     // Subscriptions & Plans
     Route::get('plans', [SubscriptionController::class, 'plans']);

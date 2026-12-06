@@ -181,11 +181,6 @@ class ReservationController extends BaseController
         // Keep stored notification payloads in sync so Accept/Reject hide after action.
         $this->syncReservationCreatedNotificationStatus($request->user(), $reservation, $newStatus);
 
-        // Safety net: the restaurant's 60% share is normally disbursed at booking +
-        // payment time (see PaymobService::processCallback). This completion-time
-        // call is an idempotent retry that only re-attempts orders whose payout was
-        // previously skipped/failed (e.g. payout account added after payment).
-        // Never blocks the status update if the payout provider has an issue.
         if ($newStatus === 'completed') {
             // Release A (CRM): the diner becomes a guest of this restaurant (never blocks the status change).
             try {
@@ -197,15 +192,8 @@ class ReservationController extends BaseController
                 ]);
             }
 
-            try {
-                app(\App\Services\PayoutManager::class)->payoutForReservation($reservation);
-            } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::channel('billing')
-                    ->error('Payout trigger error on reservation completion', [
-                        'reservation_id' => $reservation->id,
-                        'error' => $e->getMessage(),
-                    ]);
-            }
+            // Release C: no payout here any more. A completed booking's deposit share is paid in the
+            // weekly payout (every Thursday; see WeeklyPayoutService).
         }
 
         // Notify Customer. No email for "no_show" (the diner did not come) and none for

@@ -50,12 +50,18 @@ class RetryPayouts extends Command
             if (str_starts_with((string) $payout->status_description, PayoutManager::UNCONFIRMED)) {
                 continue;
             }
-            $order = Order::find($payout->order_id);
-            if (!$order || $order->payment_status !== 'paid') {
-                continue;
-            }
             try {
-                $result = $manager->payoutForOrder($order);
+                if ($payout->payout_batch_id) {
+                    // Release C: a weekly line (one restaurant, many orders).
+                    $result = $manager->sendBatchPayout($payout);
+                } else {
+                    // An old one-order payout from before Release C.
+                    $order = Order::find($payout->order_id);
+                    if (!$order || $order->payment_status !== 'paid') {
+                        continue;
+                    }
+                    $result = $manager->payoutForOrder($order);
+                }
                 if ($result && in_array($result->status, ['success', 'pending'], true)) {
                     $paid++;
                 } elseif ($result && $result->status === 'skipped') {
@@ -106,7 +112,9 @@ class RetryPayouts extends Command
 
         $lines = $unpaid->map(function (Payout $p) {
             return '- ' . ($p->restaurant->name_en ?? ('Restaurant #' . $p->restaurant_id))
-                . ': ' . number_format((float) $p->amount, 2) . ' EGP (order #' . $p->order_id . ', tries: ' . $p->attempts . ')'
+                . ': ' . number_format((float) $p->amount, 2) . ' EGP ('
+                . ($p->payout_batch_id ? 'weekly payout, ' . $p->orders_count . ' orders' : 'order #' . $p->order_id)
+                . ', tries: ' . $p->attempts . ')'
                 . "\n  Reason: " . mb_substr((string) $p->status_description, 0, 200)
                 . (str_starts_with((string) $p->status_description, PayoutManager::UNCONFIRMED)
                     ? "\n  CHECK THIS ONE BY HAND in the Paymob Payouts dashboard: Paymob did not answer, so the website will NOT send it again by itself."

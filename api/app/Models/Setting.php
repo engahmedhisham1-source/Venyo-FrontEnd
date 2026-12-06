@@ -33,6 +33,11 @@ class Setting extends Model
      */
     public const MIN_DEPOSIT_PERCENT = 7.5;
 
+    /** Release C: weekly payouts (B181, B182). Day of the week: 0 = Sunday ... 4 = Thursday. */
+    public const PAYOUT_WEEKDAY = 'payout_weekday';
+    public const PAYOUT_CUTOFF_TIME = 'payout_cutoff_time';
+    public const PAYOUT_SEND_TIME = 'payout_send_time';
+
     private const CACHE_KEY = 'venyo_settings_map';
 
     protected $fillable = ['key', 'value'];
@@ -86,5 +91,30 @@ class Setting extends Model
     public static function minDepositPercent(): float
     {
         return static::commissionPercent();
+    }
+
+    /** Release C: payout day (0 = Sunday ... 6 = Saturday). Default Thursday. */
+    public static function payoutWeekday(): int
+    {
+        $day = (int) static::getValue(self::PAYOUT_WEEKDAY, 4);
+
+        return ($day >= 0 && $day <= 6) ? $day : 4;
+    }
+
+    /** Release C: the cutoff time on payout day, "HH:MM" in Cairo time. Default 12:00. */
+    public static function payoutCutoffTime(): string
+    {
+        return static::validTime(static::getValue(self::PAYOUT_CUTOFF_TIME, '12:00'), '12:00');
+    }
+
+    /** Release C: the time the payouts are sent on payout day, "HH:MM" in Cairo time. Default 13:00. */
+    public static function payoutSendTime(): string
+    {
+        return static::validTime(static::getValue(self::PAYOUT_SEND_TIME, '13:00'), '13:00');
+    }
+
+    private static function validTime($value, string $fallback): string
+    {
+        return preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) $value) ? (string) $value : $fallback;
     }
 }

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payouts | Venyo Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="../shared/css/admin/admin.css">
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>Venyo<span>.</span></h1><small>Admin Panel</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="index.html"><i class="fa fa-chart-pie"></i> Dashboard</a>
+                    <a href="analytics.html"><i class="fa fa-chart-line"></i> Analytics</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Users</div>
+                    <a href="users.html"><i class="fa fa-users"></i> Customers</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Restaurants</div>
+                    <a href="restaurant-management.html"><i class="fa fa-store"></i> Restaurant Management</a>
+                    <a href="reservations.html"><i class="fa fa-calendar-check"></i> Reservations</a>
+                    <a href="reviews.html"><i class="fa fa-star"></i> Reviews</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Marketing</div>
+                    <a href="marketing.html"><i class="fa fa-images"></i> Homepage Banners</a>
+                    <a href="promotions.html"><i class="fa fa-bullhorn"></i> Master Promotions</a>
+                    <a href="faqs.html"><i class="fa fa-circle-question"></i> FAQs</a>
+                    <a href="campaigns.html"><i class="fa fa-paper-plane"></i> Campaigns &amp; Credits</a>
+                    <a href="leads.html"><i class="fa fa-handshake"></i> Leads</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Billing</div>
+                    <a href="billing.html"><i class="fa fa-file-invoice-dollar"></i> Billing Management</a>
+                    <a href="plans.html"><i class="fa fa-tags"></i> Plans</a>
+                    <a href="payouts.html" class="active"><i class="fa fa-money-bill-transfer"></i> Payouts</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="lookups/areas.html"><i class="fa fa-map-marker-alt"></i> Areas</a>
+                    <a href="lookups/cuisines.html"><i class="fa fa-utensils"></i> Cuisines</a>
+                    <a href="lookups/restaurant-types.html"><i class="fa fa-building"></i> Restaurant Types</a>
+                    <a href="lookups/facilities.html"><i class="fa fa-wifi"></i> Facilities</a>
+                    <a href="settings.html"><i class="fa fa-sliders"></i> Settings</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Other</div>
+                    <a href="contact-messages.html"><i class="fa fa-envelope"></i> Contact Messages</a>
+                    <a href="activity-log.html"><i class="fa fa-history"></i> Activity Log</a>
+                    <a href="profile.html"><i class="fa fa-user-circle"></i> My Profile</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="admin-avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <div class="name" id="admin-name">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div><button class="btn-logout" id="btn-logout"><i class="fa fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1 class="page-title">Payouts</h1>
+                <div class="header-actions"><button class="btn btn-secondary btn-sm" id="btn-refresh"><i class="fa fa-sync-alt"></i> <span>Refresh</span></button></div>
+            </header>
+
+            <div class="admin-content">
+                <style>
+                    .vx-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:18px; }
+                    .vx-box { background:#fff; border-radius:14px; padding:14px 16px; box-shadow:0 2px 10px rgba(0,0,0,.05); }
+                    .vx-box .v { font-size:24px; font-weight:800; color:#2d1030; }
+                    .vx-box .k { font-size:12px; color:#8a7d8f; }
+                    .vx-box .s { font-size:12px; color:#5f2265; margin-top:4px; }
+                    .vx-table { width:100%; border-collapse:collapse; font-size:14px; }
+                    .vx-table th { text-align:left; font-size:12px; color:#8a7d8f; padding:8px 10px; border-bottom:1px solid #eee; white-space:nowrap; }
+                    .vx-table td { padding:9px 10px; border-bottom:1px solid #f3eff5; vertical-align:top; }
+                    .vx-card { margin-bottom:18px; }
+                    .vx-note { font-size:12px; color:#8a7d8f; line-height:1.6; margin-top:6px; }
+                    .vx-warn { background:#fff4e5; border:1px solid #ffd8a8; color:#8a4b00; border-radius:12px; padding:12px 16px; margin-bottom:14px; line-height:1.6; }
+                    .vx-ok { color:#1c7c3a; font-weight:700; } .vx-bad { color:#b91c1c; font-weight:700; }
+                    .vx-row { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+                </style>
+
+                <div class="vx-grid">
+                    <div class="vx-box"><div class="v" id="p-total">-</div><div class="k" id="p-total-k">Due this payout day</div><div class="s" id="p-lines">-</div></div>
+                    <div class="vx-box"><div class="v" id="p-venyo">-</div><div class="k">Venyo kept (commission)</div></div>
+                    <div class="vx-box"><div class="v" id="p-held">-</div><div class="k">Restaurants on hold</div><div class="s">Paid in a later week</div></div>
+                    <div class="vx-box"><div class="v" id="p-balance">-</div><div class="k">Paymob Payouts balance now</div><div class="s" id="p-failed">-</div></div>
+                </div>
+
+                <div class="vx-warn" id="p-instructions">Loading...</div>
+
+                <div class="data-card vx-card">
+                    <div class="data-card-header"><h3 class="data-card-title" id="p-title">This week</h3>
+                        <div class="header-actions"><button class="btn btn-secondary btn-sm" id="btn-pause" style="display:none;"><i class="fa fa-pause"></i> Pause this week</button><button class="btn btn-primary btn-sm" id="btn-resume" style="display:none;"><i class="fa fa-play"></i> Resume</button></div></div>
+                    <div class="data-card-body"><div class="table-responsive">
+                        <table class="vx-table"><thead><tr><th>Restaurant</th><th>Account</th><th>Bookings</th><th>Paid online</th><th>Venyo kept</th><th>Restaurant due</th><th>Status</th></tr></thead><tbody id="p-body"><tr><td colspan="7">Loading...</td></tr></tbody></table>
+                    </div></div>
+                </div>
+
+                <div class="data-card vx-card">
+                    <div class="data-card-header"><h3 class="data-card-title">On hold</h3></div>
+                    <div class="data-card-body"><div class="table-responsive">
+                        <table class="vx-table"><thead><tr><th>Restaurant</th><th>Bookings</th><th>Due</th><th>Why</th></tr></thead><tbody id="h-body"></tbody></table>
+                        <p class="vx-note">A restaurant without complete payout details (Restaurant Details, Payout tab) is paid in the first week after it completes them.</p>
+                    </div></div>
+                </div>
+
+                <div class="data-card vx-card">
+                    <div class="data-card-header"><h3 class="data-card-title">Past payout days</h3></div>
+                    <div class="data-card-body"><div class="table-responsive">
+                        <table class="vx-table"><thead><tr><th>Cutoff</th><th>Restaurants</th><th>Total</th><th>Sent</th><th>Failed or not sent</th><th>State</th></tr></thead><tbody id="x-body"></tbody></table>
+                    </div></div>
+                </div>
+
+                <div class="data-card vx-card">
+                    <div class="data-card-header"><h3 class="data-card-title">Payout day and time</h3></div>
+                    <div class="data-card-body">
+                        <div class="vx-row">
+                            <div class="admin-form-group"><label>Day</label><select id="s-day" class="admin-form-control"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></div>
+                            <div class="admin-form-group"><label>Cutoff (the list closes)</label><input id="s-cutoff" type="time" class="admin-form-control"></div>
+                            <div class="admin-form-group"><label>Send time</label><input id="s-send" type="time" class="admin-form-control"></div>
+                            <div class="admin-form-group"><button class="btn btn-primary" id="btn-save-s"><i class="fa fa-save"></i> Save</button></div>
+                        </div>
+                        <p class="vx-note">Cairo time. Bookings whose time passed before the cutoff, marked Completed or No-show, are paid that day. Restaurants are told the money reaches them within 2 working days.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../shared/js/admin/config.js"></script>
+    <script src="../shared/js/admin/api.js"></script>
+    <script src="../shared/js/admin/auth.js"></script>
+    <script src="../shared/js/admin/ui.js"></script>
+    <script>
+        // Release C: weekly payouts to restaurants (B181, B182).
+        $(document).ready(function () {
+            if (!ADMIN_AUTH.requireAuth()) return;
+            ADMIN_UI.setActiveNav('payouts.html');
+            const admin = ADMIN_AUTH.getUser();
+            if (admin) { $('#admin-name').text(admin.name || 'Admin'); $('#admin-avatar').text((admin.name || 'A').charAt(0).toUpperCase()); }
+            $('#btn-logout').on('click', () => ADMIN_AUTH.logout());
+
+            const esc = (v) => $('<div>').text(v == null ? '' : String(v)).html();
+            const egp = (n) => 'EGP ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const when = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '-';
+            let batchId = null;
+
+            function load() {
+                ADMIN_API.get('/payouts').done(function (res) {
+                    const d = res.data, c = d.current;
+                    batchId = c.batch_id;
+                    const venyo = c.lines.reduce((a, l) => a + Number(l.venyo || 0), 0);
+                    $('#p-total').text(egp(c.total));
+                    $('#p-total-k').text(c.kind === 'closed' ? 'Due: list closed' : 'Due so far (list not closed yet)');
+                    $('#p-lines').text(c.lines.length + ' restaurant(s) · send ' + when(c.send_at));
+                    $('#p-venyo').text(egp(venyo));
+                    $('#p-held').text(d.held.length);
+                    $('#p-balance').text(d.payouts_balance == null ? (d.payouts_enabled ? 'Not available' : 'Payouts are off') : egp(d.payouts_balance));
+                    $('#p-failed').text(d.failed_last_week ? d.failed_last_week + ' failed in the last week' : 'No failures in the last week');
+
+                    if (c.kind === 'closed') {
+                        $('#p-title').text('Payout of ' + when(c.cutoff_at) + (c.paused ? ' · PAUSED' : ''));
+                        $('#p-instructions').html(c.paused
+                            ? '<strong>Paused.</strong> Nothing will be sent until you press Resume.'
+                            : '<strong>The list is closed.</strong> Move at least <strong>' + egp(c.total) + '</strong> from the Paymob Pay-in account to the Payouts account. At <strong>' + when(c.send_at) + '</strong> every "Ready" line is sent automatically.');
+                        $('#btn-pause').toggle(!c.paused); $('#btn-resume').toggle(!!c.paused);
+                    } else {
+                        $('#p-title').text('Next payout: list closes ' + when(c.cutoff_at));
+                        $('#p-instructions').html('The list closes at <strong>' + when(c.cutoff_at) + '</strong>. Then this page shows the exact total to move into the Payouts account before <strong>' + when(c.send_at) + '</strong>. You also get an e-mail with the amount.');
+                        $('#btn-pause, #btn-resume').hide();
+                    }
+
+                    const $b = $('#p-body').empty();
+                    if (!c.lines.length) $b.html('<tr><td colspan="7">Nothing to pay yet.</td></tr>');
+                    c.lines.forEach(l => $b.append('<tr><td><strong>' + esc(l.restaurant) + '</strong></td><td>' + esc(l.account) + '</td><td>' + l.orders + '</td><td>' + egp(l.paid_online) + '</td><td>' + egp(l.venyo) + '</td><td><strong>' + egp(l.due) + '</strong></td><td>' + esc(l.status) + '</td></tr>'));
+
+                    const $h = $('#h-body').empty();
+                    if (!d.held.length) $h.html('<tr><td colspan="4">None.</td></tr>');
+                    d.held.forEach(l => $h.append('<tr><td>' + esc(l.restaurant) + '</td><td>' + l.orders + '</td><td>' + egp(l.due) + '</td><td class="vx-bad">' + esc(l.reason) + '</td></tr>'));
+
+                    const $x = $('#x-body').empty();
+                    if (!d.history.length) $x.html('<tr><td colspan="6">No payout day yet.</td></tr>');
+                    d.history.forEach(h => $x.append('<tr><td>' + when(h.cutoff_at) + '</td><td>' + h.restaurants + '</td><td>' + egp(h.total) + '</td><td class="vx-ok">' + h.sent_ok + '</td><td class="' + (h.failed ? 'vx-bad' : '') + '">' + h.failed + '</td><td>' + esc(h.paused ? 'paused' : h.status) + '</td></tr>'));
+
+                    $('#s-day').val(String(d.settings.weekday)); $('#s-cutoff').val(d.settings.cutoff_time); $('#s-send').val(d.settings.send_time);
+                }).fail(xhr => ADMIN_UI.handleError(xhr, 'Could not load payouts'));
+            }
+
+            $('#btn-pause').on('click', function () {
+                ADMIN_UI.confirm('Pause this week?', 'Nothing will be sent at the send time until you press Resume.', 'Pause').then(r => {
+                    if (r.isConfirmed) ADMIN_API.post('/payouts/batches/' + batchId + '/pause', {}).done(() => { ADMIN_UI.showToast('Paused', 'success'); load(); }).fail(xhr => ADMIN_UI.handleError(xhr, 'Could not pause'));
+                });
+            });
+            $('#btn-resume').on('click', function () {
+                ADMIN_API.post('/payouts/batches/' + batchId + '/resume', {}).done(() => { ADMIN_UI.showToast('Resumed', 'success'); load(); }).fail(xhr => ADMIN_UI.handleError(xhr, 'Could not resume'));
+            });
+            $('#btn-save-s').on('click', function () {
+                ADMIN_API.put('/payout-settings', { weekday: Number($('#s-day').val()), cutoff_time: $('#s-cutoff').val(), send_time: $('#s-send').val() })
+                    .done(() => { ADMIN_UI.showToast('Saved', 'success'); load(); }).fail(xhr => ADMIN_UI.handleError(xhr, 'Could not save'));
+            });
+            $('#btn-refresh').on('click', load);
+            load();
+        });
+    </script>
+</body>
+</html>
