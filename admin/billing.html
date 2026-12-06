@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Management | Venyo Admin</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+
+    <!-- Toastify & SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <!-- Admin Styles -->
+    <link rel="stylesheet" href="../shared/css/admin/admin.css">
+
+    <style>
+        :root {
+            --billing-primary: #5f2265;
+            --billing-secondary: #d4af37;
+            --billing-glass: rgba(255, 255, 255, 0.8);
+            --billing-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        .billing-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: #eee;
+            padding: 5px;
+            border-radius: 14px;
+            width: fit-content;
+        }
+
+        .billing-tab-btn {
+            padding: 10px 25px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--admin-gray-600);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .billing-tab-btn.active {
+            background: white;
+            color: var(--billing-primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .billing-stat-card {
+            background: var(--billing-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: var(--billing-shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.3s;
+        }
+
+        .billing-stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.revenue {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .stat-icon.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .stat-icon.subs {
+            background: rgba(95, 34, 101, 0.1);
+            color: #5f2265;
+        }
+
+        .stat-details h4 {
+            font-size: 0.85rem;
+            color: var(--admin-gray-500);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-details .value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--admin-gray-800);
+        }
+
+        .premium-table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: var(--billing-shadow);
+        }
+
+        .status-pill {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Customize DataTables for premium look */
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: var(--billing-primary) !important;
+            border-color: var(--billing-primary) !important;
+            border-radius: 8px;
+        }
+
+        /* Premium Modal Styles */
+        .premium-modal-popup {
+            border-radius: 24px !important;
+            padding: 2rem !important;
+        }
+
+        .premium-modal-title {
+            color: var(--billing-primary) !important;
+            font-size: 1.5rem !important;
+            font-weight: 800 !important;
+            margin-bottom: 1.5rem !important;
+        }
+
+        .premium-details {
+            text-align: left;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--admin-gray-100);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--admin-gray-500);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            color: var(--admin-gray-800);
+            font-weight: 700;
+        }
+
+        .detail-section {
+            background: var(--admin-gray-50);
+            padding: 20px;
+            border-radius: 18px;
+            margin-top: 20px;
+            border: 1px solid var(--admin-gray-100);
+        }
+
+        .detail-section-title {
+            font-size: 0.8rem;
+            color: var(--billing-primary);
+            text-transform: uppercase;
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-section-title i {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .trx-card {
+            background: white;
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border: 1px solid var(--admin-gray-200);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .trx-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .trx-id {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--admin-gray-600);
+            font-weight: 600;
+        }
+
+        .trx-status-success {
+            color: var(--admin-success);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .trx-status-failed {
+            color: var(--admin-danger);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .trx-body {
+            font-size: 0.85rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .trx-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .trx-info-label {
+            font-size: 0.7rem;
+            color: var(--admin-gray-400);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .trx-info-value {
+            font-weight: 700;
+            color: var(--admin-gray-700);
+        }
+
+        .trx-error {
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: #fff5f5;
+            color: #c53030;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: 1px solid #feb2b2;
+        }
+
+        .entity-info-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .entity-avatar-mini {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .entity-name-mini {
+            font-weight: 800;
+            color: var(--admin-gray-800);
+            font-size: 1rem;
+            line-height: 1.2;
+        }
+
+        .entity-sub-mini {
+            font-size: 0.8rem;
+            color: var(--admin-gray-500);
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>Venyo<span>.</span></h1>
+                    <small>Admin Panel</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="index.html"><i class="fa fa-chart-pie"></i> Dashboard</a>
+                    <a href="analytics.html"><i class="fa fa-chart-line"></i> Analytics</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Users</div>
+                    <a href="users.html"><i class="fa fa-users"></i> Customers</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Restaurants</div>
+                    <a href="restaurant-management.html"><i class="fa fa-store"></i> Restaurant Management</a>
+                    <a href="reservations.html"><i class="fa fa-calendar-check"></i> Reservations</a>
+                    <a href="reviews.html"><i class="fa fa-star"></i> Reviews</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Marketing</div>
+                    <a href="marketing.html"><i class="fa fa-images"></i> Homepage Banners</a>
+                    <a href="promotions.html"><i class="fa fa-bullhorn"></i> Master Promotions</a>
+                    <a href="faqs.html"><i class="fa fa-circle-question"></i> FAQs</a>
+                    <a href="campaigns.html"><i class="fa fa-paper-plane"></i> Campaigns &amp; Credits</a>
+                    <a href="leads.html"><i class="fa fa-handshake"></i> Leads</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Billing</div>
+                    <a href="billing.html" class="active"><i class="fa fa-file-invoice-dollar"></i> Billing
+                        Management</a>
+                    <a href="plans.html"><i class="fa fa-tags"></i> Plans</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="lookups/areas.html"><i class="fa fa-map-marker-alt"></i> Areas</a>
+                    <a href="lookups/cuisines.html"><i class="fa fa-utensils"></i> Cuisines</a>
+                    <a href="lookups/restaurant-types.html"><i class="fa fa-building"></i> Restaurant Types</a>
+                    <a href="lookups/facilities.html"><i class="fa fa-wifi"></i> Facilities</a>
+                    <a href="settings.html"><i class="fa fa-sliders"></i> Settings</a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="admin-avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <div class="name" id="admin-name">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div>
+                    <button class="btn-logout" id="btn-logout" title="Logout">
+                        <i class="fa fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1 class="page-title">Billing Management</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary btn-sm" id="btn-refresh">
+                        <i class="fa fa-sync-alt"></i> Refresh Data
+                    </button>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <!-- Overview Stats -->
+                <div class="stats-grid">
+                    <div class="billing-stat-card">
+                        <div class="stat-icon revenue"><i class="fa fa-coins"></i></div>
+                        <div class="stat-details">
+                            <h4>Total Revenue</h4>
+                            <div class="value" id="stat-total-revenue">EGP 0.00</div>
+                        </div>
+                    </div>
+                    <div class="billing-stat-card">
+                        <div class="stat-icon pending"><i class="fa fa-file-invoice"></i></div>
+                        <div class="stat-details">
+                            <h4>Pending Invoices</h4>
+                            <div class="value" id="stat-pending-invoices">0</div>
+                        </div>
+                    </div>
+                    <div class="billing-stat-card">
+                        <div class="stat-icon subs"><i class="fa fa-medal"></i></div>
+                        <div class="stat-details">
+                            <h4>Active Subs</h4>
+                            <div class="value" id="stat-active-subs">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="billing-tabs">
+                    <button class="billing-tab-btn active" data-tab="subscriptions">Subscriptions</button>
+                    <button class="billing-tab-btn" data-tab="invoices">Invoices History</button>
+                </div>
+
+                <!-- Subscriptions Tab -->
+                <div id="subscriptions" class="tab-content active">
+                    <div class="premium-table-container">
+                        <div class="table-responsive">
+                            <table id="subs-table" class="display w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Restaurant</th>
+                                        <th>Plan</th>
+                                        <th>Status</th>
+                                        <th>Starts At</th>
+                                        <th>Expires At</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invoices Tab -->
+                <div id="invoices" class="tab-content">
+                    <div class="premium-table-container">
+                        <div class="table-responsive">
+                            <table id="invoices-table" class="display w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice #</th>
+                                        <th>Restaurant</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Admin Scripts -->
+    <script src="../shared/js/admin/config.js"></script>
+    <script src="../shared/js/admin/api.js"></script>
+    <script src="../shared/js/admin/auth.js"></script>
+    <script src="../shared/js/admin/ui.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            if (!ADMIN_AUTH.requireAuth()) return;
+
+            // Sidebar active state
+            ADMIN_UI.setActiveNav('billing.html');
+
+            // Admin Info
+            const admin = ADMIN_AUTH.getUser();
+            if (admin) {
+                $('#admin-name').text(admin.name || 'Admin');
+                $('#admin-avatar').text((admin.name || 'A').charAt(0).toUpperCase());
+            }
+
+            // Tabs Logic
+            $('.billing-tab-btn').on('click', function () {
+                const tab = $(this).data('tab');
+                $('.billing-tab-btn').removeClass('active');
+                $(this).addClass('active');
+                $('.tab-content').removeClass('active');
+                $('#' + tab).addClass('active');
+                // Adjust tables responsive
+                $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+            });
+
+            // Tables Initialization
+            const subsTable = ADMIN_UI.initDataTable('#subs-table', {
+                ajax: {
+                    url: ADMIN_CONFIG.API_BASE_URL + '/subscriptions',
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem(ADMIN_CONFIG.STORAGE_KEYS.TOKEN) },
+                    dataSrc: json => json.data || []
+                },
+                columns: [
+                    {
+                        data: 'restaurant',
+                        render: d => `
+                            <div class="entity-cell">
+                                <img src="${d?.logo_url || '../assets/images/placeholder.png'}" class="entity-avatar" style="width:32px; height:32px;">
+                                <div class="name">${d?.name_en || 'N/A'}</div>
+                            </div>
+                        `
+                    },
+                    { data: 'plan', render: d => `<strong>${d?.name_en || '-'}</strong>` },
+                    { data: 'status', render: d => ADMIN_UI.statusBadge(d) },
+                    { data: 'starts_at', render: d => ADMIN_UI.formatDate(d) },
+                    { data: 'expires_at', render: d => ADMIN_UI.formatDate(d) },
+                    {
+                        data: null,
+                        render: d => {
+                            let btns = `<div class="action-btns"><button class="action-btn view btn-view-sub" data-id="${d.id}" title="View Details"><i class="fa fa-eye"></i></button>`;
+                            const status = d.status?.toLowerCase();
+                            if (status === 'active') {
+                                btns += `<button class="action-btn toggle btn-suspend-sub" data-id="${d.id}" title="Suspend (Hold)"><i class="fa fa-pause"></i></button>`;
+                            } else if (status === 'hold') {
+                                btns += `<button class="action-btn toggle btn-resume-sub" data-id="${d.id}" title="Resume (Activate)"><i class="fa fa-play"></i></button>`;
+                            }
+                            return btns + '</div>';
+                        }
+                    }
+                ]
+            });
+
+            const invoicesTable = ADMIN_UI.initDataTable('#invoices-table', {
+                ajax: {
+                    url: ADMIN_CONFIG.API_BASE_URL + '/invoices',
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem(ADMIN_CONFIG.STORAGE_KEYS.TOKEN) },
+                    dataSrc: json => json.data || []
+                },
+                columns: [
+                    { data: 'invoice_number', render: d => `<code>${d || 'N/A'}</code>` },
+                    { data: 'restaurant.name_en', render: d => d || '-' },
+                    { data: 'amount', render: d => `<strong>${ADMIN_UI.formatCurrency(d)}</strong>` },
+                    { data: 'status', render: d => ADMIN_UI.statusBadge(d) },
+                    { data: 'created_at', render: d => ADMIN_UI.formatDate(d) },
+                    {
+                        data: null,
+                        render: d => {
+                            let btns = `<div class="action-btns"><button class="action-btn view btn-view-invoice" data-id="${d.id}" title="View Details"><i class="fa fa-eye"></i></button>`;
+                            const status = d.status?.toLowerCase().trim();
+                            if (status === 'pending' || status === 'unpaid') {
+                                btns += `<button class="action-btn toggle btn-approve-invoice" data-id="${d.id}" title="Approve & Activate"><i class="fa fa-check"></i></button>`;
+                                btns += `<button class="action-btn delete btn-reject-invoice" data-id="${d.id}" title="Reject"><i class="fa fa-times"></i></button>`;
+                            } else if (status === 'paid') {
+                                btns += `<button class="action-btn delete btn-void-invoice" data-id="${d.id}" title="Void Invoice"><i class="fa fa-ban"></i></button>`;
+                            }
+                            return btns + '</div>';
+                        }
+                    }
+                ]
+            });
+
+            // Load Stats
+            function loadStats() {
+                ADMIN_API.get('/statistics/summary')
+                    .done(response => {
+                        if (response.success) {
+                            const data = response.data.overview || {};
+                            $('#stat-total-revenue').text(ADMIN_UI.formatCurrency(data.total_revenue || 0));
+                            $('#stat-pending-invoices').text(data.pending_invoices || 0);
+                            $('#stat-active-subs').text(data.active_subscriptions || 0);
+                        }
+                    });
+            }
+
+            loadStats();
+
+            $('#btn-refresh').on('click', () => {
+                subsTable.ajax.reload();
+                invoicesTable.ajax.reload();
+                loadStats();
+                ADMIN_UI.showToast('Data refreshed', 'success');
+            });
+
+            // Invoice Approval Handler
+            $(document).on('click', '.btn-approve-invoice', function () {
+                const id = $(this).data('id');
+                ADMIN_UI.confirm('Approve Invoice', 'Mark this invoice as paid and activate the subscription?', 'Approve')
+                    .then(result => {
+                        if (result.isConfirmed) {
+                            ADMIN_API.post(`/invoices/${id}/approve`)
+                                .done(() => {
+                                    ADMIN_UI.showToast('Invoice approved!', 'success');
+                                    invoicesTable.ajax.reload();
+                                    subsTable.ajax.reload();
+                                    loadStats();
+                                })
+                                .fail(() => ADMIN_UI.showToast('Failed to approve', 'danger'));
+                        }
+                    });
+            });
+
+            // Invoice Rejection Handler
+            $(document).on('click', '.btn-reject-invoice', function () {
+                const id = $(this).data('id');
+                ADMIN_UI.confirm('Reject Invoice', 'Are you sure you want to reject this invoice? The linked subscription will be canceled.', 'Reject')
+                    .then(result => {
+                        if (result.isConfirmed) {
+                            ADMIN_API.post(`/invoices/${id}/reject`)
+                                .done(() => {
+                                    ADMIN_UI.showToast('Invoice rejected', 'success');
+                                    invoicesTable.ajax.reload();
+                                    subsTable.ajax.reload();
+                                    loadStats();
+                                })
+                                .fail(() => ADMIN_UI.showToast('Failed to reject', 'danger'));
+                        }
+                    });
+            });
+
+            // Invoice Void Handler
+            $(document).on('click', '.btn-void-invoice', function () {
+                const id = $(this).data('id');
+                ADMIN_UI.confirm('Void Invoice', 'Voiding this invoice will cancel the associated subscription. Proceed?', 'Void')
+                    .then(result => {
+                        if (result.isConfirmed) {
+                            ADMIN_API.post(`/invoices/${id}/void`)
+                                .done(() => {
+                                    ADMIN_UI.showToast('Invoice voided', 'warning');
+                                    invoicesTable.ajax.reload();
+                                    subsTable.ajax.reload();
+                                    loadStats();
+                                })
+                                .fail(() => ADMIN_UI.showToast('Failed to void', 'danger'));
+                        }
+                    });
+            });
+
+            // Suspend Subscription Handler
+            $(document).on('click', '.btn-suspend-sub', function () {
+                const id = $(this).data('id');
+                ADMIN_UI.confirm('Suspend Subscription', 'Place this subscription on hold? The restaurant will remain active but access might be restricted.', 'Suspend')
+                    .then(result => {
+                        if (result.isConfirmed) {
+                            ADMIN_API.post(`/subscriptions/${id}/suspend`)
+                                .done(() => {
+                                    ADMIN_UI.showToast('Subscription suspended', 'warning');
+                                    subsTable.ajax.reload();
+                                    loadStats();
+                                })
+                                .fail(() => ADMIN_UI.showToast('Failed to suspend', 'danger'));
+                        }
+                    });
+            });
+
+            // Resume Subscription Handler
+            $(document).on('click', '.btn-resume-sub', function () {
+                const id = $(this).data('id');
+                ADMIN_UI.confirm('Resume Subscription', 'Activate this subscription again?', 'Resume')
+                    .then(result => {
+                        if (result.isConfirmed) {
+                            ADMIN_API.post(`/subscriptions/${id}/resume`)
+                                .done(() => {
+                                    ADMIN_UI.showToast('Subscription activated', 'success');
+                                    subsTable.ajax.reload();
+                                    loadStats();
+                                })
+                                .fail(() => ADMIN_UI.showToast('Failed to resume', 'danger'));
+                        }
+                    });
+            });
+
+            // View Invoice Info
+            $(document).on('click', '.btn-view-invoice', function () {
+                const id = $(this).data('id');
+                ADMIN_API.get(`/invoices/${id}`)
+                    .done(response => {
+                        if (response.success) {
+                            const inv = response.data;
+
+                            // 1. Summary Section
+                            let html = `
+                                <div class="detail-row"><span class="detail-label">Invoice #</span><span class="detail-value"><code>${inv.invoice_number || 'N/A'}</code></span></div>
+                                <div class="detail-row"><span class="detail-label">Amount</span><span class="detail-value text-primary" style="font-size: 1.1rem;">${ADMIN_UI.formatCurrency(inv.amount)}</span></div>
+                                <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value">${ADMIN_UI.statusBadge(inv.status)}</span></div>
+                                <div class="detail-row"><span class="detail-label">Created At</span><span class="detail-value">${ADMIN_UI.formatDateTime(inv.created_at)}</span></div>
+                                ${inv.paid_at ? `<div class="detail-row"><span class="detail-label">Paid At</span><span class="detail-value text-success">${ADMIN_UI.formatDateTime(inv.paid_at)}</span></div>` : ''}
+
+                                <!-- Entity Info -->
+                                <div class="detail-section">
+                                    <div class="detail-section-title"><i class="fa fa-utensils"></i> Restaurant & Owner</div>
+                                    <div class="entity-info-mini">
+                                        <img src="${inv.restaurant?.logo_url || '../shared/img/placeholder.png'}" class="entity-avatar-mini">
+                                        <div>
+                                            <div class="entity-name-mini">${inv.restaurant?.name_en || 'Unknown'}</div>
+                                            <div class="entity-sub-mini">${inv.restaurant?.owner?.name || 'No Owner'}</div>
+                                        </div>
+                                    </div>
+                                    <div class="detail-row" style="padding: 8px 0;"><span class="detail-label" style="font-size: 0.7rem;">Contact</span><span class="detail-value" style="font-size: 0.85rem;">${inv.restaurant?.owner?.email || '-'}</span></div>
+                                    <div class="detail-row" style="padding: 8px 0;"><span class="detail-label" style="font-size: 0.7rem;">Slug</span><span class="detail-value" style="font-size: 0.85rem;"><code>${inv.restaurant?.slug || '-'}</code></span></div>
+                                </div>
+
+                                <!-- Package Details -->
+                                <div class="detail-section">
+                                    <div class="detail-section-title"><i class="fa fa-box"></i> Package Details</div>
+                                    ${inv.subscription ? `
+                                        <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value">Subscription Renewal</span></div>
+                                        <div class="detail-row"><span class="detail-label">Plan</span><span class="detail-value">${inv.subscription.plan?.name_en || 'Standard Plan'}</span></div>
+                                        <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value">${inv.subscription.status?.toUpperCase()}</span></div>
+                                    ` : inv.promotion ? `
+                                        <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value">Marketing Promotion</span></div>
+                                        <div class="detail-row"><span class="detail-label">Template</span><span class="detail-value">${inv.promotion.template?.name_en || 'Custom Promo'}</span></div>
+                                        <div class="detail-row"><span class="detail-label">Period</span><span class="detail-value" style="font-size: 0.8rem;">${ADMIN_UI.formatDate(inv.promotion.start_date)} - ${ADMIN_UI.formatDate(inv.promotion.end_date)}</span></div>
+                                    ` : '<div class="text-center p-2 opacity-50">No package linked</div>'}
+                                </div>
+
+                                <!-- Transaction History -->
+                                <div class="detail-section" style="background: white;">
+                                    <div class="detail-section-title"><i class="fa fa-credit-card"></i> Payment Transactions</div>
+                                    ${(!inv.transactions || inv.transactions.length === 0) ? `
+                                        <div class="text-center p-4">
+                                            <i class="fa fa-receipt d-block mb-2 opacity-20" style="font-size: 2rem;"></i>
+                                            <span class="opacity-50">No transaction attempts recorded</span>
+                                        </div>
+                                    ` : inv.transactions.map(trx => `
+                                        <div class="trx-card">
+                                            <div class="trx-header">
+                                                <div class="trx-id">${trx.paymob_transaction_id || trx.paymob_order_id || 'LOCAL_TRX_' + trx.id}</div>
+                                                <div class="trx-status-${trx.status === 'success' ? 'success' : 'failed'}">
+                                                    ${trx.status?.toUpperCase()}
+                                                </div>
+                                            </div>
+                                            <div class="trx-body">
+                                                <div class="trx-info-item">
+                                                    <span class="trx-info-label">Method</span>
+                                                    <span class="trx-info-value">${trx.payment_method || 'Paymob'}</span>
+                                                </div>
+                                                <div class="trx-info-item">
+                                                    <span class="trx-info-label">Amount</span>
+                                                    <span class="trx-info-value">${ADMIN_UI.formatCurrency(trx.amount)}</span>
+                                                </div>
+                                                <div class="trx-info-item">
+                                                    <span class="trx-info-label">Date</span>
+                                                    <span class="trx-info-value">${ADMIN_UI.formatDateTime(trx.created_at)}</span>
+                                                </div>
+                                            </div>
+                                            ${(trx.status === 'failed' && trx.failure_reason) ? `
+                                                <div class="trx-error"><i class="fa fa-exclamation-triangle me-1"></i> ${trx.failure_reason}</div>
+                                            ` : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `;
+                            ADMIN_UI.showDetails('Premium Invoice Details', html);
+                        }
+                    });
+            });
+
+            // View Subscription Details
+            $(document).on('click', '.btn-view-sub', function () {
+                const id = $(this).data('id');
+                ADMIN_API.get(`/subscriptions/${id}`)
+                    .done(response => {
+                        if (response.success) {
+                            const sub = response.data;
+                            const html = `
+                                <div class="detail-row"><span class="detail-label">Restaurant</span><span class="detail-value">${sub.restaurant?.name_en || '-'}</span></div>
+                                <div class="detail-row"><span class="detail-label">Plan</span><span class="detail-value">${sub.plan?.name_en || '-'}</span></div>
+                                <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value">${ADMIN_UI.statusBadge(sub.status)}</span></div>
+                                <div class="detail-row"><span class="detail-label">Starts At</span><span class="detail-value">${ADMIN_UI.formatDate(sub.starts_at)}</span></div>
+                                <div class="detail-row"><span class="detail-label">Expires At</span><span class="detail-value">${ADMIN_UI.formatDate(sub.expires_at)}</span></div>
+                                
+                                <div class="detail-section">
+                                    <div class="detail-section-title">Ownership Information</div>
+                                    <div class="detail-row"><span class="detail-label">Owner</span><span class="detail-value">${sub.restaurant?.owner?.name || '-'}</span></div>
+                                    <div class="detail-row"><span class="detail-label">Contact</span><span class="detail-value">${sub.restaurant?.owner?.email || '-'}</span></div>
+                                </div>
+                            `;
+                            ADMIN_UI.showDetails('Subscription Details', html);
+                        }
+                    });
+            });
+
+            // Logout
+            $('#btn-logout').on('click', () => ADMIN_AUTH.logout());
+        });
+    </script>
+</body>
+
+</html>

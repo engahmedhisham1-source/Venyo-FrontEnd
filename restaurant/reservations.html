@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Venyo Business - Reservations</title>
+    <!-- Bootstrap CSS-->
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome-->
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+    <!-- Style-->
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/business.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/dashboard.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/preorder-modal.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Outfit:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="dashboard-page">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                <span class="v-letter">V</span>ENYO
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <i class="fa fa-tachometer"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="reservations.html" class="nav-item active">
+                <i class="fa fa-calendar-check-o"></i>
+                <span>Reservations</span>
+            </a>
+            <a href="customers.html" class="nav-item">
+                <i class="fa fa-users"></i>
+                <span>CRM</span>
+            </a>
+            <a href="campaigns.html" class="nav-item">
+                <i class="fa fa-paper-plane"></i>
+                <span>Campaigns</span>
+            </a>
+            <a href="menu.html" class="nav-item">
+                <i class="fa fa-cutlery"></i>
+                <span>Menu</span>
+            </a>
+            <a href="slots.html" class="nav-item">
+                <i class="fa fa-clock-o"></i>
+                <span>Time Slots</span>
+            </a>
+            <a href="subscription.html" class="nav-item">
+                <i class="fa fa-diamond"></i>
+                <span>Subscription</span>
+            </a>
+            <a href="promotions.html" class="nav-item">
+                <i class="fa fa-bullhorn"></i>
+                <span>Promotions</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fa fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="profile-progress" id="profile-progress">
+                <div class="progress-header">
+                    <span class="label">Profile Complete</span>
+                    <span class="percentage" id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <a href="logout.html" class="nav-item logout-link">
+                <i class="fa fa-sign-out"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebar-toggle">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <h1 class="page-title">Reservations</h1>
+            </div>
+            <div class="header-right">
+                <div class="notification-bell" id="notification-bell">
+                    <i class="fa fa-bell-o"></i>
+                    <span class="badge" id="notification-count" style="display: none;">0</span>
+                </div>
+                <div class="user-dropdown">
+                    <span class="user-name" id="user-name">Restaurant</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Filter Bar -->
+            <div class="filter-bar wow fadeInDown">
+                <div class="filter-group">
+                    <label>Status</label>
+                    <select id="filter-status" class="filter-input">
+                        <option value="">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="accepted">Accepted</option>
+                        <option value="completed">Completed</option>
+                        <option value="canceled">Canceled</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="no_show">No-show</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Date</label>
+                    <input type="date" id="filter-date" class="filter-input">
+                </div>
+                <button class="btn-filter" id="btn-apply-filters">
+                    <i class="fa fa-filter"></i> Apply
+                </button>
+                <button class="btn-filter secondary" id="btn-clear-filters">
+                    <i class="fa fa-times"></i> Clear
+                </button>
+            </div>
+
+            <!-- Reservations Table -->
+            <div class="table-card wow fadeInUp">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Guest</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Guests</th>
+                                <th>Status</th>
+                                <th>Pre-order</th>
+                                <th>Details</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reservations-table-body">
+                            <tr>
+                                <td colspan="7" class="loading-skeleton">Loading reservations...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination-container" id="pagination-container">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Reservation Details Modal -->
+    <div class="modal-overlay" id="details-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reservation Details</h3>
+                <button type="button" class="modal-close" id="details-modal-close">&times;</button>
+            </div>
+            <div id="reservation-details-content">
+                <!-- Loaded dynamically -->
+                <div class="loading-skeleton">Fetching details...</div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-filter secondary" id="btn-close-details">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dedicated Pre-Order Modal (finance + items) -->
+    <div class="modal-overlay preorder-modal-overlay" id="preorder-modal" style="display: none;">
+        <div class="modal-content preorder-modal-content">
+            <div class="preorder-modal-hero">
+                <div class="preorder-modal-hero-text">
+                    <span class="preorder-modal-eyebrow"><i class="fa fa-cutlery"></i> Pre-Order</span>
+                    <h3 id="preorder-modal-title">Order details</h3>
+                    <p id="preorder-modal-subtitle" class="preorder-modal-subtitle"></p>
+                </div>
+                <button type="button" class="modal-close preorder-modal-close" id="preorder-modal-close">&times;</button>
+            </div>
+            <div id="preorder-modal-content">
+                <div class="loading-skeleton">Fetching pre-order details...</div>
+            </div>
+            <div class="modal-actions preorder-modal-actions">
+                <button type="button" class="btn-filter secondary" id="btn-close-preorder">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="../assets/vendors/wowjs/wow.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Venyo Core -->
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/restaurant/auth.js"></script>
+    <script src="../shared/js/restaurant/profile-progress.js"></script>
+    <script src="../shared/js/restaurant/reservations.js"></script>
+
+    <!-- Pusher for Real-Time Notifications -->
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+    <script src="../shared/js/restaurant/pusher-notifications.js"></script>
+
+    <script>
+        $(function () {
+            new WOW().init();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Payment Result - Venyo</title>
+
+    <!-- CSS Dependencies -->
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../shared/css/restaurant/business.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .payment-result-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 50px 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 25px;
+        }
+
+        .result-icon.success {
+            color: #10b981;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        .result-icon.failed {
+            color: #ef4444;
+            animation: shakeX 0.5s ease-out;
+        }
+
+        .result-icon.loading {
+            color: var(--venyo-purple, #5f2265);
+        }
+
+        .result-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #1e293b;
+        }
+
+        .result-title.success {
+            color: #10b981;
+        }
+
+        .result-title.failed {
+            color: #ef4444;
+        }
+
+        .result-message {
+            color: #64748b;
+            font-size: 1rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .result-details {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .result-details-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .result-details-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-details-label {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+
+        .result-details-value {
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary-fancy {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--venyo-purple, #5f2265), #8b3a92);
+            color: white;
+            padding: 14px 36px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary-fancy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(95, 34, 101, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-secondary-fancy {
+            display: inline-block;
+            background: #f1f5f9;
+            color: #64748b;
+            padding: 14px 36px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-secondary-fancy:hover {
+            background: #e2e8f0;
+            color: #475569;
+            text-decoration: none;
+        }
+
+        @keyframes scaleIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes shakeX {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .fa-spin-custom {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+
+<body class="register-page">
+    <!-- Background Ornaments -->
+    <div class="register-bg-ornament ornament-1"></div>
+    <div class="register-bg-ornament ornament-2"></div>
+
+    <div class="payment-result-container">
+        <div class="result-card">
+
+            <!-- Loading State -->
+            <div id="loading-state">
+                <div class="result-icon loading">
+                    <i class="fa fa-spinner fa-spin-custom"></i>
+                </div>
+                <h2 class="result-title">Processing Payment...</h2>
+                <p class="result-message">Please wait while we verify your payment.</p>
+            </div>
+
+            <!-- Success State -->
+            <div id="success-state" style="display: none;">
+                <div class="result-icon success">
+                    <i class="fa fa-check-circle"></i>
+                </div>
+                <h2 class="result-title success">Payment Successful!</h2>
+                <p class="result-message">
+                    Your subscription has been activated. You're now ready to start receiving reservations!
+                </p>
+                <div class="result-details" id="success-details" style="display: none;">
+                    <div class="result-details-row">
+                        <span class="result-details-label">Invoice</span>
+                        <span class="result-details-value" id="detail-invoice">-</span>
+                    </div>
+                    <div class="result-details-row">
+                        <span class="result-details-label">Amount</span>
+                        <span class="result-details-value" id="detail-amount">-</span>
+                    </div>
+                    <div class="result-details-row">
+                        <span class="result-details-label">Status</span>
+                        <span class="result-details-value" style="color: #10b981;">✓ Paid</span>
+                    </div>
+                </div>
+                <a href="dashboard.html" class="btn-primary-fancy">
+                    <i class="fa fa-tachometer"></i> Go to Dashboard
+                </a>
+            </div>
+
+            <!-- Processing State (Awaiting Verification) -->
+            <div id="processing-state" style="display: none;">
+                <div class="result-icon loading">
+                    <i class="fa fa-clock-o"></i>
+                </div>
+                <h2 class="result-title" style="color: #f59e0b;">Payment Received</h2>
+                <p class="result-message">
+                    Your payment was received and is being verified.
+                    Your subscription will be activated shortly.
+                </p>
+                <div class="result-details">
+                    <div class="result-details-row">
+                        <span class="result-details-label">Status</span>
+                        <span class="result-details-value" style="color: #f59e0b;">
+                            <i class="fa fa-spinner fa-spin"></i> Verifying...
+                        </span>
+                    </div>
+                </div>
+                <p class="text-muted small mt-3">
+                    This usually takes a few seconds. You can go to your dashboard and refresh.
+                </p>
+                <a href="dashboard.html" class="btn-primary-fancy">
+                    <i class="fa fa-tachometer"></i> Go to Dashboard
+                </a>
+            </div>
+
+            <!-- Failed State -->
+            <div id="failed-state" style="display: none;">
+                <div class="result-icon failed">
+                    <i class="fa fa-times-circle"></i>
+                </div>
+                <h2 class="result-title failed">Payment Failed</h2>
+                <p class="result-message" id="failed-message">
+                    Your payment could not be processed. Please try again or use a different payment method.
+                </p>
+                <div class="result-details" id="failed-details" style="display: none;">
+                    <div class="result-details-row">
+                        <span class="result-details-label">Invoice</span>
+                        <span class="result-details-value" id="failed-detail-invoice">-</span>
+                    </div>
+                    <div class="result-details-row">
+                        <span class="result-details-label">Amount</span>
+                        <span class="result-details-value" id="failed-detail-amount">-</span>
+                    </div>
+                    <div class="result-details-row">
+                        <span class="result-details-label">Reason</span>
+                        <span class="result-details-value" id="failed-detail-reason" style="color: #ef4444;">-</span>
+                    </div>
+                </div>
+                <a href="subscription.html" class="btn-primary-fancy">
+                    <i class="fa fa-refresh"></i> Try Again
+                </a>
+                <br>
+                <a href="dashboard.html" class="btn-secondary-fancy">
+                    <i class="fa fa-home"></i> Back to Dashboard
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Parse URL parameters - using hashed ref
+            const urlParams = new URLSearchParams(window.location.search);
+            const ref = urlParams.get('ref');
+
+            let status = 'failed';
+            let transactionRef = null;
+
+            // Decode the hashed reference
+            if (ref) {
+                try {
+                    const decoded = JSON.parse(atob(ref));
+                    status = decoded.s === 1 ? 'success' : 'failed';
+                    transactionRef = decoded.r; // Hashed transaction ref
+                } catch (e) {
+                    console.error('Failed to decode payment ref:', e);
+                }
+            }
+
+            // Short delay to show loading state
+            setTimeout(function () {
+                $('#loading-state').hide();
+
+                if (status === 'success') {
+                    showSuccess(transactionRef);
+                } else {
+                    showFailed(transactionRef);
+                }
+            }, 1000);
+
+            function showSuccess(transactionRef) {
+                $('#success-state').fadeIn(300);
+
+                // Clear any pending data from storage
+                localStorage.removeItem('pending_invoice');
+                sessionStorage.removeItem('pending_invoice');
+                sessionStorage.removeItem('selected_plan');
+
+                // Fetch transaction details from API
+                if (transactionRef) {
+                    VENYO_API.get('/restaurant/payment/status/' + encodeURIComponent(transactionRef), null, true)
+                        .done(function (response) {
+                            if (response.success && response.data) {
+                                const data = response.data;
+                                $('#detail-invoice').text(data.invoice_number || 'N/A');
+                                $('#detail-amount').text(formatCurrency(data.amount) + ' EGP');
+                                $('#success-details').show();
+                            }
+                        })
+                        .fail(function () {
+                            $('#success-details').hide();
+                        });
+                }
+            }
+
+            function showFailed(transactionRef) {
+                $('#failed-state').fadeIn(300);
+
+                // Fetch failure details from API
+                if (transactionRef) {
+                    VENYO_API.get('/restaurant/payment/status/' + encodeURIComponent(transactionRef), null, true)
+                        .done(function (response) {
+                            if (response.success && response.data) {
+                                const data = response.data;
+                                if (data.failure_reason) {
+                                    $('#failed-message').text(data.failure_reason);
+                                }
+                                $('#failed-detail-invoice').text(data.invoice_number || 'N/A');
+                                $('#failed-detail-amount').text(formatCurrency(data.amount) + ' EGP');
+                                $('#failed-detail-reason').text(data.failure_reason || 'Unknown');
+                                $('#failed-details').show();
+                            }
+                        })
+                        .fail(function () {
+                            // Silently keep the generic message
+                        });
+                }
+            }
+
+            function formatCurrency(amount) {
+                return parseFloat(amount || 0).toLocaleString('en-EG', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Venyo Business - Payment Instructions</title>
+    <!-- Bootstrap CSS-->
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome-->
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+    <!-- Style-->
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/business.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Outfit:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        @media print {
+
+            .btn-register-fancy,
+            #site-header,
+            .no-print {
+                display: none !important;
+            }
+
+            .register-glass-card {
+                background: white !important;
+                color: black !important;
+                border: none !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            .text-white-50,
+            .text-muted {
+                color: #666 !important;
+            }
+
+            .text-white {
+                color: black !important;
+            }
+
+            h2,
+            h4,
+            h5,
+            #invoice-id,
+            #invoice-amount {
+                color: black !important;
+            }
+
+            .invoice-summary-box {
+                background: #f8f9fa !important;
+                border: 1px solid #dee2e6 !important;
+            }
+
+            .bank-details-box {
+                background: #f8f9fa !important;
+                border: 1px solid #dee2e6 !important;
+                color: black !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="register-page">
+    <div class="register-bg-ornament ornament-1"></div>
+    <div class="register-bg-ornament ornament-2"></div>
+    <div class="register-bg-ornament ornament-3"></div>
+
+    <div id="site-header" class="no-print"></div>
+
+    <div class="register-advanced-container py-5 mx-auto" style="margin-top: 100px; max-width: 1100px;">
+        <div class="register-glass-card wow fadeInUp">
+            <!-- Left Pane: Bank Details (Visual/Immersive) -->
+            <div class="register-visual-pane">
+                <div class="visual-header">
+                    <div class="brand-logo">
+                        <span class="v-letter">V</span>ENYO
+                    </div>
+                </div>
+                <div class="visual-content">
+                    <div class="visual-step-info animated fadeIn">
+                        <span class="badge-premium">BANK DETAILS</span>
+                        <h2 class="text-white">Secure Transfer</h2>
+                        <p style="color: rgba(255,255,255,0.7);">Please complete your payment using the details below.
+                            Our team typically verifies transfers within 24 hours.</p>
+
+                        <div class="bank-details-box p-4 mt-4"
+                            style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px;">
+                            <div class="mb-3">
+                                <label class="text-white-50 small d-block">BANK NAME</label>
+                                <strong class="text-white">Commercial International Bank (CIB)</strong>
+                            </div>
+                            <div class="mb-3">
+                                <label class="text-white-50 small d-block">ACCOUNT NAME</label>
+                                <strong class="text-white">Venyo Technologies SAE</strong>
+                            </div>
+                            <div class="mb-3">
+                                <label class="text-white-50 small d-block">ACCOUNT NUMBER</label>
+                                <strong class="text-white">1000 4567 8901</strong>
+                            </div>
+                            <div>
+                                <label class="text-white-50 small d-block">IBAN</label>
+                                <code class="text-white small"
+                                    style="background: rgba(0,0,0,0.2); padding: 5px 10px; border-radius: 4px; display: block; border: 1px solid rgba(255,255,255,0.1);">EG01 2345 6789 0123 4567 8901 2345 678</code>
+                            </div>
+                        </div>
+
+                        <div class="trust-indicators d-flex gap-3 mt-4">
+                            <i class="fa fa-shield text-white-50"></i>
+                            <i class="fa fa-lock text-white-50"></i>
+                            <i class="fa fa-check-circle text-white-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="visual-footer">
+                    <div class="trust-badge">
+                        <i class="fa fa-lock"></i> Secured by Venyo Cryptography
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Pane: Status & Tools (Form/Clean) -->
+            <div class="register-form-pane">
+                <div class="register-header">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap">
+                        <div>
+                            <h4 style="color: var(--venyo-purple);">Verification Pending</h4>
+                            <p>Track your subscription activation status</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="invoice-summary-box mb-4 p-4"
+                    style="background: #f8f9fa; border: 1.5px solid #eee; border-radius: 20px;">
+                    <div class="row">
+                        <div class="col-sm-6 text-left">
+                            <span class="text-muted small">INVOICE #</span>
+                            <h5 id="invoice-id" class="font-weight-bold" style="color: #333;">---</h5>
+                        </div>
+                        <div class="col-sm-6 text-md-right mt-3 mt-md-0">
+                            <span class="text-muted small">TOTAL DUE</span>
+                            <h4 id="invoice-amount" style="color: var(--venyo-gold); font-weight: 800;">0 EGP</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert mt-2"
+                    style="background: rgba(255,193,7,0.05); border: 1px solid rgba(255,193,7,0.2); color: #856404; border-radius: 12px; font-size: 14px;">
+                    <i class="fa fa-info-circle mr-2"></i> <strong>Important:</strong> Include your Invoice Number in
+                    the transfer remarks for faster processing.
+                </div>
+
+                <div class="mt-4 pt-3 no-print">
+                    <button id="btn-check-status" class="btn-register-fancy mb-3">
+                        <i class="fa fa-refresh mr-2"></i> Check Status
+                    </button>
+
+                    <div class="row no-gutters">
+                        <div class="col-6 pr-1">
+                            <button onclick="window.print()" class="btn-register-fancy secondary btn-block"
+                                style="height: 50px; font-size: 14px;">
+                                <i class="fa fa-print"></i> Print
+                            </button>
+                        </div>
+                        <div class="col-6 pl-1">
+                            <button id="btn-cancel-subscription" class="btn-register-fancy secondary btn-block"
+                                style="height: 50px; font-size: 14px; background: #fff; border-color: #ff4d4d; color: #ff4d4d;">
+                                <i class="fa fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="dashboard.html" class="text-muted small" style="text-decoration: none;">
+                            Skip to Dashboard <i class="fa fa-angle-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mt-auto pt-4 text-center border-top no-print" style="border-color: #eee !important;">
+                    <p class="small text-muted mb-0">Need help? <a href="contact.html"
+                            style="color: var(--venyo-purple);">Contact Support</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="../assets/vendors/wowjs/wow.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Venyo Core -->
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/restaurant/auth.js"></script>
+    <script>
+        $(function () {
+            // VENYO_UI.loadComponent("#site-header", "../shared/components/header.html");
+
+            // Load pending invoice from storage
+            const invoiceData = localStorage.getItem('pending_invoice');
+            if (invoiceData) {
+                const invoice = JSON.parse(invoiceData);
+                $('#invoice-id').text(invoice.invoice_number);
+                $('#invoice-amount').text(invoice.amount.toLocaleString() + ' EGP');
+            } else {
+                window.location.href = 'plans.html';
+            }
+
+            $('#btn-cancel-subscription').on('click', function () {
+                const btn = $(this);
+
+                Swal.fire({
+                    title: 'Cancel Subscription?',
+                    text: 'This will void your current invoice. You can then choose a different plan and clear your pending state.',
+                    icon: 'warning',
+                    width: '550px',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ff4d4d',
+                    confirmButtonText: 'Yes, cancel it',
+                    cancelButtonText: 'No, keep it',
+                    customClass: {
+                        popup: 'venyo-premium-modal'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        VENYO_UI.setLoading(btn, true);
+                        VENYO_API.post('/restaurant/subscriptions/cancel', {}, true)
+                            .done(function (response) {
+                                if (response.success) {
+                                    localStorage.removeItem('pending_invoice');
+                                    VENYO_UI.showToast('Subscription canceled.', 'success');
+                                    setTimeout(() => {
+                                        window.location.href = 'plans.html';
+                                    }, 1500);
+                                }
+                            })
+                            .fail(function (xhr) {
+                                const msg = xhr.responseJSON?.message || 'Failed to cancel subscription.';
+                                VENYO_UI.showToast(msg, 'danger');
+                            })
+                            .always(() => VENYO_UI.setLoading(btn, false));
+                    }
+                });
+            });
+
+            $('#btn-check-status').on('click', function () {
+                const btn = $(this);
+                VENYO_UI.setLoading(btn, true);
+
+                // Simulate status check or call profile API to see if subscription is now active
+                VENYO_API.get('/restaurant/profile', {}, true)
+                    .done(function (response) {
+                        if (response.success) {
+                            const subStatus = response.data.subscription?.status;
+
+                            if (subStatus === 'active') {
+                                VENYO_UI.showToast('Payment verified! Redirecting to dashboard...', 'success');
+                                localStorage.removeItem('pending_invoice');
+                                setTimeout(() => {
+                                    window.location.href = 'dashboard.html';
+                                }, 2000);
+                            } else if (subStatus === 'canceled') {
+                                VENYO_UI.showToast('Your payment was rejected or canceled. Please choose a new plan.', 'danger');
+                                localStorage.removeItem('pending_invoice');
+                                setTimeout(() => {
+                                    window.location.href = 'plans.html';
+                                }, 3000);
+                            } else {
+                                VENYO_UI.showToast('Verification still in progress. Please check back later.', 'info');
+                            }
+                        }
+                    })
+                    .fail(function () {
+                        VENYO_UI.showToast('Could not reach the server. Please try again.', 'danger');
+                    })
+                    .always(() => VENYO_UI.setLoading(btn, false));
+            });
+
+            new WOW().init();
+        });
+    </script>
+</body>
+
+</html>

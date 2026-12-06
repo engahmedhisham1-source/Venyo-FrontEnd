@@ -1,0 +1,258 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Restaurant;
+
+use App\Http\Controllers\Api\V1\BaseController;
+use App\Models\Reservation;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class ReservationController extends BaseController
+{
+    public function index(Request $request): JsonResponse
+    {
+        $restaurant = $request->user()->restaurant;
+        if (!$restaurant) {
+            return $this->error('Restaurant profile not found', 404);
+        }
+
+        $reservations = $restaurant->reservations()
+            ->with(['user', 'timeSlot', 'campaign'])
+            ->withCount('orders')
+            ->withSum('orders as preorder_total', 'total')
+            ->where('status', '!=', 'hold')
+            ->submitted() // Release 2: hide unfinished bookings that were never sent to the restaurant
+            ->when($request->input('status'), function ($query, $status) {
+                $query->where('status', $status);
+            })
+            ->when($request->input('date'), function ($query, $date) {
+                $query->where('reservation_date', $date);
+            })
+            ->orderBy('reservation_date', 'desc')
+            ->orderBy('reservation_time', 'desc')
+            ->paginate($request->get('limit', 15));
+
+        $crm = app(\App\Services\CrmService::class);
+        $campaigns = app(\App\Services\CampaignService::class);
+        $badges = [];
+
+        $reservations->getCollection()->transform(function ($reservation) use ($restaurant, $crm, $campaigns, &$badges) {
+            // Release B: gold badge for Regular and VIP diners of this restaurant
+            if ($reservation->user_id && !array_key_exists($reservation->user_id, $badges)) {
+                $badges[$reservation->user_id] = $crm->loyaltyBadge($restaurant, (int) $reservation->user_id);
+            }
+
+            return [
+                'badge' => $reservation->user_id ? $badges[$reservation->user_id] : null,
+                // Release B: the campaign tag (null for a normal booking)
+                'campaign' => $reservation->campaign_id ? $campaigns->tagFor($reservation->campaign) : null,
+                'id' => $reservation->hashed_id,
+                'reservation_date' => optional($reservation->reservation_date)->format('Y-m-d'),
+                'reservation_time' => $reservation->reservation_time,
+                'guests_count' => $reservation->guests_count,
+                'status' => $reservation->status,
+                'occasion' => $reservation->occasion,
+                'has_preorder' => ((int) $reservation->orders_count) > 0,
+                'orders_count' => (int) $reservation->orders_count,
+                'preorder_total' => (float) ($reservation->preorder_total ?? 0),
+                'user' => $reservation->user ? [
+                    'id' => $reservation->user->hashed_id,
+                    'name' => $reservation->user->name,
+                    // Release A (CRM): the restaurant never receives the diner's email address.
+                    'phone' => $reservation->user->phone,
+                ] : null,
+                'time_slot' => $reservation->timeSlot ? [
+                    'id' => $reservation->timeSlot->hashed_id,
+                    'start_time' => $reservation->timeSlot->start_time,
+                ] : null,
+            ];
+        });
+
+        return $this->paginate($reservations, 'Reservations retrieved successfully');
+    }
+
+    public function show(Request $request, $id): JsonResponse
+    {
+        // Decode ID if it's hashed
+        if (!is_numeric($id)) {
+            $id = Reservation::decodeId($id);
+        }
+
+        $restaurant = $request->user()->restaurant;
+        $reservation = $restaurant->reservations()
+            ->with(['user', 'timeSlot', 'orders.items.menuItem'])
+            ->find($id);
+
+        if (!$reservation) {
+            return $this->error('Reservation not found', 404);
+        }
+
+        // Release A (CRM): the restaurant never receives the diner's email address.
+        // (The same resource is also used for the diner's own view, so it is removed here.)
+        $data = (new \App\Http\Resources\ReservationResource($reservation))->resolve();
+        if (isset($data['user']) && is_array($data['user'])) {
+            unset($data['user']['email']);
+        }
+        // Release B: the campaign tag and the Regular / VIP badge
+        $data['campaign'] = $reservation->campaign_id
+            ? app(\App\Services\CampaignService::class)->tagFor($reservation->campaign)
+            : null;
+        $data['badge'] = $reservation->user_id
+            ? app(\App\Services\CrmService::class)->loyaltyBadge($restaurant, (int) $reservation->user_id)
+            : null;
+
+        return $this->success($data, 'Reservation details retrieved successfully');
+    }
+
+    public function updateStatus(Request $request, $id): JsonResponse
+    {
+        // Decode ID if it's hashed
+        if (!is_numeric($id)) {
+            $id = Reservation::decodeId($id);
+        }
+
+        $restaurant = $request->user()->restaurant;
+        $reservation = $restaurant->reservations()->find($id);
+
+        if (!$reservation) {
+            return $this->error('Reservation not found', 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'status' => 'required|in:accepted,rejected,canceled,completed,no_show',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationError($validator->errors());
+        }
+
+        $newStatus = $request->input('status');
+
+        // Enforce valid transitions so Accept cannot run on canceled/rejected/etc.
+        $allowedFrom = [
+            'accepted' => ['pending'],
+            'rejected' => ['pending'],
+            'canceled' => ['accepted'],
+            'completed' => ['accepted'],
+            'no_show' => ['accepted'],
+        ];
+
+        $current = $reservation->status;
+        if (!isset($allowedFrom[$newStatus]) || !in_array($current, $allowedFrom[$newStatus], true)) {
+            return $this->error(
+                "Cannot mark reservation as {$newStatus} while it is {$current}.",
+                422
+            );
+        }
+
+        // A no-show can only be marked once the reservation time has passed.
+        if ($newStatus === 'no_show') {
+            $reservationAt = \Carbon\Carbon::parse(
+                $reservation->reservation_date->toDateString() . ' ' . $reservation->reservation_time
+            );
+            if ($reservationAt->isFuture()) {
+                return $this->error('A no-show can only be marked after the reservation time has passed.', 422);
+            }
+        }
+
+        // Record how/who for exact statistics (Release 2).
+        $extra = [];
+        if ($newStatus === 'completed') {
+            $extra['completed_at'] = now();      // "completed" = the restaurant pressed Complete
+        }
+        if ($newStatus === 'accepted') {
+            $extra['acceptance_type'] = 'manual'; // accepted by hand by the restaurant
+        }
+        if ($newStatus === 'canceled') {
+            $extra['canceled_by'] = 'restaurant';
+        }
+
+        // SAFETY (Release 1): re-check the status under a lock and change it in
+        // one step, so this click can never collide with the automatic cancel
+        // (or a diner's own cancel) running at the same moment.
+        if (!$reservation->transitionStatus($allowedFrom[$newStatus], $newStatus, $extra)) {
+            return $this->error(
+                "This reservation was just changed (it is now {$reservation->status}). Please refresh the page.",
+                409
+            );
+        }
+
+        // Keep stored notification payloads in sync so Accept/Reject hide after action.
+        $this->syncReservationCreatedNotificationStatus($request->user(), $reservation, $newStatus);
+
+        // Safety net: the restaurant's 60% share is normally disbursed at booking +
+        // payment time (see PaymobService::processCallback). This completion-time
+        // call is an idempotent retry that only re-attempts orders whose payout was
+        // previously skipped/failed (e.g. payout account added after payment).
+        // Never blocks the status update if the payout provider has an issue.
+        if ($newStatus === 'completed') {
+            // Release A (CRM): the diner becomes a guest of this restaurant (never blocks the status change).
+            try {
+                app(\App\Services\CrmService::class)->ensureGuestForReservation($reservation);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('CRM guest creation failed', [
+                    'reservation_id' => $reservation->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+
+            try {
+                app(\App\Services\PayoutManager::class)->payoutForReservation($reservation);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::channel('billing')
+                    ->error('Payout trigger error on reservation completion', [
+                        'reservation_id' => $reservation->id,
+                        'error' => $e->getMessage(),
+                    ]);
+            }
+        }
+
+        // Notify Customer. No email for "no_show" (the diner did not come) and none for
+        // "completed": the status email template has no "completed" wording and used to
+        // send a wrong "your request expired" email when the restaurant pressed Complete.
+        if (in_array($newStatus, ['accepted', 'rejected', 'canceled'], true)) {
+            $reservation->user->notify(new \App\Notifications\ReservationStatusUpdated($reservation));
+        }
+
+        // Email the restaurant its own copy of the decision — staff often accept
+        // on one device and cook from another.
+        if (in_array($newStatus, ['accepted', 'rejected'], true) && $reservation->restaurant?->owner) {
+            $reservation->restaurant->owner->notify(
+                new \App\Notifications\OwnerReservationDecision($reservation)
+            );
+        }
+
+        return $this->success($reservation, "Reservation marked as {$newStatus} successfully");
+    }
+
+    /**
+     * Update reservation.created notification payloads after accept/reject/etc.
+     */
+    protected function syncReservationCreatedNotificationStatus($owner, Reservation $reservation, string $status): void
+    {
+        if (!$owner) {
+            return;
+        }
+
+        $hashedId = $reservation->hashed_id;
+
+        $owner->notifications()
+            ->where('type', \App\Notifications\ReservationCreated::class)
+            ->get()
+            ->each(function ($notification) use ($hashedId, $status) {
+                $data = $notification->data ?? [];
+                if (($data['type'] ?? null) !== 'reservation.created') {
+                    return;
+                }
+                if (($data['reservation_id'] ?? null) !== $hashedId) {
+                    return;
+                }
+                if (($data['status'] ?? null) === $status) {
+                    return;
+                }
+                $data['status'] = $status;
+                $notification->forceFill(['data' => $data])->save();
+            });
+    }
+}

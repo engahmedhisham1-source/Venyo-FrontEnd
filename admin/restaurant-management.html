@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Management | Venyo Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="../shared/css/admin/admin.css">
+    <style>
+        .restaurant-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .restaurant-header {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            margin-bottom: 25px;
+        }
+
+        .restaurant-logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--admin-gray-200);
+        }
+
+        .restaurant-info {
+            flex: 1;
+        }
+
+        .restaurant-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .restaurant-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .restaurant-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            color: var(--admin-gray-600);
+        }
+
+        .owner-box {
+            background: var(--admin-gray-50);
+            padding: 15px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .owner-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--admin-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .owner-info {
+            flex: 1;
+        }
+
+        .owner-name {
+            font-weight: 600;
+        }
+
+        .owner-email {
+            font-size: 0.85rem;
+            color: var(--admin-gray-500);
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .suspension-note {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .suspension-note strong {
+            color: #b45309;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: var(--admin-gray-50);
+            padding: 12px 15px;
+            border-radius: 10px;
+        }
+
+        .info-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--admin-gray-500);
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--admin-gray-800);
+        }
+
+        .btn-outline-danger {
+            background: transparent;
+            border: 1px solid #dc3545;
+            color: #dc3545;
+        }
+
+        .btn-outline-danger:hover {
+            background: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>Venyo<span>.</span></h1><small>Admin Panel</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="index.html"><i class="fa fa-chart-pie"></i> Dashboard</a>
+                    <a href="analytics.html"><i class="fa fa-chart-line"></i> Analytics</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Users</div>
+                    <a href="users.html"><i class="fa fa-users"></i> Customers</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Restaurants</div>
+                    <a href="restaurant-management.html" class="active"><i class="fa fa-store"></i> Restaurant
+                        Management</a>
+                    <a href="reservations.html"><i class="fa fa-calendar-check"></i> Reservations</a>
+                    <a href="reviews.html"><i class="fa fa-star"></i> Reviews</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Marketing</div>
+                    <a href="marketing.html"><i class="fa fa-images"></i> Homepage Banners</a>
+                    <a href="promotions.html"><i class="fa fa-bullhorn"></i> Master Promotions</a>
+                    <a href="faqs.html"><i class="fa fa-circle-question"></i> FAQs</a>
+                    <a href="campaigns.html"><i class="fa fa-paper-plane"></i> Campaigns &amp; Credits</a>
+                    <a href="leads.html"><i class="fa fa-handshake"></i> Leads</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Billing</div>
+                    <a href="billing.html"><i class="fa fa-file-invoice-dollar"></i> Billing Management</a>
+                    <a href="plans.html"><i class="fa fa-tags"></i> Plans</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="lookups/areas.html"><i class="fa fa-map-marker-alt"></i> Areas</a>
+                    <a href="lookups/cuisines.html"><i class="fa fa-utensils"></i> Cuisines</a>
+                    <a href="lookups/restaurant-types.html"><i class="fa fa-building"></i> Restaurant Types</a>
+                    <a href="lookups/facilities.html"><i class="fa fa-wifi"></i> Facilities</a>
+                    <a href="settings.html"><i class="fa fa-sliders"></i> Settings</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Other</div>
+                    <a href="contact-messages.html"><i class="fa fa-envelope"></i> Contact Messages</a>
+                    <a href="activity-log.html"><i class="fa fa-history"></i> Activity Log</a>
+                    <a href="profile.html"><i class="fa fa-user-circle"></i> My Profile</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="admin-avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <div class="name" id="admin-name">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div><button class="btn-logout" id="btn-logout"><i class="fa fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1 class="page-title">Restaurant Management</h1>
+                <div class="header-actions"><button class="btn btn-secondary btn-sm" id="btn-refresh"><i
+                            class="fa fa-sync-alt"></i> <span>Refresh</span></button></div>
+            </header>
+
+            <div class="admin-content">
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select id="filter-status">
+                            <option value="">All Status</option>
+                            <option value="1">Active</option>
+                            <option value="0">Suspended</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Search</label>
+                        <input type="text" id="filter-search" placeholder="Restaurant or owner name...">
+                    </div>
+                </div>
+
+                <div id="restaurants-container">
+                    <p style="text-align: center; padding: 40px; color: var(--admin-gray-400);"><i
+                            class="fa fa-spinner fa-spin"></i> Loading...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../shared/js/admin/config.js"></script>
+    <script src="../shared/js/admin/api.js"></script>
+    <script src="../shared/js/admin/auth.js"></script>
+    <script src="../shared/js/admin/ui.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            if (!ADMIN_AUTH.requireAuth()) return;
+            ADMIN_UI.setActiveNav('restaurant-management.html');
+
+            const admin = ADMIN_AUTH.getUser();
+            if (admin) { $('#admin-name').text(admin.name || 'Admin'); $('#admin-avatar').text((admin.name || 'A').charAt(0).toUpperCase()); }
+            $('#btn-logout').on('click', () => ADMIN_AUTH.logout());
+
+            let allRestaurants = [];
+
+            loadRestaurants();
+
+            $('#btn-refresh').on('click', loadRestaurants);
+            $('#filter-status, #filter-search').on('change keyup', applyFilters);
+
+            function loadRestaurants() {
+                ADMIN_API.get('/restaurants?limit=100')
+                    .done(function (response) {
+                        allRestaurants = response.data || [];
+                        applyFilters();
+                    })
+                    .fail(function () {
+                        $('#restaurants-container').html('<p style="color: var(--admin-danger); text-align: center;">Failed to load restaurants</p>');
+                    });
+            }
+
+            function applyFilters() {
+                let filtered = allRestaurants;
+                const status = $('#filter-status').val();
+                const search = $('#filter-search').val().toLowerCase().trim();
+
+                if (status !== '') {
+                    const isActive = status === '1';
+                    filtered = filtered.filter(r => r.is_active === isActive);
+                }
+
+                if (search) {
+                    filtered = filtered.filter(r =>
+                        (r.name_en || '').toLowerCase().includes(search) ||
+                        (r.owner?.name || '').toLowerCase().includes(search) ||
+                        (r.owner?.email || '').toLowerCase().includes(search)
+                    );
+                }
+
+                renderRestaurants(filtered);
+            }
+
+            function renderRestaurants(restaurants) {
+                if (!restaurants.length) {
+                    $('#restaurants-container').html('<div class="empty-state"><i class="fa fa-store"></i><h3>No restaurants found</h3></div>');
+                    return;
+                }
+
+                let html = '';
+                restaurants.forEach(r => {
+                    const statusBadge = r.is_active
+                        ? '<span class="badge badge-success">Active</span>'
+                        : '<span class="badge badge-danger">Suspended</span>';
+                    const ownerInitial = (r.owner?.name || 'O').charAt(0).toUpperCase();
+
+                    html += `
+                        <div class="restaurant-card" data-id="${r.id}">
+                            <div class="restaurant-header">
+                                <img src="${r.logo_url || '../assets/images/placeholder.png'}" class="restaurant-logo" alt="">
+                                <div class="restaurant-info">
+                                    <div class="restaurant-name">${r.name_en || 'Unnamed'}</div>
+                                    <div class="restaurant-meta">
+                                        ${statusBadge}
+                                        <span><i class="fa fa-map-marker-alt"></i> ${r.sub_area?.name_en || r.area?.name_en || '-'}</span>
+                                        <span><i class="fa fa-star" style="color: #d4af37;"></i> ${(parseFloat(r.rating) || 0).toFixed(1)}</span>
+                                        <span><i class="fa fa-calendar"></i> ${r.reservations_count || r.reservations?.length || 0} reservations</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="owner-box">
+                                <div class="owner-avatar">${ownerInitial}</div>
+                                <div class="owner-info">
+                                    <div class="owner-name">${r.owner?.name || 'No Owner'} ${r.owner?.is_active === false ? '<span class="badge badge-danger" style="margin-left: 8px;">Suspended</span>' : '<span class="badge badge-success" style="margin-left: 8px;">Active</span>'}</div>
+                                    <div class="owner-email">${r.owner?.email || '-'} • ${r.owner?.phone || '-'}</div>
+                                </div>
+                            </div>
+                            
+                            ${r.admin_note ? `<div class="suspension-note"><strong><i class="fa fa-exclamation-triangle"></i> Admin Note:</strong> ${r.admin_note}</div>` : ''}
+                            
+                            <div class="info-grid">
+                                <div class="info-item"><div class="info-label">Type</div><div class="info-value">${r.type?.name_en || '-'}</div></div>
+                                <div class="info-item"><div class="info-label">Cuisines</div><div class="info-value">${r.cuisines?.map(c => c.name_en).join(', ') || '-'}</div></div>
+                                <div class="info-item"><div class="info-label">Phone</div><div class="info-value">${r.phone || '-'}</div></div>
+                                <div class="info-item"><div class="info-label">Reviews</div><div class="info-value">${r.reviews_count || 0}</div></div>
+                                ${r.admin_note ? `<div class="info-item"><div class="info-label">Admin Note</div><div class="info-value">${r.admin_note}</div></div>` : ''}
+                            </div>
+                            
+                            <div class="action-bar" style="margin-top: 20px;">
+                                <a href="restaurant-details.html?id=${r.id}" class="btn btn-secondary btn-sm"><i class="fa fa-eye"></i> View Details</a>
+                                ${r.is_active
+                            ? `<button class="btn btn-danger btn-sm btn-suspend" data-id="${r.id}"><i class="fa fa-ban"></i> Suspend Restaurant</button>`
+                            : `<button class="btn btn-success btn-sm btn-activate" data-id="${r.id}"><i class="fa fa-check"></i> Activate Restaurant</button>`}
+                                ${r.owner?.is_active === false
+                            ? `<button class="btn btn-success btn-sm btn-activate-owner" data-id="${r.id}" data-owner-id="${r.owner?.id}"><i class="fa fa-user-check"></i> Activate Owner</button>`
+                            : `<button class="btn btn-outline-danger btn-sm btn-suspend-owner" data-id="${r.id}" data-owner-id="${r.owner?.id}"><i class="fa fa-user-slash"></i> Suspend Owner</button>`}
+                                ${r.admin_note ? `<button class="btn btn-warning btn-sm btn-edit-note" data-id="${r.id}" data-note="${r.admin_note}"><i class="fa fa-edit"></i> Edit Note</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                $('#restaurants-container').html(html);
+            }
+
+            // Suspend restaurant
+            $(document).on('click', '.btn-suspend', function () {
+                const id = $(this).data('id');
+                Swal.fire({
+                    title: 'Suspend Restaurant',
+                    html: `<p>This will prevent the owner from logging in and hide the restaurant from users.</p>
+                           <textarea id="swal-note" class="swal2-textarea" placeholder="Reason for suspension (shown to owner on login attempt)"></textarea>`,
+                    confirmButtonText: 'Suspend',
+                    confirmButtonColor: '#dc3545',
+                    showCancelButton: true,
+                    preConfirm: () => $('#swal-note').val()
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        ADMIN_API.put(`/restaurants/${id}`, {
+                            is_active: false,
+                            admin_note: result.value || 'Account suspended by admin'
+                        })
+                            .done(() => { ADMIN_UI.showToast('Restaurant suspended!', 'success'); loadRestaurants(); })
+                            .fail(() => ADMIN_UI.showToast('Failed to suspend', 'danger'));
+                    }
+                });
+            });
+
+            // Activate restaurant
+            $(document).on('click', '.btn-activate', function () {
+                const id = $(this).data('id');
+                ADMIN_UI.confirm('Activate Restaurant', 'This will allow the owner to login and show the restaurant to users.', 'Activate')
+                    .then(result => {
+                        if (result.isConfirmed) {
+                            ADMIN_API.put(`/restaurants/${id}`, { is_active: true, admin_note: null })
+                                .done(() => { ADMIN_UI.showToast('Restaurant activated!', 'success'); loadRestaurants(); })
+                                .fail(() => ADMIN_UI.showToast('Failed to activate', 'danger'));
+                        }
+                    });
+            });
+
+            // Edit admin note
+            $(document).on('click', '.btn-edit-note', function () {
+                const id = $(this).data('id');
+                const currentNote = $(this).data('note');
+                Swal.fire({
+                    title: 'Edit Admin Note',
+                    input: 'textarea',
+                    inputValue: currentNote,
+                    showCancelButton: true,
+                    confirmButtonColor: '#5f2265',
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        ADMIN_API.put(`/restaurants/${id}`, { admin_note: result.value || null })
+                            .done(() => { ADMIN_UI.showToast('Note updated!', 'success'); loadRestaurants(); });
+                    }
+                });
+            });
+
+            // Suspend owner
+            $(document).on('click', '.btn-suspend-owner', function () {
+                const id = $(this).data('id');
+                Swal.fire({
+                    title: 'Suspend Owner',
+                    html: `<p>This will prevent the owner from logging in to their account.</p>
+                           <textarea id="swal-note" class="swal2-textarea" placeholder="Reason for suspension (shown to owner on login attempt)"></textarea>`,
+                    confirmButtonText: 'Suspend Owner',
+                    confirmButtonColor: '#dc3545',
+                    showCancelButton: true,
+                    preConfirm: () => $('#swal-note').val()
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        ADMIN_API.put(`/restaurants/${id}`, {
+                            owner_suspended: true,
+                            owner_admin_note: result.value || 'Account suspended by admin'
+                        })
+                            .done(() => { ADMIN_UI.showToast('Owner suspended!', 'success'); loadRestaurants(); })
+                            .fail(() => ADMIN_UI.showToast('Failed to suspend owner', 'danger'));
+                    }
+                });
+            });
+
+            // Activate owner
+            $(document).on('click', '.btn-activate-owner', function () {
+                const id = $(this).data('id');
+                ADMIN_UI.confirm('Activate Owner', 'This will allow the owner to login to their account.', 'Activate')
+                    .then(result => {
+                        if (result.isConfirmed) {
+                            ADMIN_API.put(`/restaurants/${id}`, { owner_suspended: false, owner_admin_note: null })
+                                .done(() => { ADMIN_UI.showToast('Owner activated!', 'success'); loadRestaurants(); })
+                                .fail(() => ADMIN_UI.showToast('Failed to activate owner', 'danger'));
+                        }
+                    });
+            });
+        });
+    </script>
+</body>
+
+</html>

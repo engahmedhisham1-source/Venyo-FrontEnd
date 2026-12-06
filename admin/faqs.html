@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQs | Venyo Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="../shared/css/admin/admin.css">
+    <style>
+        .faq-q { font-weight: 600; }
+        .faq-a { color: #6b6b78; font-size: 13px; max-width: 640px; }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>Venyo<span>.</span></h1><small>Admin Panel</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="index.html"><i class="fa fa-chart-pie"></i> Dashboard</a>
+                    <a href="analytics.html"><i class="fa fa-chart-line"></i> Analytics</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Users</div>
+                    <a href="users.html"><i class="fa fa-users"></i> Customers</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Restaurants</div>
+                    <a href="restaurant-management.html"><i class="fa fa-store"></i> Restaurant Management</a>
+                    <a href="reservations.html"><i class="fa fa-calendar-check"></i> Reservations</a>
+                    <a href="reviews.html"><i class="fa fa-star"></i> Reviews</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Marketing</div>
+                    <a href="marketing.html"><i class="fa fa-images"></i> Homepage Banners</a>
+                    <a href="promotions.html"><i class="fa fa-bullhorn"></i> Master Promotions</a>
+                    <a href="faqs.html" class="active"><i class="fa fa-circle-question"></i> FAQs</a>
+                    <a href="campaigns.html"><i class="fa fa-paper-plane"></i> Campaigns &amp; Credits</a>
+                    <a href="leads.html"><i class="fa fa-handshake"></i> Leads</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Billing</div>
+                    <a href="billing.html"><i class="fa fa-file-invoice-dollar"></i> Billing Management</a>
+                    <a href="plans.html"><i class="fa fa-tags"></i> Plans</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="lookups/areas.html"><i class="fa fa-map-marker-alt"></i> Areas</a>
+                    <a href="lookups/cuisines.html"><i class="fa fa-utensils"></i> Cuisines</a>
+                    <a href="lookups/restaurant-types.html"><i class="fa fa-building"></i> Restaurant Types</a>
+                    <a href="lookups/facilities.html"><i class="fa fa-wifi"></i> Facilities</a>
+                    <a href="settings.html"><i class="fa fa-sliders"></i> Settings</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Other</div>
+                    <a href="contact-messages.html"><i class="fa fa-envelope"></i> Contact Messages</a>
+                    <a href="activity-log.html"><i class="fa fa-history"></i> Activity Log</a>
+                    <a href="profile.html"><i class="fa fa-user-circle"></i> My Profile</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="admin-avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <div class="name" id="admin-name">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div><button class="btn-logout" id="btn-logout"><i class="fa fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1 class="page-title">Frequently Asked Questions</h1>
+                <div class="header-actions"><button class="btn btn-primary btn-sm" id="btn-add"><i
+                            class="fa fa-plus"></i> <span>Add Question</span></button></div>
+            </header>
+
+            <div class="admin-content">
+                <div class="data-card">
+                    <div class="data-card-body">
+                        <div class="table-responsive">
+                            <table id="faqs-table" class="display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Order</th>
+                                        <th>Question &amp; Answer</th>
+                                        <th>Active</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../shared/js/admin/config.js"></script>
+    <script src="../shared/js/admin/api.js"></script>
+    <script src="../shared/js/admin/auth.js"></script>
+    <script src="../shared/js/admin/ui.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            if (!ADMIN_AUTH.requireAuth()) return;
+            ADMIN_UI.setActiveNav('faqs.html');
+
+            const admin = ADMIN_AUTH.getUser();
+            if (admin) { $('#admin-name').text(admin.name || 'Admin'); $('#admin-avatar').text((admin.name || 'A').charAt(0).toUpperCase()); }
+            $('#btn-logout').on('click', () => ADMIN_AUTH.logout());
+
+            const esc = (s) => $('<div>').text(s == null ? '' : s).html();
+
+            const table = ADMIN_UI.initDataTable('#faqs-table', {
+                ajax: {
+                    url: ADMIN_CONFIG.API_BASE_URL + '/faqs',
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem(ADMIN_CONFIG.STORAGE_KEYS.TOKEN) },
+                    dataSrc: json => json.data || []
+                },
+                order: [[0, 'asc']],
+                columns: [
+                    { data: 'sort_order', width: '60px' },
+                    {
+                        data: null, render: d => `
+                            <div class="entity-info">
+                                <div class="faq-q">${esc(d.question)}</div>
+                                <div class="faq-a">${esc(d.answer)}</div>
+                            </div>`
+                    },
+                    { data: 'is_active', width: '80px', render: d => d ? '<span class="badge badge-success">Yes</span>' : '<span class="badge badge-danger">No</span>' },
+                    {
+                        data: null, orderable: false, width: '90px', render: d => `<div class="action-btns">
+                        <button class="action-btn edit"><i class="fa fa-edit"></i></button>
+                        <button class="action-btn delete" data-id="${d.id}"><i class="fa fa-trash"></i></button>
+                    </div>` }
+                ]
+            });
+
+            $('#btn-add').on('click', () => showForm());
+
+            $(document).on('click', '.action-btn.edit', function () {
+                const data = table.row($(this).parents('tr')).data();
+                showForm(data);
+            });
+
+            $(document).on('click', '.action-btn.delete', function () {
+                const id = $(this).data('id');
+                ADMIN_UI.confirm('Delete Question', 'This will permanently remove this question from the FAQ page.', 'Delete')
+                    .then(result => {
+                        if (result.isConfirmed) {
+                            ADMIN_API.delete(`/faqs/${id}`)
+                                .done(() => { ADMIN_UI.showToast('Deleted!', 'success'); table.ajax.reload(); })
+                                .fail((err) => ADMIN_UI.handleError(err, 'Failed to delete question'));
+                        }
+                    });
+            });
+
+            function showForm(item = null) {
+                Swal.fire({
+                    title: item ? 'Edit Question' : 'Add New Question',
+                    html: `
+                        <div class="admin-swal-body">
+                            <div class="admin-form-group">
+                                <label>Question</label>
+                                <input id="f-question" class="admin-form-control" placeholder="e.g. Is there any booking fee?" value="${item ? esc(item.question) : ''}">
+                            </div>
+                            <div class="admin-form-group">
+                                <label>Answer</label>
+                                <textarea id="f-answer" class="admin-form-control" rows="4" placeholder="Type the answer shown to customers">${item ? esc(item.answer) : ''}</textarea>
+                            </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                                <div class="admin-form-group">
+                                    <label>Sort Order</label>
+                                    <input id="f-order" type="number" min="0" class="admin-form-control" value="${item ? (item.sort_order || 0) : 0}">
+                                </div>
+                                <div class="admin-form-group">
+                                    <label>Status</label>
+                                    <select id="f-active" class="admin-form-control">
+                                        <option value="1" ${!item || item.is_active ? 'selected' : ''}>Active</option>
+                                        <option value="0" ${item && !item.is_active ? 'selected' : ''}>Hidden</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: item ? 'Save Changes' : 'Add Question',
+                    customClass: {
+                        popup: 'admin-swal-popup admin-swal-show',
+                        header: 'admin-swal-header',
+                        title: 'admin-swal-title',
+                        confirmButton: 'admin-swal-btn admin-swal-confirm',
+                        cancelButton: 'admin-swal-btn admin-swal-cancel',
+                        actions: 'admin-swal-footer',
+                        htmlContainer: 'p-0'
+                    },
+                    buttonsStyling: false,
+                    width: '600px',
+                    preConfirm: () => {
+                        const question = $('#f-question').val().trim();
+                        const answer = $('#f-answer').val().trim();
+                        if (!question) return Swal.showValidationMessage('Question is required');
+                        if (!answer) return Swal.showValidationMessage('Answer is required');
+                        return {
+                            question: question,
+                            answer: answer,
+                            sort_order: parseInt($('#f-order').val() || 0, 10),
+                            is_active: $('#f-active').val() === '1'
+                        };
+                    }
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        const req = item
+                            ? ADMIN_API.put(`/faqs/${item.id}`, result.value)
+                            : ADMIN_API.post('/faqs', result.value);
+                        req.done(() => { ADMIN_UI.showToast('FAQ saved successfully!', 'success'); table.ajax.reload(); })
+                            .fail((err) => ADMIN_UI.handleError(err, 'Failed to save question'));
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

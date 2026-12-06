@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Venyo Business - Settings</title>
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/business.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/dashboard.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Outfit:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Select2 for Multi-Select -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+</head>
+
+<body class="dashboard-page">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo"><span class="v-letter">V</span>ENYO</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <i class="fa fa-tachometer"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="reservations.html" class="nav-item">
+                <i class="fa fa-calendar-check-o"></i>
+                <span>Reservations</span>
+            </a>
+            <a href="customers.html" class="nav-item">
+                <i class="fa fa-users"></i>
+                <span>CRM</span>
+            </a>
+            <a href="campaigns.html" class="nav-item">
+                <i class="fa fa-paper-plane"></i>
+                <span>Campaigns</span>
+            </a>
+            <a href="menu.html" class="nav-item">
+                <i class="fa fa-cutlery"></i>
+                <span>Menu</span>
+            </a>
+            <a href="slots.html" class="nav-item">
+                <i class="fa fa-clock-o"></i>
+                <span>Time Slots</span>
+            </a>
+            <a href="subscription.html" class="nav-item">
+                <i class="fa fa-diamond"></i>
+                <span>Subscription</span>
+            </a>
+            <a href="promotions.html" class="nav-item">
+                <i class="fa fa-bullhorn"></i>
+                <span>Promotions</span>
+            </a>
+            <a href="settings.html" class="nav-item active">
+                <i class="fa fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="profile-progress" id="profile-progress">
+                <div class="progress-header">
+                    <span class="label">Profile Complete</span>
+                    <span class="percentage" id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <a href="logout.html" class="nav-item logout-link"><i class="fa fa-sign-out"></i><span>Logout</span></a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebar-toggle"><i class="fa fa-bars"></i></button>
+                <h1 class="page-title">Settings</h1>
+            </div>
+            <div class="header-right">
+                <div class="notification-bell" id="notification-bell">
+                    <i class="fa fa-bell-o"></i>
+                    <span class="badge" id="notification-count" style="display: none;">0</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Tabs Navigation -->
+            <div class="tabs-navigation">
+                <button class="tab-btn active" data-tab="account">
+                    <i class="fa fa-cutlery"></i> Restaurant Detail
+                </button>
+                <button class="tab-btn" data-tab="owner">
+                    <i class="fa fa-user"></i> Owner Profile
+                </button>
+                <button class="tab-btn" data-tab="reservations">
+                    <i class="fa fa-calendar"></i> Reservations
+                </button>
+                <button class="tab-btn" data-tab="bank">
+                    <i class="fa fa-bank"></i> Bank Details
+                </button>
+                <button class="tab-btn" data-tab="security">
+                    <i class="fa fa-shield"></i> Security
+                </button>
+            </div>
+
+            <!-- Tab Contents -->
+            <div class="tab-sections-container">
+
+                <!-- Account Detail Tab -->
+                <div id="account-tab" class="tab-content active">
+                    <div class="settings-section wow fadeInUp">
+                        <h3 class="section-title"><i class="fa fa-info-circle"></i> Basic Information</h3>
+                        <form id="restaurant-form">
+                            <div class="form-row">
+                                <div class="form-group-settings">
+                                    <label>Restaurant Name (English)</label>
+                                    <input type="text" id="name_en" class="venyo-standard-input">
+                                </div>
+                                <div class="form-group-settings">
+                                    <label>Restaurant Name (Arabic)</label>
+                                    <input type="text" id="name_ar" class="venyo-standard-input" dir="rtl">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group-settings">
+                                    <label>Description (English)</label>
+                                    <textarea id="description_en" class="venyo-standard-textarea" rows="3"></textarea>
+                                </div>
+                                <div class="form-group-settings">
+                                    <label>Description (Arabic)</label>
+                                    <textarea id="description_ar" class="venyo-standard-textarea" rows="3"
+                                        dir="rtl"></textarea>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group-settings">
+                                    <label>Phone Number</label>
+                                    <input type="tel" id="placeholder-phone" class="venyo-standard-input"
+                                        placeholder="e.g. +201234567890">
+                                    <input type="hidden" id="phone">
+                                </div>
+                                <div class="form-group-settings">
+                                    <label>Address</label>
+                                    <input type="text" id="address" class="venyo-standard-input"
+                                        placeholder="Full street address">
+                                </div>
+                                <div class="form-group-settings">
+                                    <label>Google Maps Link</label>
+                                    <input type="url" id="google_maps_link" class="venyo-standard-input"
+                                        placeholder="https://maps.google.com/...">
+                                </div>
+                                <div class="form-group-settings">
+                                    <label>Main Chef Name</label>
+                                    <input type="text" id="main_chef" class="venyo-standard-input"
+                                        placeholder="e.g. Gordon Ramsay">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group-settings">
+                                    <label>City / Area</label>
+                                    <select id="area_id" class="venyo-standard-input">
+                                        <option value="">Select Area</option>
+                                    </select>
+                                </div>
+                                <div class="form-group-settings">
+                                    <label>Sub-Area / Neighborhood</label>
+                                    <select id="sub_area_id" class="venyo-standard-input">
+                                        <option value="">Select Sub-Area</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group-settings">
+                                    <label>Restaurant Type</label>
+                                    <select id="restaurant_type_id" class="venyo-standard-input">
+                                        <option value="">Select Type (e.g. Cafe, Fine Dining)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group-settings">
+                                    <label>Cuisine Type(s) <small class="text-muted">(Select multiple)</small></label>
+                                    <select id="cuisine_ids" class="venyo-standard-input select2-multi"
+                                        multiple="multiple">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group-settings">
+                                    <label>Dress Code</label>
+                                    <input type="text" id="dress_code" class="venyo-standard-input"
+                                        placeholder="e.g. Smart Casual">
+                                </div>
+                                <div class="form-group-settings">
+                                    <label>Seating Options</label>
+                                    <select id="seating_options" class="venyo-standard-input">
+                                        <option value="both">Both (Indoor & Outdoor)</option>
+                                        <option value="indoor">Indoor Only</option>
+                                        <option value="outdoor">Outdoor Only</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn-save-settings"><i class="fa fa-save"></i> Save
+                                    Restaurant
+                                    Details</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="settings-section wow fadeInUp" id="section-photos">
+                        <h3 class="section-title"><i class="fa fa-image"></i> Media & Identity</h3>
+                        <div class="photo-upload-grid">
+                            <div class="upload-box main-identity">
+                                <input type="file" id="logo-input" accept="image/*" class="d-none">
+                                <div class="upload-preview circular" id="logo-preview"
+                                    onclick="document.getElementById('logo-input').click()">
+                                    <i class="fa fa-camera"></i>
+                                    <span>Logo / Icon</span>
+                                </div>
+                            </div>
+                            <div class="upload-box full-width">
+                                <input type="file" id="cover-input" accept="image/*" class="d-none">
+                                <div class="upload-preview cover-wide" id="cover-preview"
+                                    onclick="document.getElementById('cover-input').click()">
+                                    <i class="fa fa-image"></i>
+                                    <span>Cover Presentation Photo</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section wow fadeInUp">
+                        <h3 class="section-title"><i class="fa fa-star"></i> Experience Highlights (Facilities)</h3>
+                        <p class="text-muted small mb-3">Select the facilities and features that make your restaurant
+                            unique.</p>
+                        <div class="facilities-selection-grid" id="facilities-list">
+                            <!-- Facilities will be loaded here -->
+                        </div>
+                        <div class="settings-actions mt-3">
+                            <button type="button" class="btn-save-settings" id="btn-save-facilities">
+                                <i class="fa fa-save"></i> Save Facilities
+                            </button>
+                        </div>
+                    </div>
+                    <div class="settings-section wow fadeInUp" id="section-gallery">
+                        <h3 class="section-title"><i class="fa fa-th"></i> Restaurant Gallery</h3>
+                        <p class="text-muted small mb-3">Add more photos of your restaurant interior, atmosphere, and
+                            dishes to attract more customers.</p>
+                        <div class="gallery-grid" id="restaurant-gallery">
+                            <div class="gallery-add-card" id="btn-add-gallery-photo"
+                                onclick="document.getElementById('gallery-input').click()">
+                                <i class="fa fa-plus-circle"></i>
+                                <span>Add Photo</span>
+                                <input type="file" id="gallery-input" accept="image/*" class="d-none">
+                            </div>
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Owner Profile Tab -->
+                <div id="owner-tab" class="tab-content">
+                    <div class="settings-section wow fadeInUp">
+                        <h3 class="section-title"><i class="fa fa-user-circle"></i> Owner Information</h3>
+                        <form id="owner-form">
+                            <div class="form-group-settings">
+                                <label>Full Name <span class="required">*</span></label>
+                                <input type="text" id="owner_name" class="venyo-standard-input" required>
+                            </div>
+                            <div class="form-group-settings">
+                                <label>Email Address</label>
+                                <input type="email" id="owner_email" class="venyo-standard-input" disabled>
+                                <small class="text-muted">Email cannot be changed.</small>
+                            </div>
+                            <div class="form-group-settings">
+                                <label>Mobile Number <span class="required">*</span></label>
+                                <input type="tel" id="owner_phone" class="venyo-standard-input" required>
+                            </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn-save-settings"><i class="fa fa-check"></i> Update Owner
+                                    Profile</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Reservations Tab -->
+                <div id="reservations-tab" class="tab-content">
+                    <div class="settings-section wow fadeInUp">
+                        <h3 class="section-title"><i class="fa fa-power-off"></i> Restaurant Status</h3>
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <span class="toggle-label">Active on Venyo</span>
+                                <span class="toggle-desc">When active, your restaurant is visible and reachable by
+                                    customers. Requires an active subscription.</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="is_active">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-section wow fadeInUp">
+                        <h3 class="section-title"><i class="fa fa-calendar-check-o"></i> Reservation Policies</h3>
+                        <form id="policies-form">
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <span class="toggle-label">Accept Reservations</span>
+                                    <span class="toggle-desc">Allow customers to make reservations through Venyo</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="is_reservable">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <span class="toggle-label">Auto-Accept Reservations</span>
+                                    <span class="toggle-desc">Automatically confirm reservations without manual
+                                        approval</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="auto_accept">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <hr>
+                            <h4 class="sub-section-title"><i class="fa fa-clock-o"></i> Operating Hours</h4>
+                            <div class="form-row">
+                                <div class="form-group-settings">
+                                    <label>Opening Time</label>
+                                    <input type="time" id="opening_time" class="venyo-standard-input">
+                                </div>
+                                <div class="form-group-settings">
+                                    <label>Closing Time</label>
+                                    <input type="time" id="closing_time" class="venyo-standard-input">
+                                </div>
+                            </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn-save-settings"><i class="fa fa-save"></i> Save
+                                    Policies</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Security Tab -->
+                <div id="security-tab" class="tab-content">
+                    <div class="settings-section wow fadeInUp">
+                        <h3 class="section-title"><i class="fa fa-lock"></i> Change Password</h3>
+                        <form id="password-form">
+                            <div class="form-group-settings">
+                                <label>Current Password</label>
+                                <input type="password" id="current_password" class="venyo-standard-input" required>
+                            </div>
+                            <div class="form-group-settings">
+                                <label>New Password</label>
+                                <input type="password" id="new_password" class="settings-input" required minlength="8">
+                            </div>
+                            <div class="form-group-settings">
+                                <label>Confirm New Password</label>
+                                <input type="password" id="new_password_confirmation" class="settings-input" required>
+                            </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn-save-settings"><i class="fa fa-key"></i> Update
+                                    Password</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Bank Details Tab -->
+                <div id="bank-tab" class="tab-content">
+                    <div class="settings-section wow fadeInUp">
+                        <h3 class="section-title"><i class="fa fa-bank"></i> Financial Information</h3>
+                        <p class="text-muted small mb-4">Provide your restaurant's bank details for identification and
+                            system activation.</p>
+
+                        <form id="bank-form">
+                            <div class="form-group-settings">
+                                <label>Bank Name <span class="required">*</span></label>
+                                <input type="text" id="bank_name" class="venyo-standard-input"
+                                    placeholder="e.g. CIB, QNB, NBE">
+                            </div>
+                            <div class="form-group-settings">
+                                <label>Account Number <span class="required">*</span></label>
+                                <input type="text" id="account_number" class="venyo-standard-input"
+                                    placeholder="Your bank account number">
+                            </div>
+                            <div class="form-group-settings">
+                                <label>IBAN <span class="required">*</span></label>
+                                <input type="text" id="iban" class="venyo-standard-input"
+                                    placeholder="EG00 0000 0000 0000 0000 0000 000">
+                            </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn-save-settings"><i class="fa fa-save"></i> Save Bank
+                                    Details</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- ===== Payout Account (Paymob disbursement of the 60% share) ===== -->
+                    <div class="settings-section wow fadeInUp">
+                        <h3 class="section-title"><i class="fa fa-money"></i> Payout Account
+                            <span id="payout-status-badge" class="badge" style="display:none;"></span>
+                        </h3>
+                        <p class="text-muted small mb-4">This is where Venyo transfers your share (60% of each completed
+                            order). Choose how you want to receive your money.</p>
+
+                        <form id="payout-form">
+                            <div class="form-group-settings">
+                                <label>Payout Method <span class="required">*</span></label>
+                                <select id="payout_issuer" class="venyo-standard-input">
+                                    <option value="">-- Select method --</option>
+                                    <optgroup label="Mobile Wallet">
+                                        <option value="vodafone">Vodafone Cash</option>
+                                        <option value="etisalat">Etisalat Cash</option>
+                                        <option value="orange">Orange Money</option>
+                                        <option value="bank_wallet">Bank Wallet</option>
+                                    </optgroup>
+                                    <optgroup label="Bank">
+                                        <option value="bank_card">Bank Account / Card</option>
+                                        <option value="instant_bank">Instant Bank (InstaPay)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <div class="form-group-settings">
+                                <label>National ID <span class="required">*</span></label>
+                                <input type="text" id="payout_national_id" class="venyo-standard-input" maxlength="14"
+                                    placeholder="14-digit national ID of the account holder">
+                            </div>
+
+                            <!-- Wallet fields -->
+                            <div id="payout-wallet-fields" style="display:none;">
+                                <div class="form-group-settings">
+                                    <label>Wallet Phone Number <span class="required">*</span></label>
+                                    <input type="tel" id="payout_msisdn" class="venyo-standard-input"
+                                        placeholder="01XXXXXXXXX">
+                                </div>
+                            </div>
+
+                            <!-- Bank fields -->
+                            <div id="payout-bank-fields" style="display:none;">
+                                <div class="form-group-settings">
+                                    <label>Account Holder Full Name <span class="required">*</span></label>
+                                    <input type="text" id="payout_full_name" class="venyo-standard-input"
+                                        placeholder="As registered at the bank">
+                                </div>
+                                <div class="form-group-settings">
+                                    <label>Account Number / IBAN <span class="required">*</span></label>
+                                    <input type="text" id="payout_bank_account_number" class="venyo-standard-input"
+                                        placeholder="Account number, card number or IBAN">
+                                </div>
+                                <div class="form-group-settings">
+                                    <label>Bank Code <span class="required">*</span></label>
+                                    <input type="text" id="payout_bank_code" class="venyo-standard-input"
+                                        placeholder="e.g. CIB, NBE, QNBA">
+                                </div>
+                            </div>
+
+                            <div class="settings-actions">
+                                <button type="submit" class="btn-save-settings"><i class="fa fa-save"></i> Save Payout
+                                    Account</button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="../assets/vendors/wowjs/wow.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/restaurant/auth.js"></script>
+    <script src="../shared/js/restaurant/profile-progress.js"></script>
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="../shared/js/restaurant/settings.js"></script>
+
+    <!-- Pusher -->
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+    <script src="../shared/js/restaurant/pusher-notifications.js"></script>
+
+    <script>$(function () { new WOW().init(); });</script>
+</body>
+
+</html>

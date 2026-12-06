@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class OrderResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->hashed_id,
+            'order_number' => $this->order_number,
+            'total' => (float) $this->total,
+            'payment_status' => $this->payment_status ?? 'pending',
+            'online_amount' => (float) ($this->online_amount ?? 0),
+            'remaining_amount' => (float) ($this->remaining_amount ?? 0),
+            'venyo_commission' => (float) ($this->venyo_commission ?? 0),
+            'restaurant_share' => (float) ($this->restaurant_share ?? 0),
+            'paid_at' => $this->paid_at?->toIso8601String(),
+            'created_at' => $this->created_at->toIso8601String(),
+            'formatted_date' => $this->created_at->format('M j, Y g:i A'),
+            'items' => OrderItemResource::collection($this->whenLoaded('items')),
+        ];
+    }
+}
+

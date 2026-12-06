@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservation Details - Venyo</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Vendor CSS -->
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+
+    <!-- Font-icon -->
+    <link rel="stylesheet" href="../assets/fonts/font-icon/style.css">
+
+    <!-- Core Styles -->
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/layout.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/elements.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/extra.css">
+  <link rel="stylesheet" type="text/css" href="../shared/css/customer/venyo-alerts.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/widget.css">
+    <link id="colorpattern" rel="stylesheet" type="text/css" href="../shared/css/core/color/colordefault.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/responsive.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Page Specific Styles -->
+    <link rel="stylesheet" href="../shared/css/customer/confirmation.css">
+<!-- Site fonts (same as the home page) -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Amiri:wght@400;700&family=Markazi+Text:wght@400;500;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body class="page-reservation-details">
+    <div id="header-placeholder"></div>
+
+    <main class="details-wrapper">
+        <!-- Page Loader -->
+        <!-- Initial Skeleton State -->
+        <div id="pageSkeleton" class="skeleton-details-wrapper">
+            <div class="container mt-5">
+                <div class="skeleton-item title-lg shimmer" style="width: 40%; margin: 0 auto 30px;"></div>
+                <div class="reservation-premium-card" style="padding: 40px;">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="skeleton-item shimmer" style="height: 150px; border-radius: 15px;"></div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="skeleton-item title-md shimmer"></div>
+                            <div class="skeleton-item text-line shimmer"></div>
+                            <div class="skeleton-item text-line shimmer short"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container py-5">
+            <div class="reservation-premium-card">
+                <!-- Status Banner -->
+                <div class="status-gradient-banner" id="statusBanner">
+                    <div class="banner-content">
+                        <div class="status-badge-glow">
+                            <i class="fas fa-circle-check" id="statusIcon"></i>
+                            <span id="statusText">...</span>
+                        </div>
+                        <h1 id="mainStatusTitle">Refining Details</h1>
+                        <p id="mainStatusMessage">Please wait while we sync with the restaurant.</p>
+                    </div>
+                    <div class="banner-decoration">
+                        <div class="circle-1"></div>
+                        <div class="circle-2"></div>
+                    </div>
+                </div>
+
+                <div class="details-grid">
+                    <!-- Left Column: Restaurant & User -->
+                    <div class="details-main">
+                        <section class="premium-section">
+                            <div class="section-header-fancy">
+                                <span class="accent-line"></span>
+                                <h2>Dining Information</h2>
+                            </div>
+
+                            <div class="venue-card-fancy">
+                                <div class="venue-image-wrapper">
+                                    <img src="../assets/images/background/bg1.jpg" alt="Restaurant" id="resImage">
+                                    <div class="image-overlay"></div>
+                                </div>
+                                <div class="venue-info-fancy">
+                                    <h3 id="resName">...</h3>
+                                    <div class="venue-meta-fancy">
+                                        <div class="meta-item">
+                                            <i class="fa-solid fa-location-dot"></i>
+                                            <span id="resAddress">...</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="booking-specs">
+                                        <div class="spec-item">
+                                            <div class="spec-icon"><i class="fa-regular fa-calendar-days"></i></div>
+                                            <div class="spec-text">
+                                                <small>Date</small>
+                                                <span id="resDate">...</span>
+                                            </div>
+                                        </div>
+                                        <div class="spec-item">
+                                            <div class="spec-icon"><i class="fa-regular fa-clock"></i></div>
+                                            <div class="spec-text">
+                                                <small>Arrival</small>
+                                                <span id="resTime">...</span>
+                                            </div>
+                                        </div>
+                                        <div class="spec-item">
+                                            <div class="spec-icon"><i class="fa-solid fa-user-group"></i></div>
+                                            <div class="spec-text">
+                                                <small>Guests</small>
+                                                <span id="resGuests">...</span>
+                                            </div>
+                                        </div>
+                                        <div class="spec-item" id="dressCodeSpec" style="display:none;">
+                                            <div class="spec-icon"><i class="fa-solid fa-user-tie"></i></div>
+                                            <div class="spec-text">
+                                                <small>Dress Code</small>
+                                                <span id="resDressCode">...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <div class="row mt-4">
+                            <div class="col-md-4">
+                                <section class="premium-section h-100">
+                                    <div class="section-header-fancy">
+                                        <span class="accent-line"></span>
+                                        <h3>The Occasion</h3>
+                                    </div>
+                                    <div class="content-box-fancy">
+                                        <p id="resOccasion">Not specified</p>
+                                    </div>
+                                </section>
+                            </div>
+                            <div class="col-md-4">
+                                <section class="premium-section h-100">
+                                    <div class="section-header-fancy">
+                                        <span class="accent-line" style="background: #e74c3c;"></span>
+                                        <h3>Dietary Preferences</h3>
+                                    </div>
+                                    <div class="content-box-fancy">
+                                        <p id="resDietary">None specified</p>
+                                    </div>
+                                    <div class="section-header-fancy" style="margin-top: 16px;">
+                                        <span class="accent-line" style="background: #e67e22;"></span>
+                                        <h3>Allergies</h3>
+                                    </div>
+                                    <div class="content-box-fancy">
+                                        <p id="resAllergies">None specified</p>
+                                    </div>
+                                </section>
+                            </div>
+                            <div class="col-md-4">
+                                <section class="premium-section h-100">
+                                    <div class="section-header-fancy">
+                                        <span class="accent-line"></span>
+                                        <h3>Special Request</h3>
+                                    </div>
+                                    <div class="content-box-fancy">
+                                        <p id="resSpecialRequest">None provided</p>
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+
+                        </section>
+
+                        <!-- Pre-order Section (CTA) -->
+                        <section class="premium-section mt-4 mb-0" id="preorderSection" style="display:none;">
+                            <div class="section-header-fancy">
+                                <span class="accent-line" style="background: #5f2265;"></span>
+                                <h3 id="preorderCTATitle"><i class="fas fa-shopping-basket" style="color: #5f2265;"></i>
+                                    Pre-order Your Favorites</h3>
+                            </div>
+                            <div class="preorder-cta-box">
+                                <div class="preorder-content">
+                                    <p id="preorderCTAMessage">Guarantee your favorite dishes and enjoy a faster dining
+                                        experience by pre-ordering now!</p>
+                                    <a href="#" id="preorderBtn" class="btn-preorder-fancy">
+                                        <i class="fas fa-utensils"></i> Browse Menu & Pre-order
+                                    </a>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Ordered Items Section -->
+                        <section class="premium-section mt-4 mb-0" id="orderedItemsSection" style="display:none;">
+                            <div class="section-header-fancy">
+                                <span class="accent-line" style="background: var(--venyo-purple);"></span>
+                                <h3><i class="fas fa-list-check" style="color: var(--venyo-purple);"></i> Your
+                                    Pre-orders
+                                </h3>
+                            </div>
+                            <div id="orderedItemsList">
+                                <!-- Order Cards injected here -->
+                            </div>
+                        </section>
+
+                        <!-- Status Information Box -->
+                        <section class="premium-section mt-4 mb-0" id="statusInfoSection">
+                            <div class="section-header-fancy">
+                                <span class="accent-line"></span>
+                                <h3>Current Status</h3>
+                            </div>
+                            <div id="statusInfoBox" class="status-info-box">
+                                <div class="status-info-content">
+                                    <i class="fas fa-info-circle"></i>
+                                    <p id="statusInfoMessage">Loading status details...</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Inline Review Section (for completed reservations) -->
+                        <section class="premium-section mt-4 mb-0" id="reviewSection" style="display:none;">
+                            <div class="section-header-fancy">
+                                <span class="accent-line" style="background: var(--venyo-gold);"></span>
+                                <h3><i class="fas fa-star" style="color: var(--venyo-gold);"></i> Share Your Experience
+                                </h3>
+                            </div>
+
+                            <!-- Write Review Form -->
+                            <div id="writeReviewBox" class="review-form-fancy" style="display:none;">
+                                <p class="review-intro">We'd love to hear about your dining experience. Your feedback
+                                    helps us serve you better!</p>
+
+                                <div class="star-rating-fancy" id="starRatingDetails">
+                                    <i class="far fa-star" data-value="1"></i>
+                                    <i class="far fa-star" data-value="2"></i>
+                                    <i class="far fa-star" data-value="3"></i>
+                                    <i class="far fa-star" data-value="4"></i>
+                                    <i class="far fa-star" data-value="5"></i>
+                                </div>
+                                <input type="hidden" id="reviewRatingDetails" value="0">
+
+                                <textarea id="reviewCommentDetails" class="form-control mt-3" rows="4"
+                                    placeholder="Tell us about your experience..."></textarea>
+
+                                <button type="button" id="submitReviewBtnDetails" class="btn-submit-review mt-3"
+                                    onclick="VENYO_RESERVATION_DETAILS.submitReview()">
+                                    <i class="fas fa-paper-plane"></i> Submit Review
+                                </button>
+                            </div>
+
+                            <!-- Already Reviewed Display -->
+                            <div id="viewReviewBox" class="review-display-fancy" style="display:none;">
+                                <div class="review-stars-display" id="reviewStarsDisplay"></div>
+                                <blockquote class="review-quote" id="reviewQuote"></blockquote>
+                                <div class="review-meta">
+                                    <span>Reviewed on <span id="reviewDate"></span></span>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Right Column: Actions & Quick Info -->
+                    <div class="details-sidebar">
+                        <section class="premium-section action-panel">
+                            <div class="section-header-fancy">
+                                <span class="accent-line"></span>
+                                <h3>Experience Actions</h3>
+                            </div>
+
+                            <div class="action-zone" id="actionButtons">
+                                <!-- Actions injected by JS -->
+                            </div>
+
+                            <div id="reviewStatusContainer" class="mb-4">
+                                <!-- View Review button will be injected here if reviewed -->
+                            </div>
+
+                            <div class="quick-links-fancy">
+                                <a href="#" id="menuLink" class="quick-link">
+                                    <i class="fa-solid fa-utensils"></i>
+                                    <span>Explore Menu and Pre-order</span>
+                                    <i class="fa-solid fa-chevron-right ms-auto"></i>
+                                </a>
+                                <a href="#" id="directionsLink" target="_blank" class="quick-link">
+                                    <i class="fa-solid fa-map-location-dot"></i>
+                                    <span>Get Directions</span>
+                                    <i class="fa-solid fa-chevron-right ms-auto"></i>
+                                </a>
+                                <a href="javascript:void(0)" id="cancelBtn" onclick="VENYO_RESERVATION_DETAILS.cancel()"
+                                    class="quick-link text-danger-fancy">
+                                    <i class="fa-solid fa-ban"></i>
+                                    <span>Cancel Reservation</span>
+                                    <i class="fa-solid fa-chevron-right ms-auto"></i>
+                                </a>
+                            </div>
+                        </section>
+
+                        <section class="premium-section user-mini-profile">
+                            <div class="user-card-fancy">
+                                <div class="user-avatar-fancy">
+                                    <img src="" alt="User" id="userAvatar" style="display:none;">
+                                    <div class="avatar-fallback" id="userAvatarIcon">
+                                        <i class="fas fa-user-tie"></i>
+                                    </div>
+                                </div>
+                                <div class="user-meta-fancy">
+                                    <h4 id="userName">...</h4>
+                                    <p id="userJoined">Guest Diner</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="premium-section contact-card">
+                            <div class="contact-item-fancy">
+                                <div class="icon-circle"><i class="fa-solid fa-phone"></i></div>
+                                <div class="contact-info">
+                                    <small>Restaurant Contact</small>
+                                    <span id="resPhone">...</span>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <!-- JavaScript -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Venyo Core -->
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/auth.js"></script>
+    <script src="../shared/js/core/layout.js"></script>
+    <script src="../shared/js/customer/reservation-details.js"></script>
+</body>
+
+</html>

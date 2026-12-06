@@ -1,0 +1,121 @@
+/**
+ * Checkout Page Styles
+ * Clean, simple styling for the payment checkout page
+ */
+
+/* Order Summary Badge */
+.checkout-badge {
+    display: inline-block;
+    background: rgba(212, 175, 55, 0.15);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    color: var(--venyo-gold);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+/* Plan Title */
+.checkout-plan-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 15px 0 8px;
+}
+
+/* Plan Description */
+.checkout-plan-description {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* Summary Card */
+.checkout-summary-card {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    margin-top: 20px;
+}
+
+/* Summary Row */
+.checkout-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+}
+
+.checkout-summary-row:not(:last-child) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.checkout-summary-row .label {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 14px;
+}
+
+.checkout-summary-row .value {
+    color: #fff;
+    font-weight: 600;
+}
+
+/* Total Row */
+.checkout-summary-row.total {
+    margin-top: 10px;
+    padding-top: 15px;
+}
+
+.checkout-summary-row.total .label {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.checkout-summary-row.total .value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--venyo-gold);
+}
+
+/* Features List */
+.checkout-features {
+    list-style: none;
+    padding: 0;
+    margin: 25px 0 0;
+}
+
+.checkout-features li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 14px;
+    padding: 8px 0;
+}
+
+.checkout-features li i {
+    color: var(--venyo-gold);
+    font-size: 14px;
+}
+
+/* Security Badge */
+.checkout-security {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 10px 15px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 8px;
+    color: #10b981;
+    font-size: 12px;
+}
+
+.checkout-security i {
+    font-size: 14px;
+}

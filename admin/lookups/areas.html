@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Areas & Subareas | Venyo Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="../../shared/css/admin/admin.css">
+    <style>
+        .area-search-box {
+            background: white;
+            border-radius: 14px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            border: 1px solid var(--admin-gray-100);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .area-search-box input {
+            border: none;
+            outline: none;
+            flex: 1;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .empty-detail-state {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--admin-gray-400);
+            padding: 40px;
+        }
+
+        .empty-detail-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-detail-state h3 {
+            color: var(--admin-gray-800);
+            margin-bottom: 10px;
+        }
+
+        .area-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .small-stat-card {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 18px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .small-stat-card i {
+            font-size: 1.5rem;
+            color: var(--admin-primary);
+        }
+
+        .small-stat-info label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--admin-gray-500);
+            text-transform: uppercase;
+        }
+
+        .small-stat-info span {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--admin-gray-900);
+        }
+
+        .subarea-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .subarea-card {
+            background: white;
+            padding: 20px;
+            border-radius: 18px;
+            border: 1px solid var(--admin-gray-100);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .subarea-card:hover {
+            border-color: var(--admin-primary-light);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .subarea-info h5 {
+            margin: 0 0 4px;
+            font-weight: 700;
+        }
+
+        .subarea-info p {
+            margin: 0;
+            color: var(--admin-gray-500);
+            font-size: 0.9rem;
+        }
+
+        .detail-panel {
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #detail-view-container {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .detail-container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .subarea-grid-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 80px;
+            /* Space for the last item and potential floating buttons */
+            margin-right: -10px;
+            padding-right: 10px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .detail-title {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* Mobile Responsiveness for Areas */
+        @media (max-width: 991px) {
+            .dashboard-split {
+                position: relative;
+                overflow: hidden;
+                height: calc(100vh - 100px) !important;
+                /* Adjust for mobile header */
+            }
+
+            .master-panel {
+                width: 100%;
+                transition: transform 0.3s ease;
+                height: 100%;
+                overflow-y: auto;
+            }
+
+            .detail-panel {
+                position: absolute;
+                top: 0;
+                left: 100%;
+                width: 100%;
+                height: 100% !important;
+                transition: transform 0.3s ease;
+                z-index: 10;
+                background: var(--admin-gray-100);
+                /* Use base gray background */
+                padding: 15px !important;
+            }
+
+            .dashboard-split.show-detail .master-panel {
+                transform: translateX(-100%);
+            }
+
+            .dashboard-split.show-detail .detail-panel {
+                transform: translateX(-100%);
+            }
+
+            .mobile-back-btn {
+                display: flex !important;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 20px;
+                color: var(--admin-primary);
+                font-weight: 700;
+                background: white;
+                border: 1px solid var(--admin-gray-200);
+                padding: 10px 16px;
+                border-radius: 12px;
+                width: fit-content;
+            }
+
+            .subarea-grid {
+                grid-template-columns: 1fr;
+                /* Single column on mobile */
+            }
+
+            .detail-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .detail-header .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        .mobile-back-btn {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>Venyo<span>.</span></h1><small>Admin Panel</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="../index.html"><i class="fa fa-chart-pie"></i> Dashboard</a>
+                    <a href="../analytics.html"><i class="fa fa-chart-line"></i> Analytics</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Users</div>
+                    <a href="../users.html"><i class="fa fa-users"></i> Customers</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Restaurants</div>
+                    <a href="../restaurant-management.html"><i class="fa fa-store"></i> Restaurant Management</a>
+                    <a href="../reservations.html"><i class="fa fa-calendar-check"></i> Reservations</a>
+                    <a href="../reviews.html"><i class="fa fa-star"></i> Reviews</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Marketing</div>
+                    <a href="../marketing.html"><i class="fa fa-images"></i> Homepage Banners</a>
+                    <a href="../promotions.html"><i class="fa fa-bullhorn"></i> Master Promotions</a>
+                    <a href="../faqs.html"><i class="fa fa-circle-question"></i> FAQs</a>
+                    <a href="../campaigns.html"><i class="fa fa-paper-plane"></i> Campaigns &amp; Credits</a>
+                    <a href="../leads.html"><i class="fa fa-handshake"></i> Leads</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Billing</div>
+                    <a href="../billing.html"><i class="fa fa-file-invoice-dollar"></i> Billing Management</a>
+                    <a href="../plans.html"><i class="fa fa-tags"></i> Plans</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="areas.html" class="active"><i class="fa fa-map-marker-alt"></i> Areas</a>
+                    <a href="cuisines.html"><i class="fa fa-utensils"></i> Cuisines</a>
+                    <a href="restaurant-types.html"><i class="fa fa-building"></i> Restaurant Types</a>
+                    <a href="facilities.html"><i class="fa fa-wifi"></i> Facilities</a>
+                    <a href="../settings.html"><i class="fa fa-sliders"></i> Settings</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="admin-avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <div class="name" id="admin-name">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div><button class="btn-logout" id="btn-logout"><i class="fa fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1 class="page-title">Areas & Location</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary btn-sm" id="btn-add-area">
+                        <i class="fa fa-plus"></i> <span>New Master Area</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <div class="dashboard-split">
+                    <!-- Master Panel -->
+                    <div class="master-panel">
+                        <div class="area-search-box">
+                            <i class="fa fa-search text-muted"></i>
+                            <input type="text" id="area-search" placeholder="Filter areas...">
+                        </div>
+                        <div id="area-list-container">
+                            <div class="text-center py-5"><i class="fa fa-spinner fa-spin fa-2x text-muted"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- Detail Panel -->
+                    <div class="detail-panel glass-card p-4">
+                        <div id="detail-view-container" style="height: 100%;">
+                            <div class="empty-detail-state">
+                                <i class="fa fa-map-marked-alt"></i>
+                                <h3>Select an Area</h3>
+                                <p>Select an area from the left to manage its subareas and details.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../../shared/js/admin/config.js"></script>
+    <script src="../../shared/js/admin/api.js"></script>
+    <script src="../../shared/js/admin/auth.js"></script>
+    <script src="../../shared/js/admin/ui.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            if (!ADMIN_AUTH.requireAuth()) return;
+            ADMIN_UI.setActiveNav('areas.html');
+
+            const admin = ADMIN_AUTH.getUser();
+            if (admin) {
+                $('#admin-name').text(admin.name || 'Admin');
+                $('#admin-avatar').text((admin.name || 'A').charAt(0).toUpperCase());
+            }
+
+            let allAreas = [];
+            let activeAreaId = null;
+
+            function loadAreas() {
+                ADMIN_API.get('/lookups/areas')
+                    .done(res => {
+                        allAreas = res.data || [];
+                        renderAreaList($('#area-search').val());
+                        if (activeAreaId) {
+                            const area = allAreas.find(a => a.id == activeAreaId);
+                            if (area) renderDetailView(area);
+                        }
+                    })
+                    .fail(err => ADMIN_UI.handleError(err, 'Failed to load areas'));
+            }
+
+            function renderAreaList(filter = '') {
+                const term = filter.toLowerCase();
+                const filtered = allAreas.filter(a =>
+                    a.name_en.toLowerCase().includes(term) ||
+                    (a.name_ar && a.name_ar.includes(term))
+                );
+
+                let html = '';
+                filtered.forEach(area => {
+                    const activeClass = area.id == activeAreaId ? 'active' : '';
+                    html += `
+                        <div class="master-item-card ${activeClass}" data-id="${area.id}">
+                            <div class="master-item-info">
+                                <h4>${area.name_en}</h4>
+                                <p>${area.sub_areas?.length || 0} Subareas • ${area.name_ar || '-'}</p>
+                            </div>
+                            <div class="action-btns">
+                                <button class="action-btn edit btn-edit-area" data-id="${area.id}">
+                                    <i class="fa fa-edit"></i>
+                                </button>
+                                <button class="action-btn delete btn-delete-area" data-id="${area.id}">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                if (!html) html = '<div class="text-center py-4 text-muted">No areas found</div>';
+                $('#area-list-container').html(html);
+            }
+
+            window.selectArea = function (id) {
+                activeAreaId = id;
+                $('.master-item-card').removeClass('active');
+                $(`.master-item-card[data-id="${id}"]`).addClass('active');
+
+                const area = allAreas.find(a => a.id == id);
+                if (!area) return;
+
+                renderDetailView(area);
+
+                // For mobile: slide to detail
+                if ($(window).width() <= 991) {
+                    $('.dashboard-split').addClass('show-detail');
+                }
+            };
+
+            window.closeDetailView = function () {
+                $('.dashboard-split').removeClass('show-detail');
+                $('.master-item-card').removeClass('active');
+                activeAreaId = null;
+            };
+
+            function renderDetailView(area) {
+                let subareasHtml = '';
+                if (area.sub_areas && area.sub_areas.length > 0) {
+                    area.sub_areas.forEach(sa => {
+                        subareasHtml += `
+                            <div class="subarea-card fade-in-up">
+                                <div class="subarea-info">
+                                    <h5>${sa.name_en}</h5>
+                                    <p>${sa.name_ar || '-'} • ${sa.restaurants_count || 0} Restaurants</p>
+                                </div>
+                                <div class="action-btns">
+                                    <button class="action-btn edit btn-edit-subarea" data-id="${sa.id}" data-area-id="${area.id}">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn delete btn-delete-subarea" data-id="${sa.id}">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    subareasHtml = '<div class="text-center py-5 w-100 text-muted"><i class="fa fa-folder-open fa-2x mb-3 d-block"></i> No subareas in this location.</div>';
+                }
+
+                const detailHtml = `
+                    <div class="detail-container fade-in-up">
+                        <button class="mobile-back-btn" onclick="closeDetailView()">
+                            <i class="fa fa-arrow-left"></i> Back to Areas
+                        </button>
+                        <div class="detail-header">
+                            <div class="detail-title">
+                                <h2>${area.name_en}</h2>
+                                <p>${area.name_ar || ''} Area Management</p>
+                            </div>
+                            <button class="btn btn-primary" id="btn-add-subarea" data-area-id="${area.id}">
+                                <i class="fa fa-plus"></i> Add Subarea
+                            </button>
+                        </div>
+
+                        <div class="area-stats">
+                            <div class="small-stat-card">
+                                <i class="fa fa-th-large"></i>
+                                <div class="small-stat-info">
+                                    <label>Total Subareas</label>
+                                    <span>${area.sub_areas?.length || 0}</span>
+                                </div>
+                            </div>
+                            <div class="small-stat-card">
+                                <i class="fa fa-store"></i>
+                                <div class="small-stat-info">
+                                    <label>Linked Restaurants</label>
+                                    <span>${area.restaurants_count || 0}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="subarea-grid-container">
+                            <div class="form-section-title">Subarea List</div>
+                            <div class="subarea-grid">
+                                ${subareasHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                $('#detail-view-container').html(detailHtml);
+            }
+
+            window.showAreaForm = function (item = null) {
+                Swal.fire({
+                    title: item ? 'Edit Area' : 'New Area',
+                    html: `
+                        <div class="admin-swal-body">
+                            <div class="admin-form-group">
+                                <label>Area Name (EN)</label>
+                                <input id="area-en" class="admin-form-control" placeholder="e.g. Maadi" value="${item?.name_en || ''}">
+                            </div>
+                            <div class="admin-form-group mb-0">
+                                <label>Area Name (AR)</label>
+                                <input id="area-ar" class="admin-form-control text-end" dir="rtl" placeholder="e.g. المعادي" value="${item?.name_ar || ''}">
+                            </div>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: item ? 'Update Area' : 'Create Area',
+                    customClass: {
+                        popup: 'admin-swal-popup admin-swal-show',
+                        header: 'admin-swal-header',
+                        title: 'admin-swal-title',
+                        confirmButton: 'admin-swal-btn admin-swal-confirm',
+                        cancelButton: 'admin-swal-btn admin-swal-cancel',
+                        actions: 'admin-swal-footer',
+                        htmlContainer: 'p-0'
+                    },
+                    buttonsStyling: false,
+                    width: '440px',
+                    preConfirm: () => {
+                        const name_en = $('#area-en').val();
+                        if (!name_en) return Swal.showValidationMessage('Name is required');
+                        return { name_en, name_ar: $('#area-ar').val() };
+                    }
+                }).then(res => {
+                    if (res.isConfirmed) {
+                        const req = item ? ADMIN_API.put(`/lookups/areas/${item.id}`, res.value) : ADMIN_API.post('/lookups/areas', res.value);
+                        req.done(() => {
+                            ADMIN_UI.showToast('Area saved!', 'success');
+                            loadAreas();
+                        }).fail(err => ADMIN_UI.handleError(err, 'Failed to save area'));
+                    }
+                });
+            };
+
+            window.deleteArea = function (id) {
+                ADMIN_UI.confirm('Delete Area', 'This will delete the area and all its subareas! Proceed?', 'Delete Forever')
+                    .then(res => {
+                        if (res.isConfirmed) {
+                            ADMIN_API.delete(`/lookups/areas/${id}`).done(() => {
+                                ADMIN_UI.showToast('Area deleted', 'info');
+                                if (activeAreaId == id) activeAreaId = null;
+                                loadAreas();
+                                $('#detail-view-container').html('<div class="empty-detail-state"><i class="fa fa-map-marked-alt"></i><h3>Select an Area</h3><p>Select an area from the left to manage its subareas and details.</p></div>');
+                            }).fail(err => ADMIN_UI.handleError(err, 'Failed to delete area'));
+                        }
+                    });
+            };
+
+            window.showSubAreaForm = function (areaId, item = null) {
+                Swal.fire({
+                    title: item ? 'Edit Subarea' : 'New Subarea',
+                    html: `
+                        <div class="admin-swal-body">
+                            <div class="admin-form-group">
+                                <label>Subarea Name (EN)</label>
+                                <input id="sub-en" class="admin-form-control" placeholder="e.g. Degla" value="${item?.name_en || ''}">
+                            </div>
+                            <div class="admin-form-group mb-0">
+                                <label>Subarea Name (AR)</label>
+                                <input id="sub-ar" class="admin-form-control text-end" dir="rtl" placeholder="e.g. دجلة" value="${item?.name_ar || ''}">
+                            </div>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: item ? 'Update' : 'Add Subarea',
+                    customClass: {
+                        popup: 'admin-swal-popup admin-swal-show',
+                        header: 'admin-swal-header',
+                        title: 'admin-swal-title',
+                        confirmButton: 'admin-swal-btn admin-swal-confirm',
+                        cancelButton: 'admin-swal-btn admin-swal-cancel',
+                        actions: 'admin-swal-footer',
+                        htmlContainer: 'p-0'
+                    },
+                    buttonsStyling: false,
+                    width: '440px',
+                    preConfirm: () => {
+                        const name_en = $('#sub-en').val();
+                        if (!name_en) return Swal.showValidationMessage('Name is required');
+                        return { area_id: areaId, name_en, name_ar: $('#sub-ar').val() };
+                    }
+                }).then(res => {
+                    if (res.isConfirmed) {
+                        const req = item ? ADMIN_API.put(`/lookups/sub-areas/${item.id}`, res.value) : ADMIN_API.post('/lookups/sub-areas', res.value);
+                        req.done(() => {
+                            ADMIN_UI.showToast('Subarea saved!', 'success');
+                            loadAreas();
+                        }).fail(err => ADMIN_UI.handleError(err, 'Failed to save subarea'));
+                    }
+                });
+            };
+
+            window.deleteSubArea = function (id) {
+                ADMIN_UI.confirm('Delete Subarea', 'Are you sure you want to remove this subarea?', 'Delete')
+                    .then(res => {
+                        if (res.isConfirmed) {
+                            ADMIN_API.delete(`/lookups/sub-areas/${id}`).done(() => {
+                                ADMIN_UI.showToast('Subarea removed', 'info');
+                                loadAreas();
+                            }).fail(err => ADMIN_UI.handleError(err, 'Failed to delete subarea'));
+                        }
+                    });
+            };
+
+            // Interactions
+            $(document).on('click', '.master-item-card', function () {
+                window.selectArea($(this).data('id'));
+            });
+
+            $(document).on('click', '.btn-edit-area', function (e) {
+                e.stopPropagation();
+                const id = $(this).data('id');
+                const area = allAreas.find(a => a.id == id);
+                window.showAreaForm(area);
+            });
+
+            $(document).on('click', '.btn-delete-area', function (e) {
+                e.stopPropagation();
+                window.deleteArea($(this).data('id'));
+            });
+
+            $(document).on('click', '.btn-edit-subarea', function () {
+                const id = $(this).data('id');
+                const areaId = $(this).data('area-id');
+                const area = allAreas.find(a => a.id == areaId);
+                const subarea = area.sub_areas.find(sa => sa.id == id);
+                window.showSubAreaForm(areaId, subarea);
+            });
+
+            $(document).on('click', '.btn-delete-subarea', function () {
+                window.deleteSubArea($(this).data('id'));
+            });
+
+            $(document).on('click', '#btn-add-subarea', function () {
+                window.showSubAreaForm($(this).data('area-id'));
+            });
+
+            $('#area-search').on('input', function () {
+                renderAreaList($(this).val());
+            });
+
+            $('#btn-add-area').on('click', () => window.showAreaForm());
+            $('#btn-logout').on('click', () => ADMIN_AUTH.logout());
+
+            loadAreas();
+        });
+    </script>
+</body>
+
+</html>

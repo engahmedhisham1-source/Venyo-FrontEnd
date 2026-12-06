@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="description" content="The terms that apply when you reserve a table or pre-order through Venyo.">
+  <link rel="canonical" href="https://venyo.site/customer/terms.html">
+  <meta property="og:site_name" content="Venyo">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Terms of Service & Usage | Venyo">
+  <meta property="og:description" content="The terms that apply when you reserve a table or pre-order through Venyo.">
+  <meta property="og:url" content="https://venyo.site/customer/terms.html">
+  <meta name="twitter:card" content="summary">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Service & Usage | Venyo</title>
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/layout.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/elements.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --venyo-purple: #5f2265;
+            --venyo-gold: #c5a059;
+            --venyo-dark: #1a0a1d;
+            --bg-soft: #fcfaff;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-soft);
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            padding: 0 !important;
+        }
+
+        .legal-header-v4 {
+            background: linear-gradient(135deg, var(--venyo-purple) 0%, #3e1642 100%);
+            padding: 100px 0 140px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .legal-header-v4::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: var(--bg-soft);
+            clip-path: polygon(0 100%, 100% 100%, 100% 0);
+        }
+
+        .legal-header-v4 h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 5.5rem;
+            color: #fff;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .legal-header-v4 p {
+            font-size: 1.6rem;
+            color: var(--venyo-gold);
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .content-card-v4 {
+            max-width: 1100px;
+            margin: -60px auto 100px;
+            background: white;
+            padding: 120px;
+            border-radius: 24px;
+            box-shadow: 0 40px 80px rgba(95, 34, 101, 0.08);
+            border: 1px solid rgba(95, 34, 101, 0.05);
+            position: relative;
+            z-index: 10;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            color: var(--venyo-purple);
+            margin-top: 80px;
+            margin-bottom: 30px;
+            font-weight: 700;
+            display: block;
+            border-left: 6px solid var(--venyo-gold);
+            padding-left: 40px;
+        }
+
+        h3 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #000;
+            margin-top: 50px;
+            margin-bottom: 25px;
+        }
+
+        p,
+        li {
+            font-size: 1.6rem;
+            line-height: 2.2;
+            color: #222;
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        .date-badge {
+            display: inline-block;
+            background: var(--venyo-purple);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .legal-nav {
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 30px;
+            margin-bottom: 50px;
+        }
+
+        .legal-nav a {
+            color: #888;
+            text-decoration: none;
+            margin-right: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .legal-nav a.active {
+            color: var(--venyo-purple);
+        }
+
+        .legal-nav a:hover {
+            color: var(--venyo-gold);
+        }
+
+        .subtle-section {
+            padding: 25px;
+            background: #fafafa;
+            border-radius: 4px;
+            margin: 30px 0;
+            border: 1px solid #eee;
+        }
+
+        @media (max-width: 1200px) {
+            .content-card-v4 {
+                max-width: 90%;
+                padding: 80px 60px;
+            }
+
+            .legal-header-v4 h1 {
+                font-size: 4.5rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .legal-header-v4 h1 {
+                font-size: 3.8rem;
+            }
+
+            .content-card-v4 {
+                padding: 60px 40px;
+            }
+
+            h2 {
+                font-size: 2.8rem;
+                padding-left: 30px;
+            }
+
+            h3 {
+                font-size: 1.8rem;
+            }
+
+            p,
+            li {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .legal-header-v4 {
+                padding: 80px 0 100px;
+            }
+
+            .legal-header-v4 h1 {
+                font-size: 2.8rem;
+            }
+
+            .legal-header-v4 p {
+                font-size: 1.2rem;
+            }
+
+            .content-card-v4 {
+                padding: 40px 20px;
+                margin-top: -40px;
+                border-radius: 0;
+                max-width: 100%;
+                border: none;
+                box-shadow: none;
+            }
+
+            h2 {
+                font-size: 2.2rem;
+                padding-left: 20px;
+                margin-top: 40px;
+            }
+
+            h3 {
+                font-size: 1.6rem;
+            }
+
+            p,
+            li {
+                font-size: 1.25rem;
+                line-height: 1.8;
+                margin-bottom: 25px;
+            }
+
+            .legal-nav a {
+                margin-right: 15px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+<!-- Site fonts (same as the home page) -->
+<link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Amiri:wght@400;700&family=Markazi+Text:wght@400;500;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body class="customer-page">
+    <div id="site-header"></div>
+
+    <header class="legal-header-v4">
+        <div class="container">
+            <p>Venyo Usage Agreement</p>
+            <h1>Terms of Service</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="content-card-v4">
+            <div class="legal-nav">
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="terms.html" class="active">Terms of Service</a>
+            </div>
+
+            <div class="date-badge">Last Revised: 1 September 2026</div>
+
+            <p>These Terms &amp; Conditions govern your use of Venyo. By creating an account, making a reservation, or
+                placing a Pre-order, you confirm that you have read, understood, and agreed to them.</p>
+
+            <h2>Clause 1. Role of Venyo</h2>
+            <h3>1.1</h3>
+            <p>Venyo provides a technology platform that enables customers to discover restaurants, make reservations,
+                and place Pre-orders.</p>
+            <h3>1.2</h3>
+            <p>Each restaurant is solely responsible for its menu, pricing, food quality, food preparation, service,
+                reservation acceptance, and order fulfillment.</p>
+
+            <h2>Clause 2. Reservation</h2>
+            <h3>2.1</h3>
+            <p>No deposit or reservation fee is required to make a reservation.</p>
+            <h3>2.2</h3>
+            <p>A reservation is considered confirmed when the restaurant either:</p>
+            <ul>
+                <li>Automatically accepts the reservation instantly; or</li>
+                <li>Manually accepts the reservation within ten (10) minutes from the booking request.</li>
+            </ul>
+            <h3>2.3</h3>
+            <p>A reservation is considered rejected when the restaurant manually rejects the reservation within ten (10)
+                minutes from the booking request.</p>
+            <h3>2.4</h3>
+            <p>If the restaurant neither accepts nor rejects the reservation within ten (10) minutes from the booking
+                request, the reservation request will automatically expire and be considered cancelled.</p>
+            <h3>2.5</h3>
+            <p>A confirmed reservation may be released if the customer fails to arrive within thirty (30) minutes of the
+                reserved time and has not contacted the restaurant.</p>
+
+            <h2>Clause 3. Pre-order</h2>
+            <h3>3.1</h3>
+            <p>The Pre-order service is available only after a reservation has been confirmed.</p>
+            <h3>3.2</h3>
+            <p>A Pre-order is considered confirmed only after successful payment of the required deposit.</p>
+
+            <h2>Clause 4. Pre-order Deposit Policy</h2>
+            <h3>4.1</h3>
+            <p>The deposit is intended to reduce no-shows and protect the restaurant against costs associated with
+                preparing food in advance.</p>
+            <h3>4.2</h3>
+            <p>The deposit will be deducted from the customer's final restaurant bill.</p>
+            <h3>4.3</h3>
+            <p>The customer shall pay a deposit equal to <strong><span data-deposit-percent>30</span>%</strong> of the
+                total Pre-order value through Venyo's online payment system. The remaining
+                <strong><span data-remaining-percent>70</span>%</strong> shall be paid directly to the restaurant upon
+                dining, unless otherwise specified by the restaurant.</p>
+
+            <h2>Clause 5. Deposit Refund Policy</h2>
+            <h3>5.1</h3>
+            <p>If the restaurant cancels the reservation or Pre-order, the customer is entitled to a full refund of the
+                deposit, collected from the restaurant.</p>
+            <h3>5.2</h3>
+            <p>If the restaurant is unable to fulfill the reservation or Pre-order, the customer is entitled to a full
+                refund of the deposit, collected from the restaurant.</p>
+            <h3>5.3</h3>
+            <p>If a duplicate or erroneous payment occurs due to the payment process, Venyo will refund the duplicated
+                amount.</p>
+            <h3>5.4</h3>
+            <p>If the customer cancels a confirmed Pre-order, the deposit is non-refundable.</p>
+            <h3>5.5</h3>
+            <p>If the customer fails to attend the reservation or does not collect the Pre-order without prior agreement
+                from the restaurant, the deposit is non-refundable.</p>
+
+            <h2>Clause 6. Menu Availability</h2>
+            <h3>6.1</h3>
+            <p>Restaurants may substitute unavailable menu items with suitable alternatives after informing the customer
+                and obtaining the customer's approval.</p>
+
+            <h2>Clause 7. Pricing</h2>
+            <h3>7.1</h3>
+            <p>All prices displayed on Venyo are determined solely by the restaurant.</p>
+            <h3>7.2</h3>
+            <p>Venyo is not responsible for pricing changes made by the restaurant.</p>
+
+            <h2>Clause 8. Allergies and Dietary Requirements</h2>
+            <h3>8.1</h3>
+            <p>Customers are responsible for informing the restaurant of any food allergies, intolerances, or dietary
+                requirements before confirming their order.</p>
+
+            <h2>Clause 9. Privacy</h2>
+            <h3>9.1</h3>
+            <p>Customer information may be shared with the selected restaurant solely for the purpose of providing
+                reservation and Pre-order services.</p>
+            <h3>9.2</h3>
+            <p>Personal data will be collected, processed, and stored in accordance with Venyo's
+                <a href="privacy.html">Privacy Policy</a>.</p>
+
+            <h2>Clause 10. Limitation of Liability</h2>
+            <h3>10.1</h3>
+            <p>Venyo acts solely as a technology platform connecting customers with restaurants.</p>
+            <h3>10.2</h3>
+            <p>Venyo shall not be liable for disputes relating to food quality, food preparation, service quality,
+                reservation fulfillment, menu availability, or the overall dining experience.</p>
+
+            <h2>Clause 11. Fraud and Abuse</h2>
+            <h3>11.1</h3>
+            <p>Venyo reserves the right to suspend or permanently terminate accounts involved in fraudulent
+                transactions, payment abuse, repeated misuse of the platform, or any activity that violates these Terms
+                and Conditions.</p>
+            <h3>11.2</h3>
+            <p>Venyo may refuse or cancel transactions that are reasonably suspected to involve fraud, abuse, or
+                unlawful activity.</p>
+
+            <h2>Clause 12. Acceptance of Terms</h2>
+            <h3>12.1</h3>
+            <p>By creating a Venyo account, making a reservation, placing a Pre-order, or using any Venyo service, the
+                customer acknowledges that they have read, understood, and agreed to these Terms and Conditions.</p>
+
+            <h2>Clause 13. Changes to the Terms and Conditions</h2>
+            <h3>13.1</h3>
+            <p>Venyo reserves the right to modify or update these Terms and Conditions at any time.</p>
+            <h3>13.2</h3>
+            <p>Any updates will become effective upon publication within the Venyo platform. Continued use of the
+                platform after such updates constitutes acceptance of the revised Terms and Conditions.</p>
+
+            <p style="margin-top: 80px; font-style: italic; color: #999;">Are you a restaurant? The agreement that
+                applies to partner venues is the
+                <a href="../restaurant/terms.html">Venyo Restaurant Partner Agreement</a>.
+                For any clarification about these terms, contact support@venyo.site.</p>
+        </div>
+    </div>
+
+    <div id="site-footer"></div>
+
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script>
+        $(function () {
+            // VENYO_UI.loadComponent("#site-header", "../shared/components/header.html");
+            VENYO_UI.loadComponent("#site-footer", "../shared/components/footer.html");
+
+            // Clause 4.3 quotes the deposit split. That figure is set in the admin
+            // panel, so read the live value instead of letting the page drift out
+            // of date with what customers are actually charged.
+            $.getJSON(VENYO_CONFIG.API_BASE_URL + '/customer/preorder/config')
+                .done(function (res) {
+                    var pct = res && res.data ? parseFloat(res.data.deposit_percent) : NaN;
+                    if (isNaN(pct)) return;
+                    $('[data-deposit-percent]').text(pct);
+                    $('[data-remaining-percent]').text(100 - pct);
+                });
+        });
+    </script>
+</body>
+
+</html>

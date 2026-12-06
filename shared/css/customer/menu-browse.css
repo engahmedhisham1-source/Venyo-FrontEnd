@@ -1,0 +1,152 @@
+/* =============================================================
+   Browse-only menu page (customer/menu.html)
+
+   Loads on top of pre-order.css so the menu itself looks exactly
+   like the pre-order menu. Everything here only removes the
+   ordering affordances and adds the "Back to Reservation Page"
+   action — pre-order.css is never touched.
+   ============================================================= */
+
+:root {
+    --venyo-purple: #5f2265;
+    --venyo-purple-light: #7a2d82;
+    --venyo-gold: #d7ab42;
+}
+
+/* The page ships Bootstrap 3 CSS, which has no `me-*` spacing helpers,
+   so the icons in the markup would butt against their labels. */
+.page-menu-browse .me-1 { margin-right: 0.25rem; }
+.page-menu-browse .me-2 { margin-right: 0.5rem; }
+
+/* Two columns instead of three — there is no cart sidebar here. */
+.page-menu-browse .advanced-layout.browse-only {
+    grid-template-columns: 320px 1fr;
+}
+
+/* Without the cart column, a full-height category rail leaves a huge
+   void under short menus. Let it shrink to its content instead. */
+.page-menu-browse .floating-category-nav {
+    height: auto;
+    max-height: calc(100vh - 160px);
+}
+
+@media (max-width: 1400px) {
+    .page-menu-browse .advanced-layout.browse-only {
+        grid-template-columns: 280px 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .page-menu-browse .advanced-layout.browse-only {
+        display: block;
+    }
+}
+
+/* ---------- View-only notice ---------- */
+.browse-only-notice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0 0;
+    padding: 16px 22px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(95, 34, 101, 0.06), rgba(215, 171, 66, 0.08));
+    border: 1px solid rgba(95, 34, 101, 0.10);
+    color: #4a3350;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.browse-only-notice i {
+    color: var(--venyo-purple);
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+/* ---------- "View only" chip in the header ---------- */
+.page-menu-browse .view-only-chip {
+    background: rgba(95, 34, 101, 0.08);
+    color: var(--venyo-purple);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* ---------- Back to Reservation Page ---------- */
+.btn-back-to-reservation {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 38px;
+    border-radius: 40px;
+    background: linear-gradient(135deg, var(--venyo-purple) 0%, var(--venyo-purple-light) 100%);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(95, 34, 101, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.btn-back-to-reservation:hover,
+.btn-back-to-reservation:focus {
+    color: #fff;
+    text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 38px rgba(95, 34, 101, 0.32);
+}
+
+.btn-back-to-reservation.compact {
+    padding: 12px 24px;
+    font-size: 0.95rem;
+    box-shadow: 0 8px 20px rgba(95, 34, 101, 0.20);
+}
+
+/* Bottom action bar — the tab at the very end of the menu */
+.menu-browse-footer-action {
+    display: flex;
+    justify-content: center;
+    padding: 20px 0 60px;
+    margin-top: 10px;
+    border-top: 1px solid rgba(95, 34, 101, 0.08);
+    padding-top: 40px;
+}
+
+@media (max-width: 768px) {
+    /* The header gets crowded on phones — keep only the bottom tab. */
+    .page-menu-browse .header-actions .btn-back-to-reservation.compact {
+        display: none;
+    }
+
+    .browse-only-notice {
+        margin: 16px 0 0;
+        padding: 14px 16px;
+        font-size: 0.92rem;
+    }
+
+    .btn-back-to-reservation {
+        width: 100%;
+        padding: 15px 20px;
+    }
+
+    .menu-browse-footer-action {
+        padding: 30px 0 40px;
+    }
+}
+
+/* ---------- Ordering affordances stay out of this page ---------- */
+.page-menu-browse .quantity-selector-advanced,
+.page-menu-browse .enhanced-order-sidebar,
+.page-menu-browse .floating-action-btn,
+.page-menu-browse .sidebar-toggle-indicator,
+.page-menu-browse .previous-orders-panel {
+    display: none !important;
+}
+
+/* Price sits alone in the card footer, so give it the full row. */
+.page-menu-browse .item-footer-advanced {
+    justify-content: flex-start;
+}

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings | Venyo Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="../shared/css/admin/admin.css">
+    <style>
+        .settings-wrap { max-width: 760px; }
+        .setting-hint { color: #6b6b78; font-size: 13px; margin: 6px 0 0; line-height: 1.6; }
+        .percent-input { position: relative; max-width: 220px; }
+        .percent-input input { padding-right: 42px; font-size: 22px; font-weight: 700; }
+        .percent-input .suffix {
+            position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+            font-weight: 700; color: #6b6b78; pointer-events: none;
+        }
+        .split-preview {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px;
+        }
+        .split-box {
+            background: #faf8fb; border: 1px solid #efe9f1; border-radius: 14px; padding: 16px 18px;
+        }
+        .split-box .label { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #8a7d8f; font-weight: 700; }
+        .split-box .value { font-size: 20px; font-weight: 800; color: #5f2265; margin-top: 6px; }
+        .split-box .note { font-size: 12px; color: #8a7d8f; margin-top: 4px; }
+        .settings-actions { margin-top: 28px; display: flex; align-items: center; gap: 14px; }
+        .free-period-note {
+            margin-top: 20px; padding: 14px 16px; border-radius: 12px;
+            background: #fff8e6; border: 1px solid #f2dfa8; color: #7a5a12; font-size: 13.5px;
+        }
+        @media (max-width: 640px) { .split-preview { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>Venyo<span>.</span></h1><small>Admin Panel</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="index.html"><i class="fa fa-chart-pie"></i> Dashboard</a>
+                    <a href="analytics.html"><i class="fa fa-chart-line"></i> Analytics</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Users</div>
+                    <a href="users.html"><i class="fa fa-users"></i> Customers</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Restaurants</div>
+                    <a href="restaurant-management.html"><i class="fa fa-store"></i> Restaurant Management</a>
+                    <a href="reservations.html"><i class="fa fa-calendar-check"></i> Reservations</a>
+                    <a href="reviews.html"><i class="fa fa-star"></i> Reviews</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Marketing</div>
+                    <a href="marketing.html"><i class="fa fa-images"></i> Homepage Banners</a>
+                    <a href="promotions.html"><i class="fa fa-bullhorn"></i> Master Promotions</a>
+                    <a href="faqs.html"><i class="fa fa-circle-question"></i> FAQs</a>
+                    <a href="campaigns.html"><i class="fa fa-paper-plane"></i> Campaigns &amp; Credits</a>
+                    <a href="leads.html"><i class="fa fa-handshake"></i> Leads</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Billing</div>
+                    <a href="billing.html"><i class="fa fa-file-invoice-dollar"></i> Billing Management</a>
+                    <a href="plans.html"><i class="fa fa-tags"></i> Plans</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="lookups/areas.html"><i class="fa fa-map-marker-alt"></i> Areas</a>
+                    <a href="lookups/cuisines.html"><i class="fa fa-utensils"></i> Cuisines</a>
+                    <a href="lookups/restaurant-types.html"><i class="fa fa-building"></i> Restaurant Types</a>
+                    <a href="lookups/facilities.html"><i class="fa fa-wifi"></i> Facilities</a>
+                    <a href="settings.html" class="active"><i class="fa fa-sliders"></i> Settings</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Other</div>
+                    <a href="contact-messages.html"><i class="fa fa-envelope"></i> Contact Messages</a>
+                    <a href="activity-log.html"><i class="fa fa-history"></i> Activity Log</a>
+                    <a href="profile.html"><i class="fa fa-user-circle"></i> My Profile</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="admin-avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <div class="name" id="admin-name">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div><button class="btn-logout" id="btn-logout"><i class="fa fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1 class="page-title">Platform Settings</h1>
+            </header>
+
+            <div class="admin-content">
+                <div class="data-card settings-wrap">
+                    <div class="data-card-header">
+                        <h3><i class="fa fa-percent"></i> Pre-Order Deposit</h3>
+                    </div>
+                    <div class="data-card-body">
+                        <div class="admin-form-group">
+                            <label for="deposit-percent">Deposit paid online at checkout</label>
+                            <div class="percent-input">
+                                <input id="deposit-percent" type="number" class="admin-form-control"
+                                    min="10" max="100" step="1" value="50">
+                                <span class="suffix">%</span>
+                            </div>
+                            <p class="setting-hint">
+                                The share of a pre-order total the customer pays online when placing the order.
+                                The rest is collected at the restaurant. Applies to <strong>new</strong> pre-orders
+                                only &mdash; existing orders keep the amounts they were created with.
+                            </p>
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="commission-percent">Venyo commission</label>
+                            <div class="percent-input">
+                                <input id="commission-percent" type="number" class="admin-form-control"
+                                    min="0" max="50" step="0.5" value="7.5">
+                                <span class="suffix">%</span>
+                            </div>
+                            <p class="setting-hint">
+                                Venyo's share of the order total, kept from the online deposit. It cannot be higher than the deposit.
+                                Applies to <strong>new</strong> pre-orders only &mdash; existing orders keep the amounts they were created with.
+                            </p>
+                        </div>
+
+                        <div class="split-preview">
+                            <div class="split-box">
+                                <div class="label">Paid online</div>
+                                <div class="value" id="prev-online">50%</div>
+                                <div class="note">Charged via Paymob at checkout</div>
+                            </div>
+                            <div class="split-box">
+                                <div class="label">Paid at restaurant</div>
+                                <div class="value" id="prev-remaining">50%</div>
+                                <div class="note">Collected by the restaurant</div>
+                            </div>
+                            <div class="split-box">
+                                <div class="label">Venyo commission</div>
+                                <div class="value" id="prev-commission">7.5%</div>
+                                <div class="note">Kept from the online amount</div>
+                            </div>
+                        </div>
+
+                        <p class="setting-hint" id="example-line"></p>
+
+                        <div class="free-period-note" id="free-period-note" style="display:none;">
+                            <i class="fa fa-triangle-exclamation"></i>
+                            <strong>Free pre-order period is currently ON.</strong>
+                            Customers pay 100% at the restaurant, so this deposit is not being charged.
+                        </div>
+
+                        <div class="settings-actions">
+                            <button class="btn btn-primary" id="btn-save"><i class="fa fa-save"></i> Save Changes</button>
+                            <span class="setting-hint" id="save-status"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card settings-wrap" style="margin-top:24px;">
+                    <div class="data-card-header">
+                        <h3><i class="fa fa-envelope"></i> Customers and e-mail (CRM)</h3>
+                    </div>
+                    <div class="data-card-body">
+                        <div class="admin-form-group">
+                            <label for="crm-batch">E-mails sent per minute</label>
+                            <input id="crm-batch" type="number" class="admin-form-control" min="1" max="500" step="1" value="20" style="max-width:160px;">
+                            <p class="setting-hint">How many confirmation e-mails (and later, campaign e-mails) are sent each minute, only between 9 AM and 6 PM Cairo time.</p>
+                        </div>
+                        <div class="admin-form-group">
+                            <label for="crm-consent">Who can receive marketing e-mails</label>
+                            <select id="crm-consent" class="admin-form-control" style="max-width:380px;">
+                                <option value="unless_unsubscribed">Everyone who has not unsubscribed</option>
+                                <option value="only_after_yes">Only people who said Yes</option>
+                            </select>
+                            <p class="setting-hint">One switch for all restaurants. Use the second option if your lawyer requires prior consent.</p>
+                        </div>
+                        <div class="settings-actions">
+                            <button class="btn btn-primary" id="btn-save-crm"><i class="fa fa-save"></i> Save CRM settings</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../shared/js/admin/config.js"></script>
+    <script src="../shared/js/admin/api.js"></script>
+    <script src="../shared/js/admin/auth.js"></script>
+    <script src="../shared/js/admin/ui.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            if (!ADMIN_AUTH.requireAuth()) return;
+            ADMIN_UI.setActiveNav('settings.html');
+
+            const admin = ADMIN_AUTH.getUser();
+            if (admin) { $('#admin-name').text(admin.name || 'Admin'); $('#admin-avatar').text((admin.name || 'A').charAt(0).toUpperCase()); }
+            $('#btn-logout').on('click', () => ADMIN_AUTH.logout());
+
+            let commission = 7.5;
+            let savedCommission = 7.5;
+            let minDeposit = 10;
+            let saved = 50;
+
+            const fmt = (n) => (Math.round(n * 100) / 100).toString();
+
+            function renderPreview() {
+                const deposit = parseFloat($('#deposit-percent').val());
+                if (isNaN(deposit)) return;
+                const typedCommission = parseFloat($('#commission-percent').val());
+                if (!isNaN(typedCommission)) commission = typedCommission;
+
+                $('#prev-online').text(fmt(deposit) + '%');
+                $('#prev-remaining').text(fmt(100 - deposit) + '%');
+                $('#prev-commission').text(fmt(commission) + '%');
+
+                // Worked example on a round number so the split is easy to sanity-check.
+                const total = 1000;
+                const online = total * deposit / 100;
+                const fee = total * commission / 100;
+                $('#example-line').html(
+                    `<strong>Example</strong> &mdash; on a ${total} EGP order the customer pays ` +
+                    `<strong>${fmt(online)} EGP</strong> online and <strong>${fmt(total - online)} EGP</strong> ` +
+                    `at the restaurant. Venyo keeps <strong>${fmt(fee)} EGP</strong> commission and pays the ` +
+                    `restaurant <strong>${fmt(online - fee)} EGP</strong> from the online amount.`
+                );
+
+                $('#save-status').text((deposit === saved && commission === savedCommission) ? '' : 'Unsaved changes');
+            }
+
+            function load() {
+                ADMIN_API.get('/settings')
+                    .done((res) => {
+                        const d = res.data || {};
+                        commission = parseFloat(d.commission_percent ?? 7.5);
+                        savedCommission = commission;
+                        $('#commission-percent').val(commission);
+                        $('#crm-batch').val(d.crm_batch_size ?? 20);
+                        $('#crm-consent').val(d.crm_consent_mode || 'unless_unsubscribed');
+                        minDeposit = parseFloat(d.min_deposit_percent ?? 10);
+                        saved = parseFloat(d.preorder_deposit_percent ?? 50);
+
+                        $('#deposit-percent').attr('min', minDeposit).val(saved);
+                        $('#free-period-note').toggle(!!d.free_period_enabled);
+                        renderPreview();
+                    })
+                    .fail((err) => ADMIN_UI.handleError(err, 'Failed to load settings'));
+            }
+
+            $('#deposit-percent, #commission-percent').on('input change', renderPreview);
+
+            $('#btn-save').on('click', function () {
+                const deposit = parseFloat($('#deposit-percent').val());
+                const newCommission = parseFloat($('#commission-percent').val());
+
+                if (isNaN(newCommission) || newCommission < 0 || newCommission > 50) {
+                    ADMIN_UI.showToast('Commission must be between 0% and 50%.', 'warning');
+                    return;
+                }
+                if (isNaN(deposit) || deposit < newCommission || deposit > 100) {
+                    ADMIN_UI.showToast(`Deposit must be between ${newCommission}% and 100%.`, 'warning');
+                    return;
+                }
+
+                const $btn = $(this);
+                ADMIN_UI.setLoading($btn, true);
+
+                ADMIN_API.put('/settings', { preorder_deposit_percent: deposit, commission_percent: newCommission })
+                    .done((res) => {
+                        saved = parseFloat((res.data || {}).preorder_deposit_percent ?? deposit);
+                        savedCommission = parseFloat((res.data || {}).commission_percent ?? newCommission);
+                        commission = savedCommission;
+                        $('#deposit-percent').val(saved);
+                        $('#commission-percent').val(savedCommission);
+                        renderPreview();
+                        ADMIN_UI.showToast('Saved: deposit ' + fmt(saved) + '%, commission ' + fmt(savedCommission) + '%', 'success');
+                    })
+                    .fail((err) => ADMIN_UI.handleError(err, 'Failed to save settings'))
+                    .always(() => ADMIN_UI.setLoading($btn, false));
+            });
+
+            $('#btn-save-crm').on('click', function () {
+                const $btn = $(this);
+                ADMIN_UI.setLoading($btn, true);
+                // The deposit field is required by the server, so the saved deposit and commission are sent along unchanged.
+                ADMIN_API.put('/settings', {
+                    preorder_deposit_percent: saved,
+                    commission_percent: savedCommission,
+                    crm_batch_size: parseInt($('#crm-batch').val(), 10),
+                    crm_consent_mode: $('#crm-consent').val()
+                })
+                    .done(() => ADMIN_UI.showToast('CRM settings saved', 'success'))
+                    .fail((err) => ADMIN_UI.handleError(err, 'Failed to save CRM settings'))
+                    .always(() => ADMIN_UI.setLoading($btn, false));
+            });
+
+            load();
+        });
+    </script>
+</body>
+
+</html>

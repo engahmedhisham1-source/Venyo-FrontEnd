@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Venyo Business - Dashboard</title>
+    <!-- Bootstrap CSS-->
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome-->
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Style-->
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/business.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/dashboard.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Outfit:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="dashboard-page">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                <span class="v-letter">V</span>ENYO
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item active">
+                <i class="fa fa-tachometer"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="reservations.html" class="nav-item">
+                <i class="fa fa-calendar-check-o"></i>
+                <span>Reservations</span>
+            </a>
+            <a href="customers.html" class="nav-item">
+                <i class="fa fa-users"></i>
+                <span>CRM</span>
+            </a>
+            <a href="campaigns.html" class="nav-item">
+                <i class="fa fa-paper-plane"></i>
+                <span>Campaigns</span>
+            </a>
+            <a href="menu.html" class="nav-item">
+                <i class="fa fa-cutlery"></i>
+                <span>Menu</span>
+            </a>
+            <a href="slots.html" class="nav-item">
+                <i class="fa fa-clock-o"></i>
+                <span>Time Slots</span>
+            </a>
+            <a href="subscription.html" class="nav-item">
+                <i class="fa fa-diamond"></i>
+                <span>Subscription</span>
+            </a>
+            <a href="promotions.html" class="nav-item">
+                <i class="fa fa-bullhorn"></i>
+                <span>Promotions</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fa fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <!-- Profile Progress Widget -->
+        <div class="sidebar-footer">
+            <div class="profile-progress" id="profile-progress">
+                <div class="progress-header">
+                    <span class="label">Profile Complete</span>
+                    <span class="percentage" id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <a href="logout.html" class="nav-item logout-link">
+                <i class="fa fa-sign-out"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <!-- Top Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebar-toggle">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <h1 class="page-title">Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <div class="notification-bell" id="notification-bell">
+                    <i class="fa fa-bell-o"></i>
+                    <span class="badge" id="notification-count" style="display: none;">0</span>
+                </div>
+                <div class="user-dropdown">
+                    <span class="user-name" id="user-name">Restaurant</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Stats Cards Row -->
+            <div class="stats-row" id="stats-row">
+                <div class="stat-card wow fadeInUp">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                        <i class="fa fa-calendar"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-total-reservations">--</span>
+                        <span class="stat-label">Total Reservations</span>
+                    </div>
+                </div>
+                <div class="stat-card wow fadeInUp" data-wow-delay="0.1s">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-today-reservations">--</span>
+                        <span class="stat-label">Today's Reservations</span>
+                    </div>
+                </div>
+                <div class="stat-card wow fadeInUp" data-wow-delay="0.2s">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                        <i class="fa fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-today-guests">--</span>
+                        <span class="stat-label">Today's Guests</span>
+                    </div>
+                </div>
+                <div class="stat-card wow fadeInUp" data-wow-delay="0.3s">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f5af19, #f12711);">
+                        <i class="fa fa-star"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-rating">--</span>
+                        <span class="stat-label">Average Rating</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card large wow fadeInUp">
+                    <div class="chart-header">
+                        <h3>Reservation Trends (30 Days)</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card wow fadeInUp" data-wow-delay="0.1s">
+                    <div class="chart-header">
+                        <h3>Status Distribution</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Visits Row -->
+            <div class="charts-row mt-4">
+                <div class="chart-card large wow fadeInUp">
+                    <div class="chart-header">
+                        <h3>Profile Visits (30 Days)</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="visitChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Widgets Row -->
+            <div class="widgets-row">
+                <div class="widget-card wow fadeInUp">
+                    <div class="widget-header">
+                        <h3>Recent Reservations</h3>
+                        <a href="reservations.html" class="view-all">View All <i class="fa fa-angle-right"></i></a>
+                    </div>
+                    <div class="widget-body" id="recent-reservations">
+                        <!-- Loaded dynamically -->
+                        <div class="loading-skeleton">Loading...</div>
+                    </div>
+                </div>
+                <div class="widget-card wow fadeInUp" data-wow-delay="0.1s">
+                    <div class="widget-header">
+                        <h3>Recent Reviews</h3>
+                    </div>
+                    <div class="widget-body" id="recent-reviews">
+                        <!-- Loaded dynamically -->
+                        <div class="loading-skeleton">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="../assets/vendors/wowjs/wow.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Venyo Core -->
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/restaurant/auth.js"></script>
+    <script src="../shared/js/restaurant/profile-progress.js"></script>
+    <script src="../shared/js/restaurant/dashboard.js"></script>
+
+    <!-- Pusher for Real-Time Notifications -->
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+    <script src="../shared/js/restaurant/pusher-notifications.js"></script>
+
+    <script>
+        $(function () {
+            new WOW().init();
+        });
+    </script>
+</body>
+
+</html>

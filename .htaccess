@@ -1,0 +1,43 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Force HTTPS
+    RewriteCond %{HTTPS} off
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    
+    # Route /storage requests to /api/public/storage
+    RewriteCond %{REQUEST_URI} ^/storage/
+    RewriteRule ^storage/(.*)$ api/public/storage/$1 [L]
+    
+    # Route /telescope requests to /api/public/telescope
+    RewriteCond %{REQUEST_URI} ^/telescope/
+    RewriteRule ^telescope/(.*)$ api/public/telescope/$1 [L]
+    
+    # Route API requests to Laravel public folder
+    RewriteCond %{REQUEST_URI} ^/api/
+    RewriteCond %{REQUEST_URI} !^/api/public/
+    RewriteRule ^api/(.*)$ api/public/$1 [L]
+    
+    # Custom 404 Error Page
+    ErrorDocument 404 /404.html
+</IfModule>
+
+# Browser Caching Control
+<IfModule mod_headers.c>
+    # Disable caching for HTML files (always get latest)
+    <FilesMatch "\.(html|htm|php)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires 0
+    </FilesMatch>
+    
+    # Short cache for CSS and JS (1 hour) - increase after development
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "max-age=3600, must-revalidate"
+    </FilesMatch>
+    
+    # Long cache for images (1 week)
+    <FilesMatch "\.(jpg|jpeg|png|gif|ico|svg|webp)$">
+        Header set Cache-Control "max-age=604800, public"
+    </FilesMatch>
+</IfModule>

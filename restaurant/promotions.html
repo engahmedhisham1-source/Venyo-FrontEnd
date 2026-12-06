@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Venyo Business - Promotions</title>
+    <!-- Bootstrap CSS-->
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome-->
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+    <!-- Style-->
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/business.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/dashboard.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Outfit:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --promo-purple: #5f2265;
+            --promo-gold: #d4af37;
+            --promo-gradient: linear-gradient(135deg, #2d1030 0%, #5f2265 100%);
+            --glass-white: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        .promo-hero-premium {
+            background: var(--promo-gradient);
+            padding: 60px 40px;
+            border-radius: 30px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            color: white;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+        }
+
+        .promo-hero-premium::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: url('restaurant_promotions_hero_1768679777039.png') no-repeat right center;
+            background-size: contain;
+            opacity: 0.6;
+            z-index: 1;
+        }
+
+        .promo-hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 500px;
+        }
+
+        .promo-hero-content h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            line-height: 1.1;
+            background: linear-gradient(to right, #fff, var(--promo-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .promo-hero-content p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .promo-card-premium {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 35px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .promo-card-premium:hover {
+            transform: translateY(-10px);
+            border-color: var(--promo-gold);
+            box-shadow: 0 20px 50px rgba(212, 175, 55, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .promo-card-premium .price-tag {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #000;
+            margin: 20px 0;
+            display: flex;
+            align-items: baseline;
+        }
+
+        .promo-card-premium .price-tag span {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--promo-gold);
+            margin-left: 8px;
+            text-transform: uppercase;
+        }
+
+        .btn-subscribe-promo {
+            background: linear-gradient(135deg, var(--promo-purple), #8b4a91);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(95, 34, 101, 0.3);
+        }
+
+        .btn-subscribe-promo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 25px rgba(95, 34, 101, 0.4);
+            color: white;
+        }
+
+        .active-promo-banner {
+            background: linear-gradient(90deg, #11998e, #38ef7d);
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            box-shadow: 0 15px 30px rgba(17, 153, 142, 0.3);
+            border: none;
+        }
+
+        .promo-history-section {
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 30px;
+            padding: 40px;
+            margin-top: 60px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .promo-history-table {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+            padding: 20px;
+        }
+
+        .promo-history-table th {
+            background: #f8f9fa;
+            padding: 20px;
+            font-weight: 700;
+            color: var(--promo-purple);
+            border: none;
+        }
+
+        .promo-history-table td {
+            padding: 20px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 991px) {
+            .promo-hero-premium {
+                padding: 40px 20px;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .promo-hero-premium::before {
+                opacity: 0.3;
+                background-position: center;
+            }
+
+            .promo-hero-content {
+                max-width: 100%;
+            }
+
+            .promo-hero-content h1 {
+                font-size: 2.2rem;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .active-promo-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .promo-card-premium {
+                padding: 25px;
+            }
+
+            .promo-card-premium .price-tag {
+                font-size: 2rem;
+            }
+
+            .promo-history-section {
+                padding: 20px;
+            }
+        }
+
+        /* Premium Modal Styles */
+        .premium-swal-popup {
+            border-radius: 24px !important;
+            overflow: hidden;
+        }
+
+        .premium-promo-modal {
+            text-align: left;
+        }
+
+        .modal-header-custom {
+            background: linear-gradient(135deg, #5f2265 0%, #8b4a91 100%);
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .modal-header-custom .modal-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 28px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header-custom h2 {
+            margin: 0 0 8px;
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .modal-header-custom .subtitle {
+            margin: 0;
+            opacity: 0.85;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .modal-body-custom {
+            padding: 35px 30px;
+        }
+
+        .form-group-custom {
+            margin-bottom: 20px;
+        }
+
+        .form-group-custom label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .form-input-custom {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-input-custom:focus {
+            border-color: #5f2265;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(95, 34, 101, 0.1);
+        }
+
+        .input-with-suffix {
+            position: relative;
+        }
+
+        .input-with-suffix .suffix {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-weight: 500;
+        }
+
+        .input-with-suffix input {
+            padding-right: 60px;
+        }
+
+        .helper-text {
+            display: block;
+            margin-top: 6px;
+            color: #888;
+            font-size: 0.8rem;
+        }
+
+        .pricing-card {
+            background: #fdf8ff;
+            border: 1px solid #f3e8f4;
+            border-radius: 20px;
+            padding: 24px;
+            margin-top: 15px;
+        }
+
+        .pricing-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 1rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .pricing-row.total {
+            border-top: 1px solid #eedbed;
+            margin-top: 12px;
+            padding-top: 16px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #5f2265;
+        }
+
+        .pricing-row .value {
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .pricing-row.total .value {
+            color: #5f2265;
+        }
+
+        .premium-confirm-btn {
+            background: linear-gradient(135deg, #5f2265 0%, #8b4a91 100%) !important;
+            border: none !important;
+            padding: 14px 30px !important;
+            border-radius: 12px !important;
+            font-weight: 600 !important;
+            font-size: 1rem !important;
+        }
+
+        .premium-cancel-btn {
+            background: #f0f0f0 !important;
+            color: #666 !important;
+            border: none !important;
+            padding: 14px 30px !important;
+            border-radius: 12px !important;
+        }
+
+        @media (max-width: 480px) {
+            .modal-header-custom {
+                padding: 20px;
+            }
+
+            .modal-body-custom {
+                padding: 20px;
+            }
+
+            .premium-swal-popup {
+                width: 95% !important;
+            }
+        }
+
+        /* Status Banner System */
+        .status-banner {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 24px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .status-banner .status-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .status-banner .status-content {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .status-banner .status-content h5 {
+            margin: 0 0 4px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .status-banner .status-content p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .status-banner .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-banner.status-warning {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .status-banner.status-warning .status-icon {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .status-banner .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-banner.status-info {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .status-banner.status-info .status-icon {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .status-banner .badge-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-banner.status-danger {
+            border-left: 4px solid #ef4444;
+        }
+
+        .status-banner.status-danger .status-icon {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .status-banner .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Success Modal Refinement */
+        .success-modal {
+            text-align: center;
+        }
+
+        .success-modal .success-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #5f2265 0%, #8b4a91 100%);
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 40px auto 30px;
+            color: white;
+            font-size: 50px;
+            box-shadow: 0 20px 40px rgba(95, 34, 101, 0.2);
+            transform: rotate(-3deg);
+            position: relative;
+        }
+
+        .success-modal .success-icon::after {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            border: 2px dashed rgba(95, 34, 101, 0.15);
+            border-radius: 44px;
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .success-modal h2 {
+            margin: 0 0 12px;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1a1a1a;
+            letter-spacing: -0.5px;
+        }
+
+        .success-modal>p {
+            margin: 0 0 35px;
+            color: #666;
+            font-size: 1.1rem;
+            padding: 0 30px;
+        }
+
+        .success-modal .success-steps {
+            background: #fff;
+            padding: 10px 40px 40px;
+            text-align: left;
+        }
+
+        .success-modal .step {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 15px 0;
+            position: relative;
+        }
+
+        .success-modal .step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 17px;
+            top: 45px;
+            width: 2px;
+            height: 25px;
+            background: #eee;
+        }
+
+        .success-modal .step-num {
+            width: 36px;
+            height: 36px;
+            background: #f8f9fa;
+            border: 2px solid #eee;
+            color: #999;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .success-modal .step.live .step-num {
+            background: #fffbeb;
+            border-color: #fcd34d;
+            color: #d97706;
+        }
+
+        .success-modal .step h6 {
+            margin: 0 0 2px;
+            font-weight: 700;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .success-modal .step p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #777;
+        }
+
+        .success-modal .step:not(:last-child) {
+            border-bottom: 1px dashed #e5e7eb;
+        }
+
+        .success-modal .step-num {
+            width: 28px;
+            height: 28px;
+            background: #5f2265;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .success-modal .step-text {
+            font-size: 0.9rem;
+            color: #374151;
+        }
+
+        /* Responsive Improvements */
+        @media (max-width: 767px) {
+            .row.align-items-center.mb-4 {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .row.align-items-center.mb-4>.col-lg-4 {
+                width: 100%;
+                margin-top: 15px;
+            }
+
+            .status-banner {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+
+            .status-banner .status-content {
+                min-width: 100%;
+            }
+
+            .promo-history-table th,
+            .promo-history-table td {
+                padding: 12px 8px;
+                font-size: 0.85rem;
+            }
+
+            .promo-history-table .table {
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .promo-hero-content h1 {
+                font-size: 1.8rem;
+            }
+
+            .promo-hero-content p {
+                font-size: 0.95rem;
+            }
+
+            .promo-card-premium .price-tag {
+                font-size: 1.8rem;
+            }
+
+            .active-promo-banner .promo-info h4 {
+                font-size: 1rem;
+            }
+
+            .active-promo-banner .promo-info p {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Extra Small Devices (<420px) */
+        @media (max-width: 420px) {
+            .promo-hero-premium {
+                padding: 25px 16px;
+                border-radius: 16px;
+                margin-bottom: 24px;
+            }
+
+            .promo-hero-content h1 {
+                font-size: 1.4rem;
+                margin-bottom: 12px;
+            }
+
+            .promo-hero-content p {
+                font-size: 0.85rem;
+                margin-bottom: 20px;
+            }
+
+            .promo-card-premium {
+                padding: 20px;
+                border-radius: 16px;
+            }
+
+            .promo-card-premium h4 {
+                font-size: 1rem;
+            }
+
+            .promo-card-premium .price-tag {
+                font-size: 1.5rem;
+                margin: 14px 0;
+            }
+
+            .promo-card-premium .price-tag span {
+                font-size: 0.75rem;
+            }
+
+            .btn-subscribe-promo {
+                padding: 12px;
+                font-size: 0.85rem;
+                border-radius: 12px;
+            }
+
+            .active-promo-banner {
+                padding: 16px;
+                border-radius: 14px;
+                margin-bottom: 24px;
+            }
+
+            .active-promo-banner .promo-info h4 {
+                font-size: 0.9rem;
+            }
+
+            .active-promo-banner .promo-info p {
+                font-size: 0.8rem;
+            }
+
+            /* Status Banners */
+            .status-banner {
+                padding: 14px 16px;
+                border-radius: 12px;
+                gap: 12px;
+            }
+
+            .status-banner .status-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+                border-radius: 10px;
+            }
+
+            .status-banner .status-content h5 {
+                font-size: 0.9rem;
+            }
+
+            .status-banner .status-content p {
+                font-size: 0.8rem;
+            }
+
+            .status-banner .status-badge {
+                padding: 6px 12px;
+                font-size: 0.65rem;
+            }
+
+            /* History Section */
+            .promo-history-section {
+                padding: 16px;
+                border-radius: 16px;
+                margin-top: 30px;
+            }
+
+            .promo-history-section h3 {
+                font-size: 1rem;
+            }
+
+            .promo-history-table {
+                border-radius: 14px;
+            }
+
+            .promo-history-table th,
+            .promo-history-table td {
+                padding: 10px 6px;
+                font-size: 0.75rem;
+            }
+
+            /* Modal Styles */
+            .modal-header-custom {
+                padding: 30px 20px;
+            }
+
+            .modal-header-custom .modal-icon {
+                width: 54px;
+                height: 54px;
+                font-size: 22px;
+                border-radius: 16px;
+            }
+
+            .modal-header-custom h2 {
+                font-size: 1.4rem;
+            }
+
+            .modal-header-custom .subtitle {
+                font-size: 0.9rem;
+            }
+
+            .modal-body-custom {
+                padding: 24px 20px;
+            }
+
+            .form-group-custom label {
+                font-size: 0.85rem;
+            }
+
+            .form-input-custom {
+                padding: 12px 14px;
+                font-size: 0.95rem;
+            }
+
+            .pricing-card {
+                padding: 18px;
+            }
+
+            .pricing-row {
+                font-size: 0.9rem;
+            }
+
+            .pricing-row.total {
+                font-size: 1.1rem;
+            }
+
+            .premium-confirm-btn,
+            .premium-cancel-btn {
+                padding: 14px 24px !important;
+                font-size: 1rem !important;
+            }
+
+            /* Page Header */
+            h3.fw-bold {
+                font-size: 1rem;
+            }
+
+            p.text-muted {
+                font-size: 0.8rem;
+            }
+
+            /* Cancel Button in Status Banner */
+            .btn-cancel-promo {
+                padding: 6px 10px;
+                font-size: 0.7rem;
+            }
+        }
+
+        /* ====================================
+           PREMIUM SWEETALERT STYLES
+           ==================================== */
+        .swal2-popup.venyo-promo-popup {
+            border-radius: 24px;
+            padding: 0;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .swal2-popup.venyo-promo-popup .swal2-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            color: #1a1a1a;
+            font-size: 1.4rem;
+            padding: 30px 30px 0;
+        }
+
+        .swal2-popup.venyo-promo-popup .swal2-html-container {
+            font-size: 0.95rem;
+            color: #666;
+            padding: 15px 30px;
+        }
+
+        .swal2-popup.venyo-promo-popup .swal2-actions {
+            padding: 20px 30px 30px;
+            gap: 12px;
+        }
+
+        .swal2-popup.venyo-promo-popup .swal2-confirm,
+        .swal2-popup.venyo-cancel-popup .swal2-confirm,
+        .swal2-popup.venyo-success-popup .swal2-confirm,
+        .swal2-popup.venyo-error-popup .swal2-confirm {
+            background: linear-gradient(135deg, #5f2265 0%, #8b4a91 100%) !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 14px !important;
+            padding: 14px 32px !important;
+            font-weight: 700 !important;
+            font-family: 'Outfit', sans-serif !important;
+            font-size: 0.95rem !important;
+            box-shadow: 0 8px 20px rgba(95, 34, 101, 0.25) !important;
+            transition: all 0.3s ease !important;
+            min-width: 140px;
+        }
+
+        .swal2-popup.venyo-promo-popup .swal2-confirm:hover,
+        .swal2-popup.venyo-success-popup .swal2-confirm:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 12px 25px rgba(95, 34, 101, 0.4) !important;
+        }
+
+        .swal2-popup.venyo-promo-popup .swal2-cancel,
+        .swal2-popup.venyo-cancel-popup .swal2-cancel,
+        .swal2-popup.venyo-success-popup .swal2-cancel {
+            background: #f1f2f6 !important;
+            color: #666 !important;
+            border: none !important;
+            border-radius: 14px !important;
+            padding: 14px 32px !important;
+            font-weight: 700 !important;
+            font-family: 'Outfit', sans-serif !important;
+            font-size: 0.95rem !important;
+            transition: all 0.3s ease !important;
+            min-width: 120px;
+        }
+
+        .swal2-popup.venyo-promo-popup .swal2-cancel:hover {
+            background: #e8e9ed !important;
+        }
+
+        .swal2-popup.venyo-cancel-popup .swal2-confirm {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%) !important;
+            box-shadow: 0 8px 20px rgba(220, 53, 69, 0.25) !important;
+        }
+
+        /* Cancel Warning Popup */
+        .swal2-popup.venyo-cancel-popup {
+            border-radius: 20px;
+            padding: 0;
+            box-shadow: 0 25px 50px rgba(220, 53, 69, 0.15);
+            padding: 20px;
+        }
+
+        .swal2-popup.venyo-cancel-popup .swal2-icon.swal2-warning {
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+
+        .swal2-popup.venyo-cancel-popup .swal2-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #1a1a1a;
+        }
+
+        .swal2-popup.venyo-cancel-popup .swal2-confirm {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 700;
+            box-shadow: 0 6px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .swal2-popup.venyo-cancel-popup .swal2-cancel {
+            background: #f8f9fa;
+            color: #666;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+        }
+
+        /* Success Popup */
+        .swal2-popup.venyo-success-popup {
+            border-radius: 24px;
+            padding: 30px;
+        }
+
+        .swal2-popup.venyo-success-popup .swal2-icon.swal2-success {
+            border-color: #10b981;
+            color: #10b981;
+        }
+
+        .swal2-popup.venyo-success-popup .swal2-icon.swal2-success [class^='swal2-success-line'] {
+            background-color: #10b981;
+        }
+
+        .swal2-popup.venyo-success-popup .swal2-icon.swal2-success .swal2-success-ring {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .swal2-popup.venyo-success-popup .swal2-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            color: #10b981;
+        }
+
+        .swal2-popup.venyo-success-popup .swal2-confirm {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 14px;
+            padding: 14px 32px;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        /* Error Popup */
+        .swal2-popup.venyo-error-popup {
+            border-radius: 20px;
+        }
+
+        .swal2-popup.venyo-error-popup .swal2-icon.swal2-error {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .swal2-popup.venyo-error-popup .swal2-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            color: #ef4444;
+        }
+
+        .swal2-popup.venyo-error-popup .swal2-confirm {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border-radius: 12px;
+            padding: 12px 28px;
+            font-weight: 700;
+        }
+
+        /* Loading Popup */
+        .swal2-popup.venyo-loading-popup {
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            border: none;
+            box-shadow: 0 25px 60px rgba(95, 34, 101, 0.15);
+        }
+
+        .swal2-popup.venyo-loading-popup .swal2-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #5f2265;
+            margin-bottom: 5px;
+        }
+
+        .text-venyo-purple {
+            color: #5f2265 !important;
+        }
+
+        .spinner-border.text-venyo-purple {
+            border-right-color: transparent;
+        }
+
+        /* Mobile Responsive for Popups */
+        @media (max-width: 420px) {
+
+            .swal2-popup.venyo-promo-popup,
+            .swal2-popup.venyo-cancel-popup,
+            .swal2-popup.venyo-success-popup,
+            .swal2-popup.venyo-error-popup {
+                width: 95% !important;
+                border-radius: 16px;
+            }
+
+            .swal2-popup .swal2-title {
+                font-size: 1.1rem !important;
+            }
+
+            .swal2-popup .swal2-html-container {
+                font-size: 0.85rem !important;
+            }
+
+            .swal2-popup .swal2-actions {
+                flex-direction: column;
+                width: 100%;
+                padding: 15px !important;
+            }
+
+            .swal2-popup .swal2-confirm,
+            .swal2-popup .swal2-cancel {
+                width: 100%;
+                margin: 0 !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+    <aside class="dashboard-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo"><span class="v-letter">V</span>ENYO</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <i class="fa fa-tachometer"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="reservations.html" class="nav-item">
+                <i class="fa fa-calendar-check-o"></i>
+                <span>Reservations</span>
+            </a>
+            <a href="customers.html" class="nav-item">
+                <i class="fa fa-users"></i>
+                <span>CRM</span>
+            </a>
+            <a href="campaigns.html" class="nav-item">
+                <i class="fa fa-paper-plane"></i>
+                <span>Campaigns</span>
+            </a>
+            <a href="menu.html" class="nav-item">
+                <i class="fa fa-cutlery"></i>
+                <span>Menu</span>
+            </a>
+            <a href="slots.html" class="nav-item">
+                <i class="fa fa-clock-o"></i>
+                <span>Time Slots</span>
+            </a>
+            <a href="subscription.html" class="nav-item">
+                <i class="fa fa-diamond"></i>
+                <span>Subscription</span>
+            </a>
+            <a href="promotions.html" class="nav-item active">
+                <i class="fa fa-bullhorn"></i>
+                <span>Promotions</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fa fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="profile-progress" id="profile-progress">
+                <div class="progress-header">
+                    <span class="label">Profile Complete</span>
+                    <span class="percentage" id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <a href="logout.html" class="nav-item logout-link">
+                <i class="fa fa-sign-out"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebar-toggle"><i class="fa fa-bars"></i></button>
+                <h1 class="page-title">Growth & Visibility</h1>
+            </div>
+            <div class="header-right">
+                <div class="notification-bell" id="notification-bell">
+                    <i class="fa fa-bell-o"></i>
+                    <span class="badge" id="notification-count" style="display: none;">0</span>
+                </div>
+                <div class="user-dropdown">
+                    <span class="user-name" id="user-name">Restaurant</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Hero Section -->
+            <div class="promo-hero-premium wow fadeIn">
+                <div class="promo-hero-content">
+                    <h1>Boost Your Presence</h1>
+                    <p>Upgrade to a visibility package and reach thousands of hungry Clients. Be the first thing they
+                        see when they open Venyo.</p>
+                </div>
+            </div>
+
+            <!-- Active Promotion Banner -->
+            <div id="active-promo-container" style="display: none;">
+                <div class="active-promo-banner wow slideInRight">
+                    <div class="promo-info">
+                        <h4 class="mb-1"><i class="fa fa-bolt"></i> Currently Promoting: <span
+                                id="active-promo-name">...</span></h4>
+                        <p class="mb-0 opacity-90"><i class="fa fa-calendar-o me-1"></i> Running until <strong
+                                id="active-promo-end">...</strong>
+                            (<span id="active-promo-days">0</span> days remaining)</p>
+                    </div>
+                    <div class="promo-badge">
+                        <span class="badge bg-white text-success px-4 py-2 rounded-pill fw-bold">ACTIVE NOW</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row align-items-center mb-4">
+                <div class="col-lg-8">
+                    <h3 class="fw-bold mb-1">Pick your Boost Package</h3>
+                    <p class="text-muted mb-0">Select the duration that fits your marketing goals.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end" id="pending-promo-alert-placeholder">
+                    <!-- Dynamic Alert Inserts Here -->
+                </div>
+            </div>
+
+            <!-- Promotion Templates Grid -->
+            <div class="row g-4" id="promo-templates-grid">
+                <div class="col-12 text-center p-5">
+                    <i class="fa fa-spinner fa-spin fa-3x text-venyo-purple mb-3"></i>
+                    <p class="h5 text-muted">Curating the best packages for you...</p>
+                </div>
+            </div>
+
+            <!-- Promotion History -->
+            <div class="promo-history-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold mb-0">Subscription Records</h3>
+                </div>
+                <div class="promo-history-table">
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Boost Package</th>
+                                    <th>Time Interval</th>
+                                    <th>Duration</th>
+                                    <th>Investment</th>
+                                    <th>Current Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="promo-history-body">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="promo-pagination"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="../assets/vendors/wowjs/wow.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Venyo Core -->
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/restaurant/auth.js"></script>
+    <script src="../shared/js/restaurant/paymob-checkout.js"></script>
+    <script src="../shared/js/restaurant/profile-progress.js"></script>
+    <script src="../shared/js/restaurant/promotions.js"></script>
+
+    <!-- Pusher for Real-Time Notifications -->
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+    <script src="../shared/js/restaurant/pusher-notifications.js"></script>
+
+    <script>
+        $(function () {
+            new WOW().init();
+        });
+    </script>
+</body>
+
+</html>

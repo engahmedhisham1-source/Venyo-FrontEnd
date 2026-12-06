@@ -1,0 +1,631 @@
+/**
+ * Venyo Customer — Toasts & Popups
+ * Shared advanced alert design (Outfit + Venyo purple)
+ */
+
+:root {
+    --va-purple: #5f2265;
+    --va-purple-deep: #3d1544;
+    --va-purple-soft: #f7f2f8;
+    --va-gold: #c9a227;
+    --va-text: #2a2030;
+    --va-muted: #6b6170;
+    --va-border: #ebe4ef;
+    --va-success: #1f8a4c;
+    --va-success-bg: #eaf7ef;
+    --va-danger: #c62828;
+    --va-danger-bg: #fdecee;
+    --va-warning: #b7791f;
+    --va-warning-bg: #fff7e6;
+    --va-info: #2b6cb0;
+    --va-info-bg: #eaf2fb;
+    --va-font: 'Outfit', 'Cairo', system-ui, sans-serif;
+}
+
+/* ---------- Toast ---------- */
+.swal2-container.swal2-top-end {
+    padding: 16px !important;
+}
+
+.swal2-popup.swal2-toast.venyo-toast,
+.swal2-popup.swal2-toast.premium-toast {
+    background: #fff !important;
+    padding: 0 !important;
+    min-width: min(360px, calc(100vw - 28px)) !important;
+    max-width: min(400px, calc(100vw - 28px)) !important;
+    border-radius: 16px !important;
+    border: 1px solid var(--va-border) !important;
+    box-shadow: 0 18px 50px rgba(40, 12, 50, 0.16) !important;
+    overflow: hidden !important;
+    font-family: var(--va-font) !important;
+}
+
+.swal2-popup.swal2-toast.venyo-toast .swal2-html-container,
+.swal2-popup.swal2-toast.premium-toast .swal2-html-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+.venyo-toast-card {
+    display: grid;
+    grid-template-columns: 4px 1fr;
+    align-items: stretch;
+    min-height: 72px;
+}
+
+.venyo-toast-accent {
+    background: var(--va-purple);
+}
+
+.venyo-toast-card.is-success .venyo-toast-accent { background: var(--va-success); }
+.venyo-toast-card.is-error .venyo-toast-accent,
+.venyo-toast-card.is-danger .venyo-toast-accent { background: var(--va-danger); }
+.venyo-toast-card.is-warning .venyo-toast-accent { background: var(--va-warning); }
+.venyo-toast-card.is-info .venyo-toast-accent { background: var(--va-info); }
+
+.venyo-toast-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px 14px 14px;
+}
+
+.venyo-toast-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+    background: var(--va-purple-soft);
+    color: var(--va-purple);
+}
+
+.venyo-toast-card.is-success .venyo-toast-icon { background: var(--va-success-bg); color: var(--va-success); }
+.venyo-toast-card.is-error .venyo-toast-icon,
+.venyo-toast-card.is-danger .venyo-toast-icon { background: var(--va-danger-bg); color: var(--va-danger); }
+.venyo-toast-card.is-warning .venyo-toast-icon { background: var(--va-warning-bg); color: var(--va-warning); }
+.venyo-toast-card.is-info .venyo-toast-icon { background: var(--va-info-bg); color: var(--va-info); }
+
+.venyo-toast-copy {
+    min-width: 0;
+    padding-top: 1px;
+}
+
+.venyo-toast-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--va-muted);
+    margin-bottom: 3px;
+}
+
+.venyo-toast-message {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--va-text);
+    word-break: break-word;
+}
+
+.swal2-popup.swal2-toast.venyo-toast .swal2-timer-progress-bar,
+.swal2-popup.swal2-toast.premium-toast .swal2-timer-progress-bar {
+    background: rgba(95, 34, 101, 0.45) !important;
+    height: 3px !important;
+}
+
+/* Hide default icon — we render our own */
+.swal2-popup.swal2-toast.venyo-toast .swal2-icon,
+.swal2-popup.swal2-toast.premium-toast .swal2-icon {
+    display: none !important;
+}
+
+.swal2-popup.swal2-toast.venyo-toast .swal2-title,
+.swal2-popup.swal2-toast.premium-toast .swal2-title {
+    display: none !important;
+}
+
+/* ---------- Modal popups (pre-order + customer) ---------- */
+.swal2-container {
+    z-index: 100000 !important;
+}
+
+.swal2-popup.venyo-customer-modal,
+.swal2-popup.swal-popup-advanced,
+.swal2-popup.premium-swal-popup,
+.swal2-popup.premium-review-modal {
+    font-family: var(--va-font) !important;
+    border-radius: 22px !important;
+    border: 1px solid var(--va-border) !important;
+    box-shadow: 0 28px 80px rgba(40, 12, 50, 0.22) !important;
+    padding: 1.5rem 1.5rem 1.35rem !important;
+    width: min(520px, 92vw) !important;
+    background: #fff !important;
+}
+
+/* Larger confirm / destructive dialogs (cancel reservation, etc.) */
+.swal2-popup.venyo-confirm-modal {
+    font-family: var(--va-font) !important;
+    border-radius: 24px !important;
+    border: 1px solid var(--va-border) !important;
+    box-shadow: 0 32px 90px rgba(40, 12, 50, 0.28) !important;
+    padding: 2rem 2rem 1.75rem !important;
+    width: min(560px, 94vw) !important;
+    max-width: 94vw !important;
+    background: #fff !important;
+}
+
+.swal2-popup.venyo-confirm-modal .swal2-title {
+    padding: 0 !important;
+    margin: 0 0 1rem !important;
+}
+
+.swal2-popup.venyo-confirm-modal .swal-title-advanced {
+    font-size: 1.65rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em;
+    line-height: 1.25 !important;
+}
+
+.swal2-popup.venyo-confirm-modal .swal2-html-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+.swal2-popup.venyo-confirm-modal .swal-content-advanced {
+    font-size: 1.05rem !important;
+    line-height: 1.6 !important;
+}
+
+.swal2-popup.venyo-confirm-modal .swal-content-advanced h4 {
+    font-size: 1.25rem !important;
+    font-weight: 800 !important;
+    margin: 0 0 10px !important;
+}
+
+.swal2-popup.venyo-confirm-modal .swal-content-advanced p {
+    font-size: 1.02rem !important;
+    line-height: 1.6 !important;
+}
+
+.swal2-popup.venyo-confirm-modal .va-status-orb {
+    width: 88px;
+    height: 88px;
+    margin: 4px auto 18px;
+}
+
+.swal2-popup.venyo-confirm-modal .va-status-orb i {
+    font-size: 2.35rem;
+}
+
+.swal2-popup.venyo-confirm-modal .swal2-actions {
+    margin-top: 1.5rem !important;
+    gap: 12px !important;
+}
+
+.swal2-popup.venyo-confirm-modal .swal2-confirm,
+.swal2-popup.venyo-confirm-modal .swal2-cancel {
+    border-radius: 14px !important;
+    padding: 0.85rem 1.4rem !important;
+    font-size: 1rem !important;
+    font-weight: 750 !important;
+    min-width: 140px;
+}
+
+.swal2-popup.venyo-customer-modal.success-glow,
+.swal2-popup.swal-popup-advanced.success-glow {
+    box-shadow: 0 28px 80px rgba(31, 138, 76, 0.18), 0 0 0 1px rgba(31, 138, 76, 0.12) !important;
+}
+
+.swal2-popup.venyo-customer-modal .swal2-title,
+.swal2-popup.swal-popup-advanced .swal2-title,
+.swal2-popup.premium-swal-popup .swal2-title {
+    padding: 0 !important;
+    margin: 0 0 0.85rem !important;
+    line-height: 1.25 !important;
+}
+
+.swal-title-advanced,
+.swal2-popup.venyo-customer-modal .swal-title-advanced,
+.swal2-popup.swal-popup-advanced .swal-title-advanced {
+    font-family: var(--va-font) !important;
+    font-size: 1.35rem !important;
+    font-weight: 800 !important;
+    color: var(--va-text) !important;
+    margin: 0 !important;
+    letter-spacing: -0.02em;
+    line-height: 1.3 !important;
+}
+
+.swal-title-advanced.success {
+    color: var(--va-purple) !important;
+}
+
+.swal2-popup.venyo-customer-modal .swal2-html-container,
+.swal2-popup.swal-popup-advanced .swal2-html-container,
+.swal2-popup.premium-swal-popup .swal2-html-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 0.95rem !important;
+    color: var(--va-muted) !important;
+    line-height: 1.55 !important;
+    overflow: visible !important;
+}
+
+.swal-content-advanced {
+    font-family: var(--va-font) !important;
+    font-size: 0.95rem !important;
+    color: var(--va-muted) !important;
+    line-height: 1.55 !important;
+    text-align: left;
+}
+
+.swal-content-advanced.text-center {
+    text-align: center;
+}
+
+.swal-content-advanced h4 {
+    font-family: var(--va-font) !important;
+    font-size: 1.1rem !important;
+    font-weight: 750 !important;
+    color: var(--va-text) !important;
+    margin: 0 0 8px !important;
+}
+
+.swal-content-advanced p {
+    font-size: 0.92rem !important;
+    line-height: 1.55 !important;
+    color: var(--va-muted) !important;
+    margin: 0;
+}
+
+.swal-content-advanced .order-date-swal {
+    color: var(--va-muted);
+    font-size: 0.82rem !important;
+    margin-bottom: 14px;
+    text-align: center;
+}
+
+.va-modal-hero {
+    background: linear-gradient(135deg, var(--va-purple), #8b4190);
+    color: #fff;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.va-modal-hero i {
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.va-modal-hero h4 {
+    margin: 0 0 4px !important;
+    color: #fff !important;
+    font-size: 1.05rem !important;
+}
+
+.va-modal-hero p {
+    margin: 0 !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    font-size: 0.88rem !important;
+}
+
+.va-status-orb {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px auto 16px;
+}
+
+.va-status-orb i {
+    font-size: 2rem;
+}
+
+.va-status-orb.is-success {
+    background: var(--va-success-bg);
+    color: var(--va-success);
+}
+
+.va-status-orb.is-danger {
+    background: var(--va-danger-bg);
+    color: var(--va-danger);
+}
+
+.va-status-orb.is-warning {
+    background: var(--va-warning-bg);
+    color: var(--va-warning);
+}
+
+/* Payment breakdown inside modals */
+.swal-content-advanced .payment-breakdown,
+.payment-breakdown {
+    background: var(--va-purple-soft);
+    border: 1px solid var(--va-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+}
+
+.payment-breakdown .breakdown-header {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--va-purple);
+    margin-bottom: 10px;
+}
+
+.payment-breakdown .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.92rem;
+    color: var(--va-text);
+    padding: 6px 0;
+}
+
+.payment-breakdown .breakdown-row .amount {
+    font-weight: 750;
+    color: var(--va-text);
+}
+
+.payment-breakdown .breakdown-row .amount.highlight,
+.payment-breakdown .online-row .amount {
+    color: var(--va-purple);
+}
+
+.payment-breakdown .total-row {
+    font-weight: 800;
+    font-size: 1rem;
+}
+
+.order-item-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1eef2;
+    font-size: 0.92rem !important;
+}
+
+.order-item-detail .item-name {
+    color: var(--va-text);
+    font-weight: 600;
+}
+
+.order-item-detail .item-price {
+    color: var(--va-purple);
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.order-total-swal {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 1.1rem !important;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 2px solid #f1eef2;
+    color: var(--va-text);
+}
+
+.order-total-swal span:last-child {
+    color: var(--va-purple);
+}
+
+.terms-policy-container {
+    margin-top: 16px !important;
+    padding: 14px !important;
+    background: #faf7fb !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--va-border) !important;
+    text-align: left !important;
+}
+
+.terms-policy-container span {
+    font-size: 0.88rem !important;
+    line-height: 1.45 !important;
+    color: var(--va-text) !important;
+}
+
+.terms-policy-container a {
+    color: var(--va-purple) !important;
+    font-weight: 700 !important;
+}
+
+.swal2-validation-message {
+    font-family: var(--va-font) !important;
+    font-size: 0.88rem !important;
+    border-radius: 10px !important;
+    background: var(--va-danger-bg) !important;
+    color: var(--va-danger) !important;
+}
+
+/* Actions / buttons */
+.swal2-popup.venyo-customer-modal .swal2-actions,
+.swal2-popup.swal-popup-advanced .swal2-actions,
+.swal2-popup.premium-swal-popup .swal2-actions {
+    margin: 1.25rem 0 0 !important;
+    gap: 10px !important;
+    width: 100%;
+}
+
+.swal2-popup.venyo-customer-modal .swal2-confirm,
+.swal2-popup.venyo-customer-modal .swal2-cancel,
+.swal2-popup.swal-popup-advanced .swal2-confirm,
+.swal2-popup.swal-popup-advanced .swal2-cancel,
+.swal-btn-advanced,
+.premium-swal-btn {
+    border-radius: 12px !important;
+    padding: 0.7rem 1.25rem !important;
+    font-family: var(--va-font) !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+    text-transform: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    min-width: 120px;
+}
+
+.swal2-popup.venyo-customer-modal .swal2-confirm,
+.swal2-popup.swal-popup-advanced .swal2-confirm,
+.swal-btn-advanced:not(.swal-btn-cancel),
+.swal2-confirm.premium-swal-btn {
+    background: var(--va-purple) !important;
+    color: #fff !important;
+    box-shadow: 0 8px 20px rgba(95, 34, 101, 0.28) !important;
+}
+
+.swal2-popup.venyo-customer-modal .swal2-confirm:hover,
+.swal2-popup.swal-popup-advanced .swal2-confirm:hover,
+.swal-btn-advanced:not(.swal-btn-cancel):hover,
+.swal2-confirm.premium-swal-btn:hover {
+    background: #742a7c !important;
+    transform: translateY(-1px);
+}
+
+.swal2-popup.venyo-customer-modal .swal2-cancel,
+.swal2-popup.swal-popup-advanced .swal2-cancel,
+.swal-btn-cancel,
+.swal2-cancel.premium-swal-btn {
+    background: #f3eef5 !important;
+    color: var(--va-muted) !important;
+}
+
+.swal2-popup.venyo-customer-modal .swal2-cancel:hover,
+.swal2-popup.swal-popup-advanced .swal2-cancel:hover,
+.swal-btn-cancel:hover,
+.swal2-cancel.premium-swal-btn:hover {
+    background: #e8e0ec !important;
+}
+
+.swal2-popup.venyo-customer-modal .swal2-close,
+.swal2-popup.swal-popup-advanced .swal2-close,
+.swal-close-btn {
+    font-size: 1.6rem !important;
+    color: var(--va-muted) !important;
+    transition: color 0.15s ease;
+}
+
+.swal2-popup.venyo-customer-modal .swal2-close:hover,
+.swal2-popup.swal-popup-advanced .swal2-close:hover {
+    color: var(--va-purple) !important;
+}
+
+/* Loader modal */
+.swal2-popup.venyo-loader-modal {
+    width: min(380px, 90vw) !important;
+    padding: 1.75rem !important;
+    border-radius: 20px !important;
+    font-family: var(--va-font) !important;
+}
+
+.swal2-popup.venyo-loader-modal .swal-title-advanced {
+    font-size: 1.1rem !important;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .venyo-toast-message {
+        font-size: 0.88rem;
+    }
+
+    .swal-title-advanced,
+    .swal2-popup.swal-popup-advanced .swal-title-advanced {
+        font-size: 1.2rem !important;
+    }
+
+    .swal2-popup.venyo-customer-modal,
+    .swal2-popup.swal-popup-advanced,
+    .swal2-popup.premium-swal-popup {
+        padding: 1.15rem !important;
+    }
+
+    .swal2-popup.venyo-confirm-modal {
+        padding: 1.5rem 1.25rem 1.35rem !important;
+    }
+
+    .swal2-popup.venyo-confirm-modal .swal-title-advanced {
+        font-size: 1.4rem !important;
+    }
+
+    .swal2-popup.venyo-confirm-modal .swal2-confirm,
+    .swal2-popup.venyo-confirm-modal .swal2-cancel {
+        min-width: 0;
+        width: 100%;
+        font-size: 0.98rem !important;
+    }
+}
+
+/*
+ * Confirm / destructive modals must win over generic .venyo-customer-modal
+ * title + button rules that come earlier (same specificity otherwise shrinks UI).
+ */
+.swal2-popup.venyo-confirm-modal.venyo-customer-modal,
+.swal2-popup.venyo-confirm-modal {
+    width: min(580px, 94vw) !important;
+    padding: 2.15rem 2.1rem 1.9rem !important;
+}
+
+.swal2-popup.venyo-confirm-modal.venyo-customer-modal .swal-title-advanced,
+.swal2-popup.venyo-confirm-modal .swal-title-advanced {
+    font-size: 1.75rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em;
+    line-height: 1.25 !important;
+}
+
+.swal2-popup.venyo-confirm-modal.venyo-customer-modal .swal-content-advanced,
+.swal2-popup.venyo-confirm-modal .swal-content-advanced {
+    font-size: 1.08rem !important;
+    line-height: 1.65 !important;
+}
+
+.swal2-popup.venyo-confirm-modal.venyo-customer-modal .swal-content-advanced h4,
+.swal2-popup.venyo-confirm-modal .swal-content-advanced h4 {
+    font-size: 1.3rem !important;
+    font-weight: 800 !important;
+}
+
+.swal2-popup.venyo-confirm-modal.venyo-customer-modal .swal-content-advanced p,
+.swal2-popup.venyo-confirm-modal .swal-content-advanced p {
+    font-size: 1.05rem !important;
+    color: #5a5260 !important;
+}
+
+.swal2-popup.venyo-confirm-modal.venyo-customer-modal .swal2-confirm,
+.swal2-popup.venyo-confirm-modal.venyo-customer-modal .swal2-cancel,
+.swal2-popup.venyo-confirm-modal .swal2-confirm,
+.swal2-popup.venyo-confirm-modal .swal2-cancel,
+.swal2-popup.venyo-confirm-modal .swal-btn-advanced {
+    border-radius: 14px !important;
+    padding: 0.95rem 1.5rem !important;
+    font-size: 1.05rem !important;
+    font-weight: 750 !important;
+    min-width: 150px;
+}
+
+.swal2-popup.venyo-confirm-modal .va-status-orb {
+    width: 96px;
+    height: 96px;
+    margin: 6px auto 20px;
+}
+
+.swal2-popup.venyo-confirm-modal .va-status-orb i {
+    font-size: 2.5rem;
+}

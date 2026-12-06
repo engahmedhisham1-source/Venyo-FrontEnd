@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Details | Venyo Admin</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Toastify & SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <!-- Admin Styles -->
+    <link rel="stylesheet" href="../shared/css/admin/admin.css">
+
+    <style>
+        .detail-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .detail-tab {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid var(--admin-gray-200);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .detail-tab:hover {
+            border-color: var(--admin-primary);
+        }
+
+        .detail-tab.active {
+            background: var(--admin-primary);
+            color: white;
+            border-color: var(--admin-primary);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            background: var(--admin-gray-50);
+            padding: 18px;
+            border-radius: 12px;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--admin-gray-500);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .info-value {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--admin-gray-800);
+        }
+
+        .menu-category {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid var(--admin-gray-200);
+        }
+
+        .menu-category-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px dashed var(--admin-gray-200);
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item-name {
+            font-weight: 500;
+        }
+
+        .menu-item-price {
+            color: var(--admin-primary);
+            font-weight: 700;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .gallery-item {
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 1;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .slot-day {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid var(--admin-gray-200);
+        }
+
+        .slot-day-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .slot-time {
+            font-size: 0.8rem;
+            color: var(--admin-gray-600);
+            padding: 4px 0;
+        }
+
+        .restaurant-header {
+            display: flex;
+            gap: 25px;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+
+        .restaurant-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 16px;
+            object-fit: cover;
+            border: 3px solid var(--admin-gray-200);
+        }
+
+        .restaurant-info h2 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .restaurant-meta {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .restaurant-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            color: var(--admin-gray-600);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar (abbreviated for space) -->
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>Venyo<span>.</span></h1><small>Admin Panel</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="index.html"><i class="fa fa-chart-pie"></i> Dashboard</a>
+                    <a href="analytics.html"><i class="fa fa-chart-line"></i> Analytics</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Users</div>
+                    <a href="users.html"><i class="fa fa-users"></i> Customers</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Restaurants</div>
+                    <a href="restaurant-management.html" class="active"><i class="fa fa-store"></i> Restaurant
+                        Management</a>
+                    <a href="reservations.html"><i class="fa fa-calendar-check"></i> Reservations</a>
+                    <a href="reviews.html"><i class="fa fa-star"></i> Reviews</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Marketing</div>
+                    <a href="marketing.html"><i class="fa fa-images"></i> Homepage Banners</a>
+                    <a href="promotions.html"><i class="fa fa-bullhorn"></i> Master Promotions</a>
+                    <a href="faqs.html"><i class="fa fa-circle-question"></i> FAQs</a>
+                    <a href="campaigns.html"><i class="fa fa-paper-plane"></i> Campaigns &amp; Credits</a>
+                    <a href="leads.html"><i class="fa fa-handshake"></i> Leads</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Billing</div>
+                    <a href="billing.html"><i class="fa fa-file-invoice-dollar"></i> Billing Management</a>
+                    <a href="plans.html"><i class="fa fa-tags"></i> Plans</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="lookups/areas.html"><i class="fa fa-map-marker-alt"></i> Areas</a>
+                    <a href="lookups/cuisines.html"><i class="fa fa-utensils"></i> Cuisines</a>
+                    <a href="lookups/restaurant-types.html"><i class="fa fa-building"></i> Restaurant Types</a>
+                    <a href="lookups/facilities.html"><i class="fa fa-wifi"></i> Facilities</a>
+                    <a href="settings.html"><i class="fa fa-sliders"></i> Settings</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Other</div>
+                    <a href="contact-messages.html"><i class="fa fa-envelope"></i> Contact Messages</a>
+                    <a href="activity-log.html"><i class="fa fa-history"></i> Activity Log</a>
+                    <a href="profile.html"><i class="fa fa-user-circle"></i> My Profile</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="admin-avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <div class="name" id="admin-name">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div><button class="btn-logout" id="btn-logout"><i class="fa fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1 class="page-title">Restaurant Details</h1>
+                <div class="header-actions">
+                    <a href="restaurant-management.html" class="btn btn-secondary btn-sm"><i
+                            class="fa fa-arrow-left"></i>
+                        Back</a>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <div class="data-card">
+                    <div class="data-card-body">
+                        <div class="restaurant-header" id="restaurant-header">
+                            <p>Loading...</p>
+                        </div>
+
+                        <!-- Tabs -->
+                        <div class="detail-tabs">
+                            <div class="detail-tab active" data-tab="overview">Overview</div>
+                            <div class="detail-tab" data-tab="menu">Menu</div>
+                            <div class="detail-tab" data-tab="reservations">Reservations</div>
+                            <div class="detail-tab" data-tab="photos">Photos</div>
+                            <div class="detail-tab" data-tab="slots">Time Slots</div>
+                            <div class="detail-tab" data-tab="reviews">Reviews</div>
+                            <div class="detail-tab" data-tab="subscription">Subscription</div>
+                            <div class="detail-tab" data-tab="payout">Payout</div>
+                        </div>
+
+                        <!-- Tab Panels -->
+                        <div id="tab-overview" class="tab-panel active"></div>
+                        <div id="tab-menu" class="tab-panel"></div>
+                        <div id="tab-reservations" class="tab-panel"></div>
+                        <div id="tab-photos" class="tab-panel"></div>
+                        <div id="tab-slots" class="tab-panel"></div>
+                        <div id="tab-reviews" class="tab-panel"></div>
+                        <div id="tab-subscription" class="tab-panel"></div>
+                        <div id="tab-payout" class="tab-panel"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="../shared/js/admin/config.js"></script>
+    <script src="../shared/js/admin/api.js"></script>
+    <script src="../shared/js/admin/auth.js"></script>
+    <script src="../shared/js/admin/ui.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $(document).on('click', '#btn-crm-resume', function () {
+                const rid = new URLSearchParams(window.location.search).get('id');
+                Swal.fire({
+                    title: 'Resume this restaurant?',
+                    text: 'Imports and campaigns will work again. Only new flags will count towards the next pause.',
+                    icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, resume'
+                }).then((r) => {
+                    if (!r.isConfirmed) return;
+                    ADMIN_API.post(`/restaurants/${rid}/crm-resume`, {})
+                        .done(() => { ADMIN_UI.showToast('Resumed', 'success'); location.reload(); })
+                        .fail((x) => ADMIN_UI.showToast(x.responseJSON?.message || 'Failed', 'danger'));
+                });
+            });
+
+            if (!ADMIN_AUTH.requireAuth()) return;
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const restaurantId = urlParams.get('id');
+
+            if (!restaurantId) {
+                window.location.href = 'restaurant-management.html';
+                return;
+            }
+
+            const admin = ADMIN_AUTH.getUser();
+            if (admin) {
+                $('#admin-name').text(admin.name || 'Admin');
+                $('#admin-avatar').text((admin.name || 'A').charAt(0).toUpperCase());
+            }
+
+            $('#btn-logout').on('click', () => ADMIN_AUTH.logout());
+
+            // Tab switching
+            $('.detail-tab').on('click', function () {
+                const tab = $(this).data('tab');
+                $('.detail-tab').removeClass('active');
+                $(this).addClass('active');
+                $('.tab-panel').removeClass('active');
+                $(`#tab-${tab}`).addClass('active');
+            });
+
+            // Load restaurant data
+            loadRestaurant(restaurantId);
+
+            function loadRestaurant(id) {
+                ADMIN_API.get(`/restaurants/${id}`)
+                    .done(function (response) {
+                        if (response.success) {
+                            renderRestaurant(response.data);
+                        }
+                    })
+                    .fail(function (xhr) {
+                        ADMIN_UI.showToast('Failed to load restaurant', 'danger');
+                    });
+            }
+
+            function renderRestaurant(data) {
+                // Header
+                $('#restaurant-header').html(`
+                    <img src="${data.logo_url || '../assets/images/placeholder.png'}" class="restaurant-logo" alt="">
+                    <div class="restaurant-info">
+                        <h2>${data.name_en || 'N/A'}</h2>
+                        <p style="color: var(--admin-gray-500);">${data.name_ar || ''}</p>
+                        <div class="restaurant-meta">
+                            <span><i class="fa fa-map-marker-alt"></i> ${data.sub_area?.name_en || ''}, ${data.area?.name_en || '-'}</span>
+                            <span><i class="fa fa-star" style="color: #d4af37;"></i> ${(parseFloat(data.rating) || 0).toFixed(1)}</span>
+                            <span>${data.is_active ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Inactive</span>'}</span>
+                        </div>
+                    </div>
+                `);
+
+                // Overview tab
+                $('#tab-overview').html(`
+                    <div class="info-grid">
+                        <div class="info-item"><div class="info-label">Owner</div><div class="info-value">${data.owner?.name || '-'}</div></div>
+                        <div class="info-item"><div class="info-label">Email</div><div class="info-value">${data.owner?.email || '-'}</div></div>
+                        <div class="info-item"><div class="info-label">Phone</div><div class="info-value">${data.phone || '-'}</div></div>
+                        <div class="info-item"><div class="info-label">Area</div><div class="info-value">${data.sub_area?.name_en || '-'}, ${data.area?.name_en || ''}</div></div>
+                        <div class="info-item"><div class="info-label">Cuisines</div><div class="info-value">${data.cuisines?.map(c => c.name_en).join(', ') || '-'}</div></div>
+                        <div class="info-item"><div class="info-label">Type</div><div class="info-value">${data.type?.name_en || '-'}</div></div>
+                        <div class="info-item"><div class="info-label">Address</div><div class="info-value">${data.address || '-'}</div></div>
+                        <div class="info-item"><div class="info-label">Opening Hours</div><div class="info-value">${data.opening_time || '-'} - ${data.closing_time || '-'}</div></div>
+                        <div class="info-item"><div class="info-label">Seating</div><div class="info-value">${data.seating_options || '-'}</div></div>
+                        ${data.admin_note ? `<div class="info-item" style="grid-column: 1/-1; background: #fef3c7;"><div class="info-label">Admin Note</div><div class="info-value">${data.admin_note}</div></div>` : ''}
+                        ${data.crm ? `<div class="info-item" style="grid-column: 1/-1;${data.crm.paused ? ' background: #fff4e5;' : ''}"><div class="info-label">Customers (CRM)</div><div class="info-value">${data.crm.guests} customers, ${data.crm.imported} imported, ${data.crm.flagged} flagged${data.crm.paused ? ' &mdash; <strong>imports and campaigns are PAUSED</strong> <button type="button" class="btn btn-primary btn-sm" id="btn-crm-resume">Review done &mdash; resume</button>' : ''}</div></div>` : ''}
+                    </div>
+                `);
+
+                // Menu tab
+                renderMenu(data.menu_categories || []);
+
+                // Photos tab
+                renderPhotos(data.photos || []);
+
+                // Slots tab
+                renderSlots(data.slots || []);
+
+                // Reservations tab
+                renderReservations(data.reservations || []);
+
+                // Reviews tab
+                renderReviews(data.reviews || []);
+
+                // Subscription tab
+                renderSubscription(data);
+
+                // Payout tab
+                renderPayout(data.payout || null);
+            }
+
+            function renderSubscription(data) {
+                const st = data.subscription_status || {};
+                const sub = data.subscription || null;
+
+                let stateBadge;
+                if (st.state === 'active') stateBadge = '<span class="badge badge-success">Active</span>';
+                else if (st.state === 'gap') stateBadge = '<span class="badge" style="background:#b8860b;color:#fff;">Gap (renewal scheduled)</span>';
+                else stateBadge = '<span class="badge badge-danger">No active subscription</span>';
+
+                const rows = [
+                    ['Status', stateBadge],
+                    ['Message', st.message || '-']
+                ];
+                if (sub) {
+                    rows.push(['Plan', sub.plan?.name_en || '-']);
+                    rows.push(['Starts', sub.starts_at || '-']);
+                    rows.push(['Expires', st.expires_at || sub.expires_at || '-']);
+                    rows.push(['Days left', (st.days_left != null ? st.days_left : '-')]);
+                }
+
+                $('#tab-subscription').html(`
+                    <div class="info-grid">
+                        ${rows.map(([label, val]) => `<div class="info-item"><div class="info-label">${label}</div><div class="info-value">${val}</div></div>`).join('')}
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <button id="btn-grant-sub" class="btn btn-success"><i class="fa fa-gift"></i> Grant Subscription (no payment)</button>
+                        <p style="color: var(--admin-gray-500); margin-top:8px; font-size:.85rem;">
+                            Manually give this restaurant an active subscription — e.g. to enable promotions — without an invoice or payment.
+                        </p>
+                    </div>
+                `);
+
+                $('#btn-grant-sub').on('click', openGrantDialog);
+            }
+
+            function openGrantDialog() {
+                // Load plans, then show a picker
+                ADMIN_API.get('/plans')
+                    .done(function (res) {
+                        const plans = (res && res.data) ? res.data : [];
+                        if (!plans.length) {
+                            ADMIN_UI.showToast('No plans found. Create a plan first.', 'danger');
+                            return;
+                        }
+                        const options = plans.map(p =>
+                            `<option value="${p.id}" data-days="${p.duration_days || ''}">${p.name_en} — ${p.duration_days || '?'} days — ${p.price} EGP</option>`
+                        ).join('');
+
+                        Swal.fire({
+                            title: 'Grant Subscription',
+                            html: `
+                                <div style="text-align:left;">
+                                    <label style="font-weight:600;display:block;margin-bottom:6px;">Plan</label>
+                                    <select id="grant-plan" class="swal2-select" style="width:100%;margin:0 0 14px;">${options}</select>
+                                    <label style="font-weight:600;display:block;margin-bottom:6px;">Duration (days) — optional override</label>
+                                    <input id="grant-days" type="number" min="1" class="swal2-input" style="width:100%;margin:0;" placeholder="Leave empty to use plan default">
+                                </div>`,
+                            showCancelButton: true,
+                            confirmButtonText: 'Grant',
+                            confirmButtonColor: '#1e7e34',
+                            focusConfirm: false,
+                            preConfirm: () => {
+                                const planId = document.getElementById('grant-plan').value;
+                                const days = document.getElementById('grant-days').value;
+                                if (!planId) { Swal.showValidationMessage('Please choose a plan'); return false; }
+                                return { plan_id: planId, days: days ? parseInt(days, 10) : null };
+                            }
+                        }).then((result) => {
+                            if (!result.isConfirmed) return;
+                            const payload = { restaurant_id: restaurantId, plan_id: result.value.plan_id };
+                            if (result.value.days) payload.days = result.value.days;
+
+                            ADMIN_API.post('/subscriptions', payload)
+                                .done(function (r) {
+                                    if (r.success) {
+                                        ADMIN_UI.showToast('Subscription granted', 'success');
+                                        loadRestaurant(restaurantId);
+                                    } else {
+                                        ADMIN_UI.showToast(r.message || 'Failed to grant subscription', 'danger');
+                                    }
+                                })
+                                .fail(function (xhr) {
+                                    ADMIN_UI.showToast(xhr.responseJSON?.message || 'Failed to grant subscription', 'danger');
+                                });
+                        });
+                    })
+                    .fail(function () {
+                        ADMIN_UI.showToast('Failed to load plans', 'danger');
+                    });
+            }
+
+            const PAYOUT_ISSUER_LABELS = {
+                vodafone: 'Vodafone Cash (Wallet)',
+                etisalat: 'Etisalat Cash (Wallet)',
+                orange: 'Orange Cash (Wallet)',
+                bank_wallet: 'Bank Wallet',
+                bank_card: 'Bank Card',
+                instant_bank: 'Instant Bank (InstaPay)'
+            };
+            const WALLET_ISSUERS = ['vodafone', 'etisalat', 'orange', 'bank_wallet'];
+
+            function renderPayout(payout) {
+                if (!payout || !payout.issuer) {
+                    $('#tab-payout').html('<div class="empty-state"><i class="fa fa-money-bill-wave"></i><h3>No Payout Account</h3><p>This restaurant has not set up a payout account yet.</p></div>');
+                    return;
+                }
+
+                const isWallet = WALLET_ISSUERS.includes(payout.issuer);
+                const statusBadge = payout.verified
+                    ? '<span class="badge badge-success">Verified</span>'
+                    : (payout.is_complete
+                        ? '<span class="badge" style="background:#b8860b;color:#fff;">Pending verification</span>'
+                        : '<span class="badge badge-danger">Incomplete</span>');
+
+                const rows = [
+                    ['Payout Method', PAYOUT_ISSUER_LABELS[payout.issuer] || payout.issuer],
+                    ['National ID', payout.national_id || '-']
+                ];
+                if (isWallet) {
+                    rows.push(['Wallet Phone', payout.msisdn || '-']);
+                } else {
+                    rows.push(['Account Holder', payout.full_name || '-']);
+                    rows.push(['Account Number / IBAN', payout.bank_account_number || '-']);
+                    rows.push(['Bank Code', payout.bank_code || '-']);
+                }
+
+                let actionBtn;
+                if (payout.verified) {
+                    actionBtn = `<button id="btn-payout-toggle" class="btn btn-danger" data-verify="false"><i class="fa fa-times-circle"></i> Revoke Verification</button>`;
+                } else if (payout.is_complete) {
+                    actionBtn = `<button id="btn-payout-toggle" class="btn btn-success" data-verify="true"><i class="fa fa-check-circle"></i> Mark as Verified</button>`;
+                } else {
+                    actionBtn = `<p style="color: var(--admin-gray-500);"><i class="fa fa-info-circle"></i> The account is incomplete and cannot be verified until the restaurant submits all required fields.</p>`;
+                }
+
+                $('#tab-payout').html(`
+                    <div class="info-item" style="grid-column:1/-1; margin-bottom:16px;">
+                        <div class="info-label">Status</div>
+                        <div class="info-value">${statusBadge}</div>
+                    </div>
+                    <div class="info-grid">
+                        ${rows.map(([label, val]) => `<div class="info-item"><div class="info-label">${label}</div><div class="info-value">${val}</div></div>`).join('')}
+                    </div>
+                    <div style="margin-top: 20px;">${actionBtn}</div>
+                `);
+
+                $('#btn-payout-toggle').on('click', function () {
+                    const verify = $(this).data('verify') === true || $(this).data('verify') === 'true';
+                    const $btn = $(this);
+                    Swal.fire({
+                        title: verify ? 'Verify payout account?' : 'Revoke verification?',
+                        text: verify
+                            ? 'Confirm you have reviewed the payout details. The restaurant will show as Verified.'
+                            : 'The restaurant will go back to "Pending verification".',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: verify ? 'Yes, verify' : 'Yes, revoke',
+                        confirmButtonColor: verify ? '#1e7e34' : '#dc3545'
+                    }).then((result) => {
+                        if (!result.isConfirmed) return;
+                        $btn.prop('disabled', true);
+                        ADMIN_API.put(`/restaurants/${restaurantId}`, { payout_verified: verify })
+                            .done(function (response) {
+                                if (response.success) {
+                                    ADMIN_UI.showToast(verify ? 'Payout account verified' : 'Verification revoked', 'success');
+                                    loadRestaurant(restaurantId);
+                                } else {
+                                    ADMIN_UI.showToast(response.message || 'Update failed', 'danger');
+                                    $btn.prop('disabled', false);
+                                }
+                            })
+                            .fail(function (xhr) {
+                                ADMIN_UI.showToast(xhr.responseJSON?.message || 'Update failed', 'danger');
+                                $btn.prop('disabled', false);
+                            });
+                    });
+                });
+            }
+
+            function renderMenu(categories) {
+                if (!categories || !categories.length) {
+                    $('#tab-menu').html('<div class="empty-state"><i class="fa fa-utensils"></i><h3>No Menu Items</h3></div>');
+                    return;
+                }
+                let html = '';
+                categories.forEach(cat => {
+                    html += `<div class="menu-category">
+                        <div class="menu-category-title"><i class="fa fa-folder"></i> ${cat.name_en}</div>
+                        ${cat.menu_items?.map(item => `
+                            <div class="menu-item">
+                                <span class="menu-item-name">${item.name_en}</span>
+                                <span class="menu-item-price">${ADMIN_UI.formatCurrency(item.price)}</span>
+                            </div>
+                        `).join('') || '<p>No items in this category</p>'}
+                    </div>`;
+                });
+                $('#tab-menu').html(html);
+            }
+
+            function renderPhotos(photos) {
+                if (!photos || !photos.length) {
+                    $('#tab-photos').html('<div class="empty-state"><i class="fa fa-images"></i><h3>No Photos</h3></div>');
+                    return;
+                }
+                $('#tab-photos').html(`<div class="gallery-grid">${photos.map(p => `<div class="gallery-item"><img src="${p.url}" alt=""></div>`).join('')}</div>`);
+            }
+
+            function renderSlots(slots) {
+                if (!slots || !slots.length) {
+                    $('#tab-slots').html('<div class="empty-state"><i class="fa fa-clock"></i><h3>No Time Slots</h3></div>');
+                    return;
+                }
+
+                let html = '<div class="info-grid">';
+                slots.forEach(s => {
+                    html += `<div class="info-item" style="text-align:center; padding: 10px;">
+                        <div class="info-value"><i class="far fa-clock"></i> ${s.start_time.substring(0, 5)}</div>
+                    </div>`;
+                });
+                html += '</div>';
+                $('#tab-slots').html(html);
+            }
+
+            function renderReservations(reservations) {
+                if (!reservations || !reservations.length) {
+                    $('#tab-reservations').html('<div class="empty-state"><i class="fa fa-calendar"></i><h3>No Reservations Yet</h3></div>');
+                    return;
+                }
+                let html = `<table class="simple-table"><thead><tr><th>Guest</th><th>Date</th><th>Party</th><th>Status</th></tr></thead><tbody>`;
+                reservations.forEach(r => {
+                    html += `<tr>
+                        <td>${r.user?.name || 'Guest'}</td>
+                        <td>${ADMIN_UI.formatDate(r.reservation_date)}</td>
+                        <td>${r.guests_count} Guests</td>
+                        <td>${ADMIN_UI.statusBadge(r.status)}</td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                $('#tab-reservations').html(html);
+            }
+
+            function renderReviews(reviews) {
+                if (!reviews || !reviews.length) {
+                    $('#tab-reviews').html('<div class="empty-state"><i class="fa fa-star"></i><h3>No Reviews Yet</h3></div>');
+                    return;
+                }
+                let html = '';
+                reviews.forEach(r => {
+                    html += `<div style="padding: 15px; border-bottom: 1px solid var(--admin-gray-100);">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <strong>${r.user_name || 'Guest'}</strong>
+                            <span style="color: #d4af37;"><i class="fa fa-star"></i> ${r.rating}</span>
+                        </div>
+                        <p style="color: var(--admin-gray-600);">${r.comment || '-'}</p>
+                        <small style="color: var(--admin-gray-400);">${r.date || ''}</small>
+                    </div>`;
+                });
+                $('#tab-reviews').html(html);
+            }
+        });
+    </script>
+    <style>
+        .simple-table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        .simple-table th {
+            text-align: left;
+            padding: 12px;
+            background: var(--admin-gray-50);
+            font-size: .75rem;
+            text-transform: uppercase;
+            color: var(--admin-gray-500)
+        }
+
+        .simple-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--admin-gray-100)
+        }
+    </style>
+</body>
+
+</html>

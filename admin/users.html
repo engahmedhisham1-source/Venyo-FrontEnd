@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers | Venyo Admin</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+
+    <!-- Toastify & SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <!-- Admin Styles -->
+    <link rel="stylesheet" href="../shared/css/admin/admin.css">
+</head>
+
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar (same as index.html) -->
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>Venyo<span>.</span></h1>
+                    <small>Admin Panel</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="index.html"><i class="fa fa-chart-pie"></i> Dashboard</a>
+                    <a href="analytics.html"><i class="fa fa-chart-line"></i> Analytics</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Users</div>
+                    <a href="users.html" class="active"><i class="fa fa-users"></i> Customers</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Restaurants</div>
+                    <a href="restaurant-management.html"><i class="fa fa-store"></i> Restaurant Management</a>
+                    <a href="reservations.html"><i class="fa fa-calendar-check"></i> Reservations</a>
+                    <a href="reviews.html"><i class="fa fa-star"></i> Reviews</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Marketing</div>
+                    <a href="marketing.html"><i class="fa fa-images"></i> Homepage Banners</a>
+                    <a href="promotions.html"><i class="fa fa-bullhorn"></i> Master Promotions</a>
+                    <a href="faqs.html"><i class="fa fa-circle-question"></i> FAQs</a>
+                    <a href="campaigns.html"><i class="fa fa-paper-plane"></i> Campaigns &amp; Credits</a>
+                    <a href="leads.html"><i class="fa fa-handshake"></i> Leads</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Billing</div>
+                    <a href="billing.html"><i class="fa fa-file-invoice-dollar"></i> Billing Management</a>
+                    <a href="plans.html"><i class="fa fa-tags"></i> Plans</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="lookups/areas.html"><i class="fa fa-map-marker-alt"></i> Areas</a>
+                    <a href="lookups/cuisines.html"><i class="fa fa-utensils"></i> Cuisines</a>
+                    <a href="lookups/restaurant-types.html"><i class="fa fa-building"></i> Restaurant Types</a>
+                    <a href="lookups/facilities.html"><i class="fa fa-wifi"></i> Facilities</a>
+                    <a href="settings.html"><i class="fa fa-sliders"></i> Settings</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Other</div>
+                    <a href="contact-messages.html"><i class="fa fa-envelope"></i> Contact Messages</a>
+                    <a href="activity-log.html"><i class="fa fa-history"></i> Activity Log</a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="admin-avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <div class="name" id="admin-name">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div>
+                    <button class="btn-logout" id="btn-logout" title="Logout">
+                        <i class="fa fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1 class="page-title">Customers</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary btn-sm" id="btn-refresh">
+                        <i class="fa fa-sync-alt"></i> <span>Refresh</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select id="filter-status">
+                            <option value="">All Status</option>
+                            <option value="1">Active</option>
+                            <option value="0">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Data Card -->
+                <div class="data-card">
+                    <div class="data-card-body">
+                        <div class="table-responsive">
+                            <table id="users-table" class="display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Reservations</th>
+                                        <th>Status</th>
+                                        <th>Joined</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Admin Scripts -->
+    <script src="../shared/js/admin/config.js"></script>
+    <script src="../shared/js/admin/api.js"></script>
+    <script src="../shared/js/admin/auth.js"></script>
+    <script src="../shared/js/admin/ui.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            if (!ADMIN_AUTH.requireAuth()) return;
+
+            ADMIN_UI.setActiveNav('users.html');
+
+            // Load admin info
+            const admin = ADMIN_AUTH.getUser();
+            if (admin) {
+                $('#admin-name').text(admin.name || 'Admin');
+                $('#admin-avatar').text((admin.name || 'A').charAt(0).toUpperCase());
+            }
+
+            // Logout handler
+            $('#btn-logout').on('click', function () {
+                ADMIN_UI.confirm('Logout', 'Are you sure you want to logout?', 'Logout')
+                    .then(result => {
+                        if (result.isConfirmed) ADMIN_AUTH.logout();
+                    });
+            });
+
+            // Initialize DataTable
+            const table = ADMIN_UI.initDataTable('#users-table', {
+                ajax: {
+                    url: ADMIN_CONFIG.API_BASE_URL + '/users',
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem(ADMIN_CONFIG.STORAGE_KEYS.TOKEN) },
+                    dataSrc: function (json) {
+                        return json.data || [];
+                    }
+                },
+                columns: [
+                    {
+                        data: null,
+                        render: function (data) {
+                            const avatar = data.avatar_url || '../assets/images/placeholder.png';
+                            return `
+                                <div class="entity-cell">
+                                    <img src="${avatar}" class="entity-avatar circle" alt="">
+                                    <div class="entity-info">
+                                        <div class="name">${data.name || 'N/A'}</div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    },
+                    { data: 'email' },
+                    { data: 'phone', render: d => d || '-' },
+                    { data: 'reservations_count', render: d => d || 0 },
+                    {
+                        data: 'is_active',
+                        render: function (data) {
+                            return data ? ADMIN_UI.statusBadge('active') : ADMIN_UI.statusBadge('inactive');
+                        }
+                    },
+                    {
+                        data: 'created_at',
+                        render: d => ADMIN_UI.formatDate(d)
+                    },
+                    {
+                        data: null,
+                        orderable: false,
+                        render: function (data) {
+                            const toggleIcon = data.is_active ? 'fa-ban' : 'fa-check';
+                            const toggleTitle = data.is_active ? 'Deactivate' : 'Activate';
+                            return `
+                                <div class="action-btns">
+                                    <button class="action-btn view" data-id="${data.id}" title="View">
+                                        <i class="fa fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn toggle" data-id="${data.id}" data-active="${data.is_active}" title="${toggleTitle}">
+                                        <i class="fa ${toggleIcon}"></i>
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    }
+                ]
+            });
+
+            // Refresh button
+            $('#btn-refresh').on('click', () => table.ajax.reload());
+
+            // Filter by status
+            $('#filter-status').on('change', function () {
+                const val = $(this).val();
+                table.column(4).search(val === '1' ? 'Active' : val === '0' ? 'Inactive' : '').draw();
+            });
+
+            // View user
+            $(document).on('click', '.action-btn.view', function () {
+                const id = $(this).data('id');
+                ADMIN_API.get(`/users/${id}`)
+                    .done(function (response) {
+                        if (response.success) {
+                            const user = response.data;
+                            Swal.fire({
+                                title: user.name || 'User Details',
+                                html: `
+                                    <div style="text-align:left;">
+                                        <p><strong>Email:</strong> ${user.email}</p>
+                                        <p><strong>Phone:</strong> ${user.phone || '-'}</p>
+                                        <p><strong>Reservations:</strong> ${user.reservations?.length || 0}</p>
+                                        <p><strong>Reviews:</strong> ${user.reviews?.length || 0}</p>
+                                        <p><strong>Status:</strong> ${user.is_active ? 'Active' : 'Inactive'}</p>
+                                        ${user.admin_note ? `<p><strong>Admin Note:</strong> ${user.admin_note}</p>` : ''}
+                                    </div>
+                                `,
+                                confirmButtonColor: '#5f2265',
+                                customClass: { popup: 'admin-modal' }
+                            });
+                        }
+                    });
+            });
+
+            // Toggle user status
+            $(document).on('click', '.action-btn.toggle', function () {
+                const id = $(this).data('id');
+                const isActive = $(this).data('active');
+                const action = isActive ? 'deactivate' : 'activate';
+
+                if (isActive) {
+                    // Prompt for note when deactivating
+                    ADMIN_UI.prompt('Deactivate User', 'Add a note (will be shown to user on login attempt):')
+                        .then(result => {
+                            if (result.isConfirmed) {
+                                updateUserStatus(id, false, result.value);
+                            }
+                        });
+                } else {
+                    ADMIN_UI.confirm('Activate User', 'This will allow the user to login again.')
+                        .then(result => {
+                            if (result.isConfirmed) {
+                                updateUserStatus(id, true, null);
+                            }
+                        });
+                }
+            });
+
+            function updateUserStatus(id, isActive, note) {
+                const data = { is_active: isActive };
+                if (note) data.admin_note = note;
+
+                ADMIN_API.put(`/users/${id}`, data)
+                    .done(function () {
+                        ADMIN_UI.showToast(`User ${isActive ? 'activated' : 'deactivated'} successfully`, 'success');
+                        table.ajax.reload();
+                    })
+                    .fail(function () {
+                        ADMIN_UI.showToast('Failed to update user status', 'danger');
+                    });
+            }
+        });
+    </script>
+</body>
+
+</html>

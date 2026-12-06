@@ -1,0 +1,262 @@
+/* Venyo Advanced Premium UI - About Page */
+
+:root {
+    --vp-purple: #5f2265;
+    --vp-purple-dark: #3e1642;
+    --vp-gold: #bc9c5d;
+    --vp-gold-light: #d4b88d;
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+/* Global Page Context */
+.page-container {
+    background: #fff;
+    overflow-x: hidden;
+}
+
+/* Hero Section - Advanced Gradient & Geometric Accents */
+.page-about {
+    background: linear-gradient(135deg, var(--vp-purple-dark) 0%, var(--vp-purple) 100%) !important;
+    /* Grows with its content (it was a fixed 70vh, which clipped the title in shorter windows) */
+    height: auto !important;
+    min-height: 70vh;
+    padding-top: 30px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Abstract 'V' Shape in Background */
+.page-about::after {
+    content: 'V';
+    position: absolute;
+    right: -10%;
+    bottom: -20%;
+    font-size: 80rem;
+    font-weight: 900;
+    color: rgba(255, 255, 255, 0.03);
+    font-family: 'Playfair Display', serif;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+}
+
+.page-about::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(188, 156, 93, 0.1) 0%, transparent 70%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.page-about .title {
+    font-family: 'Playfair Display', serif;
+    font-size: 10rem !important;
+    line-height: 0.9 !important;
+    color: #fff !important;
+    letter-spacing: -4px;
+    margin-bottom: 30px;
+    text-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.page-about .subtitle {
+    font-size: 2.22rem !important;
+    color: var(--vp-gold) !important;
+    border-left: 2px solid var(--vp-gold);
+    padding-left: 40px;
+    max-width: 500px;
+    opacity: 0.9;
+}
+
+.page-about .divider { display: none; }
+
+/* Advanced Sectioning */
+.section-premium {
+    padding: 120px 0;
+    position: relative;
+}
+
+/* Content Layers */
+.layered-content {
+    display: flex;
+    align-items: center;
+    gap: 60px;
+}
+
+.text-reveal {
+    flex: 1;
+}
+
+.text-reveal h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    margin-bottom: 30px;
+    color: var(--vp-purple);
+}
+
+.text-reveal p {
+    font-size: 1.8rem;
+    line-height: 1.9;
+    color: #555;
+}
+
+/* Floating Geometric Graphic (Pure CSS) */
+.geometric-graphic {
+    flex: 1;
+    height: 400px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.v-shape-accent {
+    width: 200px;
+    height: 300px;
+    background: var(--vp-gold);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    opacity: 0.1;
+    position: absolute;
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-30px) rotate(5deg); }
+}
+
+/* Glass Cards Swiper Area */
+.glass-spread {
+    background: var(--vp-purple-dark);
+    padding: 150px 0;
+    margin: 80px 0;
+    position: relative;
+}
+
+.glass-card-advanced {
+    background: var(--glass-bg);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border);
+    padding: 50px;
+    border-radius: 40px;
+    box-shadow: var(--glass-shadow);
+    transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    height: 100%;
+    margin-bottom: 30px;
+}
+
+.glass-card-advanced:hover {
+    transform: translateY(-20px) scale(1.02);
+    border-color: var(--vp-gold);
+    background: rgba(255,255,255,0.06);
+}
+
+.glass-card-advanced .icon-wrap {
+    width: 80px;
+    height: 80px;
+    background: rgba(188, 156, 93, 0.1);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    color: var(--vp-gold);
+    margin-bottom: 30px;
+}
+
+.glass-card-advanced h4 {
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    margin-bottom: 20px;
+}
+
+.glass-card-advanced p {
+    color: rgba(255,255,255,0.7);
+    font-size: 1.6rem;
+    line-height: 1.7;
+}
+
+/* Values Section - High Contrast */
+.values-list {
+    border-top: 1px solid #eee;
+    padding: 60px 0;
+}
+
+.value-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 40px 0;
+    border-bottom: 1px solid #eee;
+    transition: color 0.3s ease;
+}
+
+.value-row:hover {
+    color: var(--vp-gold);
+}
+
+.value-row .id {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-style: italic;
+    width: 100px;
+}
+
+.value-row .title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    flex: 1;
+    line-height: 1;
+}
+
+.value-row .desc {
+    max-width: 400px;
+    font-size: 1.4rem;
+    color: #666;
+}
+
+/* CTA Section - Advanced Pulse */
+.cta-advanced {
+    padding: 150px 0;
+    background: #fff;
+    text-align: center;
+}
+
+.cta-button-wrap {
+    display: inline-block;
+    position: relative;
+    padding: 5px;
+    background: linear-gradient(90deg, var(--vp-purple), var(--vp-gold));
+    border-radius: 5px;
+}
+
+.cta-button-wrap a {
+    background: #fff;
+    color: var(--vp-purple);
+    padding: 20px 60px;
+    display: block;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 5px;
+    transition: all 0.3s ease;
+}
+
+.cta-button-wrap a:hover {
+    background: transparent;
+    color: #fff;
+}
+
+@media (max-width: 991px) {
+    .page-about .title { font-size: 6rem !important; }
+    .layered-content { flex-direction: column; text-align: center; }
+    .text-reveal h3 { font-size: 3.5rem; }
+    .value-row { flex-direction: column; gap: 20px; }
+}

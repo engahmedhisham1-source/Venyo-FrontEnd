@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promotion Master | Venyo Admin</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+
+    <!-- Toastify & SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <!-- Admin Styles -->
+    <link rel="stylesheet" href="../shared/css/admin/admin.css">
+</head>
+
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>Venyo<span>.</span></h1>
+                    <small>Admin Panel</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="index.html"><i class="fa fa-chart-pie"></i> Dashboard</a>
+                    <a href="analytics.html"><i class="fa fa-chart-line"></i> Analytics</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Users</div>
+                    <a href="users.html"><i class="fa fa-users"></i> Customers</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Restaurants</div>
+                    <a href="restaurant-management.html"><i class="fa fa-store"></i> Restaurant Management</a>
+                    <a href="reservations.html"><i class="fa fa-calendar-check"></i> Reservations</a>
+                    <a href="reviews.html"><i class="fa fa-star"></i> Reviews</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Marketing</div>
+                    <a href="marketing.html"><i class="fa fa-images"></i> Homepage Banners</a>
+                    <a href="promotions.html" class="active"><i class="fa fa-bullhorn"></i> Master Promotions</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Billing</div>
+                    <a href="billing.html"><i class="fa fa-file-invoice-dollar"></i> Billing Management</a>
+                    <a href="plans.html"><i class="fa fa-tags"></i> Plans</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="lookups/areas.html"><i class="fa fa-map-marker-alt"></i> Areas</a>
+                    <a href="lookups/cuisines.html"><i class="fa fa-utensils"></i> Cuisines</a>
+                    <a href="lookups/restaurant-types.html"><i class="fa fa-building"></i> Restaurant Types</a>
+                    <a href="lookups/facilities.html"><i class="fa fa-wifi"></i> Facilities</a>
+                    <a href="settings.html"><i class="fa fa-sliders"></i> Settings</a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="admin-avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <div class="name" id="admin-name">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div>
+                    <button class="btn-logout" id="btn-logout" title="Logout">
+                        <i class="fa fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <div>
+                    <h1 class="page-title">Promotion Master</h1>
+                    <p class="page-subtitle text-muted">Optimize restaurant visibility and manage marketing campaigns
+                    </p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="btn-create-template">
+                        <i class="fa fa-plus-circle"></i> <span>New Template</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <!-- Premium Stats Overview -->
+                <div class="premium-stats-grid">
+                    <div class="premium-stat-card">
+                        <div class="p-stat-icon" style="background: rgba(95, 34, 101, 0.1); color: #5f2265;">
+                            <i class="fa fa-bullhorn"></i>
+                        </div>
+                        <div class="p-stat-content">
+                            <span class="p-stat-value" id="active-promo-count">0</span>
+                            <span class="p-stat-label">Active Campaigns</span>
+                        </div>
+                    </div>
+                    <div class="premium-stat-card">
+                        <div class="p-stat-icon" style="background: rgba(212, 175, 55, 0.1); color: #b8962d;">
+                            <i class="fa fa-clock"></i>
+                        </div>
+                        <div class="p-stat-content">
+                            <span class="p-stat-value" id="pending-promo-count">0</span>
+                            <span class="p-stat-label">Awaiting Approval</span>
+                        </div>
+                    </div>
+                    <div class="premium-stat-card">
+                        <div class="p-stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                            <i class="fa fa-money-bill-wave"></i>
+                        </div>
+                        <div class="p-stat-content">
+                            <span class="p-stat-value" id="total-promo-revenue">0 EGP</span>
+                            <span class="p-stat-label">Monthly Revenue</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Premium Tabs Interface -->
+                <div class="premium-tabs-container">
+                    <button class="promo-tab-btn active" data-tab="active-subs">
+                        <i class="fa fa-receipt"></i> Subscriptions
+                    </button>
+                    <button class="promo-tab-btn" data-tab="pricing-templates">
+                        <i class="fa fa-tags"></i> Pricing Templates
+                    </button>
+                </div>
+
+                <!-- Tab: Active Subscriptions -->
+                <div id="active-subs" class="tab-content active">
+                    <div class="data-card">
+                        <!-- Filter Bar -->
+                        <div class="data-card-header"
+                            style="padding: 20px 24px; border-bottom: 1px solid #e9ecef; display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+                            <div class="filter-group" style="display: flex; align-items: center; gap: 8px;">
+                                <label style="font-weight: 600; font-size: 0.85rem; color: #666;">Status:</label>
+                                <select id="filter-status" class="form-select form-select-sm"
+                                    style="width: auto; border-radius: 10px; padding: 8px 16px; border: 1px solid #e0e0e0; font-size: 0.85rem;">
+                                    <option value="">All Statuses</option>
+                                    <option value="pending_payment">⏳ Pending Payment</option>
+                                    <option value="pending">📅 Scheduled</option>
+                                    <option value="active">✅ Active</option>
+                                    <option value="suspended">⏸️ Suspended</option>
+                                    <option value="expired">📁 Expired</option>
+                                    <option value="canceled">❌ Canceled</option>
+                                </select>
+                            </div>
+                            <button id="btn-refresh-subs" class="btn btn-sm"
+                                style="background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 10px; padding: 8px 14px;">
+                                <i class="fa fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="data-card-body">
+                            <div class="table-responsive">
+                                <table id="subs-table" class="display w-100">
+                                    <thead>
+                                        <tr>
+                                            <th>Restaurant</th>
+                                            <th>Package</th>
+                                            <th>Start Date</th>
+                                            <th>End Date</th>
+                                            <th>Revenue</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Pricing Templates -->
+                <div id="pricing-templates" class="tab-content">
+                    <div class="data-card">
+                        <div class="data-card-body">
+                            <div class="table-responsive">
+                                <table id="templates-table" class="display w-100">
+                                    <thead>
+                                        <tr>
+                                            <th>Template Details</th>
+                                            <th>Price / Day</th>
+                                            <th>Subscription Volume</th>
+                                            <th>Visibility</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Venyo Admin Environment -->
+    <script src="../shared/js/admin/config.js"></script>
+    <script src="../shared/js/admin/api.js"></script>
+    <script src="../shared/js/admin/auth.js"></script>
+    <script src="../shared/js/admin/ui.js"></script>
+
+    <!-- Promotions Manager (New Rebuilt Logic) -->
+    <script src="../shared/js/admin/promotions-manager.js"></script>
+
+    <script>
+        // Set basic user info on load
+        $(document).ready(function () {
+            const user = ADMIN_AUTH.getUser();
+            if (user) {
+                $('#admin-name').text(user.name);
+                $('#admin-avatar').text(user.name.charAt(0).toUpperCase());
+            }
+            $('#btn-logout').on('click', () => ADMIN_AUTH.logout());
+        });
+    </script>
+</body>
+
+</html>

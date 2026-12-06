@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" itemscope itemtype="http://schema.org/WebPage">
+
+<head>
+    <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Verify Email - Venyo</title>
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css" />
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/layout.css" />
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/elements.css" />
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/extra.css" />
+  <link rel="stylesheet" type="text/css" href="../shared/css/customer/venyo-alerts.css">
+    <link id="colorpattern" rel="stylesheet" type="text/css" href="../shared/css/core/color/colordefault.css" />
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/responsive.css" />
+    <style>
+        .verify-container {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 130px 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .verify-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 50px 40px;
+            text-align: center;
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+
+        .verify-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #5f2265 0%, #8b3a94 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 36px;
+            color: #fff;
+        }
+
+        .verify-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #29272e;
+            margin-bottom: 15px;
+        }
+
+        .verify-text {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        /* OTP Input Styles */
+        .otp-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .otp-input {
+            width: 50px;
+            height: 60px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            color: #5f2265;
+        }
+
+        .otp-input:focus {
+            border-color: #5f2265;
+            box-shadow: 0 0 0 3px rgba(95, 34, 101, 0.1);
+            outline: none;
+        }
+
+        .otp-input.filled {
+            border-color: #5f2265;
+            background: #faf5fb;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #5f2265 0%, #8b3a94 100%);
+            color: #fff;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(95, 34, 101, 0.3);
+            color: #fff;
+        }
+
+        .btn-primary-custom:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .resend-link {
+            color: #5f2265;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 20px;
+            display: inline-block;
+        }
+
+        .resend-link:hover {
+            text-decoration: underline;
+        }
+
+        .resend-link.disabled {
+            color: #999;
+            pointer-events: none;
+        }
+
+        .success-icon {
+            background: #e8f5e9 !important;
+            color: #388e3c !important;
+        }
+    </style>
+<!-- Site fonts (same as the home page) -->
+<link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Amiri:wght@400;700&family=Markazi+Text:wght@400;500;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="pagewrap" class="pagewrap">
+        <div id="html-content" class="wrapper-content">
+            <div id="site-header"></div>
+
+            <div class="verify-container">
+                <div class="verify-card">
+                    <div id="verifyState">
+                        <div class="verify-icon">
+                            <i class="fa fa-envelope"></i>
+                        </div>
+                        <h1 class="verify-title">Verify Your Email</h1>
+                        <p class="verify-text">Enter the 6-digit code we sent to your email address.</p>
+
+                        <form id="verifyForm">
+                            <div class="otp-container">
+                                <input type="text" class="otp-input" maxlength="1" data-index="0" inputmode="numeric">
+                                <input type="text" class="otp-input" maxlength="1" data-index="1" inputmode="numeric">
+                                <input type="text" class="otp-input" maxlength="1" data-index="2" inputmode="numeric">
+                                <input type="text" class="otp-input" maxlength="1" data-index="3" inputmode="numeric">
+                                <input type="text" class="otp-input" maxlength="1" data-index="4" inputmode="numeric">
+                                <input type="text" class="otp-input" maxlength="1" data-index="5" inputmode="numeric">
+                            </div>
+                            <button type="submit" class="btn-primary-custom" id="verifyBtn">
+                                <span class="btn-text">Verify Email</span>
+                                <i class="fa fa-spinner fa-spin" style="display: none;"></i>
+                            </button>
+                        </form>
+
+                        <a href="#" class="resend-link" id="resendLink">
+                            <span class="resend-text"><i class="fa fa-refresh"></i> Resend Code</span>
+                            <i class="fa fa-spinner fa-spin resend-spinner" style="display: none;"></i>
+                            <span id="countdown"></span>
+                        </a>
+
+                        <div style="margin-top: 20px;">
+                            <a href="my-profile.html" style="color: #6c757d; text-decoration: none; font-size: 14px;">
+                                <i class="fas fa-arrow-left"></i> Back to Profile
+                            </a>
+                        </div>
+                    </div>
+
+                    <div id="successState" style="display: none;">
+                        <div class="verify-icon success-icon">
+                            <i class="fa fa-check"></i>
+                        </div>
+                        <h1 class="verify-title">Email Verified!</h1>
+                        <p class="verify-text">Your email has been successfully verified. You can now make reservations.
+                        </p>
+                        <a href="index.html" class="btn-primary-custom">Explore Restaurants</a>
+                    </div>
+                </div>
+            </div>
+
+            <div id="site-footer"></div>
+        </div>
+    </div>
+
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="../assets/vendors/bootstrap/js/bootstrap.min.js"></script>
+    <script src="../shared/js/core/layout.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/auth.js"></script>
+
+    <script>
+        $(function () {
+            VENYO_UI.loadComponent("#site-header", "../shared/components/header.html");
+            VENYO_UI.loadComponent("#site-footer", "../shared/components/footer.html");
+
+            // State variables
+            let resendTimer = 0;
+            const otpInputs = document.querySelectorAll('.otp-input');
+
+            // If not logged in, redirect to login
+            if (!VENYO_AUTH.isLoggedIn()) {
+                window.location.href = 'log-in.html';
+                return;
+            }
+
+            // If email is already verified, redirect to index
+            if (VENYO_AUTH.isEmailVerified()) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Check for registration success message
+            if (sessionStorage.getItem('registration_success') === 'true') {
+                VENYO_UI.showToast('Registration successful! Please verify your email.', 'success');
+                sessionStorage.removeItem('registration_success');
+            }
+
+            // Auto-focus first input
+            setTimeout(() => {
+                if (otpInputs.length > 0) otpInputs[0].focus();
+            }, 500);
+
+            // Start resend countdown on load
+            startResendCountdown();
+
+            // OTP Input handling
+            otpInputs.forEach((input, index) => {
+                input.addEventListener('input', function (e) {
+                    const value = e.target.value;
+
+                    // Only allow numbers
+                    e.target.value = value.replace(/[^0-9]/g, '');
+
+                    if (value && index < otpInputs.length - 1) {
+                        otpInputs[index + 1].focus();
+                    }
+
+                    // Update filled state
+                    if (e.target.value) {
+                        e.target.classList.add('filled');
+                    } else {
+                        e.target.classList.remove('filled');
+                    }
+
+                    // Auto-submit if all filled
+                    const allFilled = Array.from(otpInputs).every(input => input.value.length === 1);
+                    if (allFilled) {
+                        $('#verifyForm').submit();
+                    }
+                });
+
+                input.addEventListener('keydown', function (e) {
+                    if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                        otpInputs[index - 1].focus();
+                    }
+                });
+
+                // Handle paste
+                input.addEventListener('paste', function (e) {
+                    e.preventDefault();
+                    const pastedData = e.clipboardData.getData('text').replace(/[^0-9]/g, '').slice(0, 6);
+
+                    pastedData.split('').forEach((char, i) => {
+                        if (otpInputs[i]) {
+                            otpInputs[i].value = char;
+                            otpInputs[i].classList.add('filled');
+                        }
+                    });
+
+                    if (pastedData.length > 0) {
+                        otpInputs[Math.min(pastedData.length, 5)].focus();
+                    }
+                });
+            });
+
+            // Form submission
+            $('#verifyForm').on('submit', function (e) {
+                e.preventDefault();
+
+                const code = Array.from(otpInputs).map(input => input.value).join('');
+
+                if (code.length !== 6) {
+                    VENYO_UI.showToast('Please enter the complete 6-digit code.', 'warning');
+                    return;
+                }
+
+                const btn = $('#verifyBtn');
+                const btnText = btn.find('.btn-text');
+                const spinner = btn.find('.fa-spinner');
+
+                btn.prop('disabled', true);
+                btnText.text('Verifying...');
+                spinner.show();
+
+                VENYO_API.post('/customer/email/verify-code', { code: code }, true)
+                    .done(function (response) {
+                        if (response.success) {
+                            localStorage.setItem('email_verified', 'true');
+                            $('#verifyState').hide();
+                            $('#successState').show();
+                        }
+                    })
+                    .fail(function (xhr) {
+                        const message = xhr.responseJSON?.message || 'Verification failed. Please try again.';
+                        VENYO_UI.showToast(message, 'danger');
+                        // Clear inputs on error
+                        otpInputs.forEach(input => {
+                            input.value = '';
+                            input.classList.remove('filled');
+                        });
+                        otpInputs[0].focus();
+                    })
+                    .always(function () {
+                        btn.prop('disabled', false);
+                        btnText.text('Verify Email');
+                        spinner.hide();
+                    });
+            });
+
+            // Resend code with countdown
+
+            function startResendCountdown() {
+                resendTimer = 60;
+                $('#resendLink').addClass('disabled');
+                updateCountdown();
+            }
+
+            function updateCountdown() {
+                if (resendTimer > 0) {
+                    $('#countdown').text(`(${resendTimer}s)`);
+                    resendTimer--;
+                    setTimeout(updateCountdown, 1000);
+                } else {
+                    $('#countdown').text('');
+                    $('#resendLink').removeClass('disabled');
+                }
+            }
+
+            $('#resendLink').on('click', function (e) {
+                e.preventDefault();
+
+                if ($(this).hasClass('disabled')) return;
+
+                const $link = $(this);
+                const $text = $link.find('.resend-text');
+                const $spinner = $link.find('.resend-spinner');
+
+                $link.addClass('disabled');
+                $text.css('opacity', '0.5');
+                $spinner.show();
+
+                VENYO_API.post('/customer/email/resend-code', {}, true)
+                    .done(function (response) {
+                        VENYO_UI.showToast(response.message || 'Code sent!', 'success');
+                        startResendCountdown();
+                    })
+                    .fail(function (xhr) {
+                        VENYO_UI.showToast(xhr.responseJSON?.message || 'Failed to resend code.', 'danger');
+                        $link.removeClass('disabled');
+                    })
+                    .always(function () {
+                        $text.css('opacity', '1');
+                        $spinner.hide();
+                    });
+            });
+        });
+    </script>
+</body>
+
+</html>

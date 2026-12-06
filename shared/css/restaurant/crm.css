@@ -1,0 +1,45 @@
+/* Release A (CRM) - Customers and Audiences pages */
+.crm-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.crm-toolbar .filter-input { min-width: 240px; flex: 1; max-width: 360px; }
+.crm-toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.crm-toolbar-actions .btn-filter { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.crm-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.crm-tab { border: 1px solid #e3dde6; background: #fff; color: #5f2265; border-radius: 999px; padding: 8px 16px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.crm-tab .n { margin-left: 6px; font-weight: 400; opacity: .7; }
+.crm-tab.active { background: #5f2265; color: #fff; border-color: #5f2265; }
+.crm-row { cursor: pointer; }
+.crm-row:hover { background: rgba(95, 34, 101, .04); }
+.crm-label { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin: 2px 4px 2px 0; background: rgba(95, 34, 101, .1); color: #5f2265; }
+.crm-label.vip { background: rgba(212, 175, 55, .2); color: #8a6410; }
+.crm-label.inactive { background: rgba(220, 53, 69, .1); color: #b3261e; }
+.crm-label.high_spender { background: rgba(40, 167, 69, .12); color: #1c7c3a; }
+.crm-label.birthday { background: rgba(255, 140, 0, .14); color: #c96a00; }
+.crm-hint { color: #8a7d8f; font-size: 13px; margin-top: 12px; }
+.crm-small { color: #8a7d8f; font-size: 13px; line-height: 1.6; }
+.crm-paused { background: #fff4e5; border: 1px solid #ffd8a8; color: #8a4b00; border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; font-weight: 600; }
+.crm-error { background: #fdecea; color: #b3261e; border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 14px; }
+.crm-ok { background: #e8f5ec; color: #1c7c3a; border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 14px; }
+.crm-form label { display: block; font-weight: 600; font-size: 13px; color: #3e2a42; margin-bottom: 12px; }
+.crm-form label .filter-input, .crm-form label input[type=file], .crm-form label select { display: block; width: 100%; margin-top: 6px; font-weight: 400; }
+.crm-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.crm-form label.consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; background: #f9f3e4; border: 1px solid #ecd9a8; border-radius: 10px; padding: 12px; }
+.crm-form label.consent input { margin-top: 3px; }
+.crm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+.crm-stat { background: #faf7fb; border-radius: 12px; padding: 12px 14px; }
+.crm-stat .k { font-size: 12px; color: #8a7d8f; }
+.crm-stat .v { font-size: 20px; font-weight: 700; color: #2d1030; }
+.crm-section { margin-top: 18px; }
+.crm-section h4 { font-size: 15px; margin: 0 0 8px; color: #5f2265; }
+.crm-note { background: #faf7fb; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 10px; }
+.crm-note small { color: #8a7d8f; display: block; }
+.crm-note button { border: 0; background: none; color: #b3261e; cursor: pointer; }
+.crm-visit { display: flex; justify-content: space-between; border-bottom: 1px solid #eee7f0; padding: 8px 0; font-size: 14px; }
+.crm-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.crm-inline .filter-input { max-width: 180px; }
+.crm-cond { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.crm-preview { background: #faf7fb; border: 1px solid #eadff0; border-radius: 12px; padding: 14px; margin-top: 14px; display: flex; gap: 24px; flex-wrap: wrap; }
+.crm-preview .num { font-size: 24px; font-weight: 800; color: #5f2265; }
+.crm-preview .cap { font-size: 12px; color: #8a7d8f; }
+.crm-checks { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 6px; }
+.crm-checks label { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; margin: 0; }
+@media (max-width: 640px) { .crm-form .row2 { grid-template-columns: 1fr; } }

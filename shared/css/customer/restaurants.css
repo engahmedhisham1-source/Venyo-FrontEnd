@@ -1,0 +1,28 @@
+/* Restaurant-specific styles only */
+
+/* Keep the page title clear of the fixed header on small screens
+   (the "Discover And Book A Table" heading was being clipped at the top). */
+@media (max-width: 767px) {
+    .product-sesction-02 { padding-top: 130px !important; }
+    .product-sesction-02 .swin-sc-title { margin-top: 10px; }
+}
+
+.restaurant-links { text-align: center; }
+.restaurant-links .chip-btn {
+    background: #5f2265;
+    border: 1px solid #5f2265;
+    color: #fff !important;
+    border-radius: 24px;
+    padding: 6px 14px;
+    margin: 0 6px;
+}
+.restaurant-links .chip-btn:hover,
+.restaurant-links .chip-btn:focus {
+    background: #5f2265;
+    border-color: #5f2265;
+    color: #fff !important;
+    text-decoration: none;
+}
+.time-slots { text-align: center; }
+.time-slots .swin-btn.btn-sm.btn-transparent { border-radius: 4px; }
+.slot-label { font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:#999; text-align:center; margin-top:12px; }

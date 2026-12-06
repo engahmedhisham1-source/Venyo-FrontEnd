@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | Venyo Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="../shared/css/admin/admin.css">
+    <style>
+        .analytics-section {
+            margin-bottom: 40px;
+        }
+
+        .analytics-section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .analytics-section h2 i {
+            color: var(--admin-primary);
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .chart-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--admin-gray-700);
+        }
+
+        .metric-box {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--admin-gray-800);
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: var(--admin-gray-500);
+            margin-top: 5px;
+        }
+
+        .ranking-list {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--admin-gray-100);
+        }
+
+        .ranking-item:last-child {
+            border-bottom: none;
+        }
+
+        .ranking-position {
+            width: 28px;
+            height: 28px;
+            background: var(--admin-gray-100);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .ranking-item:nth-child(1) .ranking-position {
+            background: #ffd700;
+            color: white;
+        }
+
+        .ranking-item:nth-child(2) .ranking-position {
+            background: #c0c0c0;
+            color: white;
+        }
+
+        .ranking-item:nth-child(3) .ranking-position {
+            background: #cd7f32;
+            color: white;
+        }
+
+        .ranking-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .ranking-info {
+            flex: 1;
+        }
+
+        .ranking-name {
+            font-weight: 600;
+        }
+
+        .ranking-stat {
+            font-weight: 700;
+            color: var(--admin-primary);
+        }
+
+        .date-picker {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .date-picker input {
+            padding: 10px 15px;
+            border: 2px solid var(--admin-gray-200);
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>Venyo<span>.</span></h1><small>Admin Panel</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="index.html"><i class="fa fa-chart-pie"></i> Dashboard</a>
+                    <a href="analytics.html" class="active"><i class="fa fa-chart-line"></i> Analytics</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Users</div>
+                    <a href="users.html"><i class="fa fa-users"></i> Customers</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Restaurants</div>
+                    <a href="restaurant-management.html"><i class="fa fa-store"></i> Restaurant Management</a>
+                    <a href="reservations.html"><i class="fa fa-calendar-check"></i> Reservations</a>
+                    <a href="reviews.html"><i class="fa fa-star"></i> Reviews</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Marketing</div>
+                    <a href="marketing.html"><i class="fa fa-images"></i> Homepage Banners</a>
+                    <a href="promotions.html"><i class="fa fa-bullhorn"></i> Master Promotions</a>
+                    <a href="faqs.html"><i class="fa fa-circle-question"></i> FAQs</a>
+                    <a href="campaigns.html"><i class="fa fa-paper-plane"></i> Campaigns &amp; Credits</a>
+                    <a href="leads.html"><i class="fa fa-handshake"></i> Leads</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Billing</div>
+                    <a href="billing.html"><i class="fa fa-file-invoice-dollar"></i> Billing Management</a>
+                    <a href="plans.html"><i class="fa fa-tags"></i> Plans</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="lookups/areas.html"><i class="fa fa-map-marker-alt"></i> Areas</a>
+                    <a href="lookups/cuisines.html"><i class="fa fa-utensils"></i> Cuisines</a>
+                    <a href="lookups/restaurant-types.html"><i class="fa fa-building"></i> Restaurant Types</a>
+                    <a href="lookups/facilities.html"><i class="fa fa-wifi"></i> Facilities</a>
+                    <a href="settings.html"><i class="fa fa-sliders"></i> Settings</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Other</div>
+                    <a href="contact-messages.html"><i class="fa fa-envelope"></i> Contact Messages</a>
+                    <a href="activity-log.html"><i class="fa fa-history"></i> Activity Log</a>
+                    <a href="profile.html"><i class="fa fa-user-circle"></i> My Profile</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="admin-avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <div class="name" id="admin-name">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div><button class="btn-logout" id="btn-logout"><i class="fa fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1 class="page-title">Analytics</h1>
+                <div class="header-actions">
+                    <div class="date-picker">
+                        <input type="date" id="start-date">
+                        <span>to</span>
+                        <input type="date" id="end-date">
+                        <button class="btn btn-primary btn-sm" id="btn-apply"><i class="fa fa-filter"></i>
+                            Apply</button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <!-- Reservation Analytics -->
+                <div class="analytics-section">
+                    <h2><i class="fa fa-calendar-check"></i> Reservation Analytics</h2>
+                    <div class="metric-row" id="reservation-metrics"></div>
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-title">Peak Hours</div>
+                            <canvas id="chart-peak-hours"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-title">Status Breakdown</div>
+                            <canvas id="chart-status"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Restaurant Performance -->
+                <div class="analytics-section">
+                    <h2><i class="fa fa-store"></i> Restaurant Performance</h2>
+                    <div class="charts-grid">
+                        <div class="ranking-list">
+                            <div class="chart-title">Most Rejections</div>
+                            <div id="rejection-ranking"></div>
+                        </div>
+                        <div class="ranking-list">
+                            <div class="chart-title">Most Cancellations</div>
+                            <div id="cancellation-ranking"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Revenue Analytics -->
+                <div class="analytics-section">
+                    <h2><i class="fa fa-coins"></i> Revenue Analytics</h2>
+                    <div class="metric-row" id="revenue-metrics"></div>
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-title">Monthly Revenue</div>
+                            <canvas id="chart-revenue"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-title">Revenue by Plan</div>
+                            <canvas id="chart-plan-revenue"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="../shared/js/admin/config.js"></script>
+    <script src="../shared/js/admin/api.js"></script>
+    <script src="../shared/js/admin/auth.js"></script>
+    <script src="../shared/js/admin/ui.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            if (!ADMIN_AUTH.requireAuth()) return;
+            ADMIN_UI.setActiveNav('analytics.html');
+
+            const admin = ADMIN_AUTH.getUser();
+            if (admin) { $('#admin-name').text(admin.name || 'Admin'); $('#admin-avatar').text((admin.name || 'A').charAt(0).toUpperCase()); }
+            $('#btn-logout').on('click', () => ADMIN_AUTH.logout());
+
+            // Track chart instances to destroy them before re-rendering
+            let peakHoursChart, statusChart, revenueChart, planRevenueChart;
+
+            // Set default dates (exactly 1 month ago to tomorrow)
+            const today = new Date();
+            const tomorrow = new Date();
+            tomorrow.setDate(today.getDate() + 1);
+
+            const lastMonth = new Date();
+            lastMonth.setMonth(today.getMonth() - 1);
+
+            const formatDate = (date) => {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+
+            $('#end-date').val(formatDate(tomorrow));
+            $('#start-date').val(formatDate(lastMonth));
+
+            loadAnalytics();
+
+            $('#btn-apply').on('click', loadAnalytics);
+
+            function loadAnalytics() {
+                const params = { start_date: $('#start-date').val(), end_date: $('#end-date').val() };
+
+                ADMIN_API.get('/statistics/reservations', params).done(renderReservationAnalytics);
+                ADMIN_API.get('/statistics/revenue', params).done(renderRevenueAnalytics);
+            }
+
+            function renderReservationAnalytics(response) {
+                if (!response.success) return;
+                const data = response.data;
+
+                // Metrics
+                $('#reservation-metrics').html(`
+                    <div class="metric-box"><div class="metric-value">${data.conversion?.total || 0}</div><div class="metric-label">Total Reservations</div></div>
+                    <div class="metric-box"><div class="metric-value">${data.conversion?.confirmation_rate || 0}%</div><div class="metric-label">Confirmation Rate</div></div>
+                    <div class="metric-box"><div class="metric-value">${data.conversion?.completion_rate || 0}%</div><div class="metric-label">Completion Rate</div></div>
+                    <div class="metric-box"><div class="metric-value">${Math.round(data.avg_party_size || 0)}</div><div class="metric-label">Avg Party Size</div></div>
+                `);
+
+                // Peak hours chart
+                const hours = data.peak_hours || [];
+                const peakCtx = document.getElementById('chart-peak-hours');
+                if (peakHoursChart) peakHoursChart.destroy();
+
+                peakHoursChart = new Chart(peakCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: hours.map(h => `${h.hour}:00`),
+                        datasets: [{ label: 'Reservations', data: hours.map(h => h.count), backgroundColor: '#5f2265', borderRadius: 6 }]
+                    },
+                    options: { responsive: true, plugins: { legend: { display: false } } }
+                });
+
+                // Status breakdown chart
+                const statuses = data.status_breakdown || {};
+                const statusCtx = document.getElementById('chart-status');
+                if (statusChart) statusChart.destroy();
+
+                statusChart = new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(statuses),
+                        datasets: [{ data: Object.values(statuses), backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#6366f1', '#d4af37'] }]
+                    },
+                    options: { responsive: true }
+                });
+
+                // Rankings
+                renderRanking('#rejection-ranking', data.most_rejections || [], 'rejection_rate', '%');
+                renderRanking('#cancellation-ranking', data.most_cancellations || [], 'canceled_count', '');
+            }
+
+            function renderRevenueAnalytics(response) {
+                if (!response.success) return;
+                const data = response.data;
+
+                // Metrics
+                $('#revenue-metrics').html(`
+                    <div class="metric-box"><div class="metric-value">${ADMIN_UI.formatCurrency(data.total_revenue || 0)}</div><div class="metric-label">Total Revenue</div></div>
+                    <div class="metric-box"><div class="metric-value">${ADMIN_UI.formatCurrency(data.pending_revenue || 0)}</div><div class="metric-label">Pending Revenue</div></div>
+                    <div class="metric-box"><div class="metric-value">${data.active_subscriptions || 0}</div><div class="metric-label">Active Subscriptions</div></div>
+                    <div class="metric-box"><div class="metric-value">${ADMIN_UI.formatCurrency(data.mrr || 0)}</div><div class="metric-label">MRR</div></div>
+                `);
+
+                // Monthly revenue chart
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const monthly = data.monthly_revenue || [];
+                const revenueCtx = document.getElementById('chart-revenue');
+                if (revenueChart) revenueChart.destroy();
+
+                revenueChart = new Chart(revenueCtx, {
+                    type: 'line',
+                    data: {
+                        labels: monthly.map(m => months[m.month - 1]),
+                        datasets: [{ label: 'Revenue', data: monthly.map(m => m.total), borderColor: '#d4af37', backgroundColor: 'rgba(212, 175, 55, 0.1)', tension: 0.4, fill: true }]
+                    },
+                    options: { responsive: true }
+                });
+
+                // Revenue by plan
+                const byPlan = data.revenue_by_plan || [];
+                const planCtx = document.getElementById('chart-plan-revenue');
+                if (planRevenueChart) planRevenueChart.destroy();
+
+                planRevenueChart = new Chart(planCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: byPlan.map(p => p.plan_name),
+                        datasets: [{ data: byPlan.map(p => p.total), backgroundColor: ['#5f2265', '#d4af37', '#10b981', '#6366f1'] }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+
+            function renderRanking(selector, items, statKey, suffix) {
+                if (!items.length) {
+                    $(selector).html('<p style="color: var(--admin-gray-400); text-align: center; padding: 20px;">No data</p>');
+                    return;
+                }
+                let html = '';
+                items.slice(0, 5).forEach((item, i) => {
+                    html += `<div class="ranking-item">
+                        <div class="ranking-position">${i + 1}</div>
+                        <img src="${item.logo_url || '../assets/images/placeholder.png'}" class="ranking-avatar" alt="">
+                        <div class="ranking-info"><div class="ranking-name">${item.name_en || '-'}</div></div>
+                        <div class="ranking-stat">${item[statKey] || 0}${suffix}</div>
+                    </div>`;
+                });
+                $(selector).html(html);
+            }
+        });
+    </script>
+</body>
+
+</html>

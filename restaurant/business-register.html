@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="description" content="Register your restaurant on Venyo to accept online reservations and pre-orders.">
+  <link rel="canonical" href="https://venyo.site/restaurant/business-register.html">
+  <meta property="og:site_name" content="Venyo">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Become a Venyo Partner Restaurant">
+  <meta property="og:description" content="Register your restaurant on Venyo to accept online reservations and pre-orders.">
+  <meta property="og:url" content="https://venyo.site/restaurant/business-register.html">
+  <meta name="twitter:card" content="summary">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Become a Venyo Partner Restaurant</title>
+    <!-- Bootstrap CSS-->
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome-->
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+    <!-- Style-->
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/business.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Outfit:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="register-page">
+    <div class="register-bg-ornament ornament-1"></div>
+    <div class="register-bg-ornament ornament-2"></div>
+    <div class="register-bg-ornament ornament-3"></div>
+
+    <div class="register-advanced-container">
+        <div class="register-glass-card wow zoomIn">
+            <!-- Left Visual Pane -->
+            <div class="register-visual-pane">
+                <div class="visual-header">
+                    <div class="brand-logo">
+                        <span class="v-letter">V</span>ENYO
+                    </div>
+                </div>
+                <div class="visual-content">
+                    <div class="visual-step-info animated fadeIn" id="visual-info-1">
+                        <span class="badge-premium">STEP 01</span>
+                        <h2>Join the Elite</h2>
+                        <p>Create your partner account and unlock access to the Middle East's most sophisticated
+                            reservation platform.</p>
+                        <ul class="benefit-list">
+                            <li><i class="fa fa-check-circle"></i> Instant account creation</li>
+                            <li><i class="fa fa-check-circle"></i> Secure data encryption</li>
+                            <li><i class="fa fa-check-circle"></i> Priority support channel</li>
+                        </ul>
+                    </div>
+                    <div class="visual-step-info d-none animated fadeIn" id="visual-info-2">
+                        <span class="badge-premium">STEP 02</span>
+                        <h2>Showcase Your Brand</h2>
+                        <p>Detailed profiles help guests find you. Venyo restaurants see a 40% increase in first-time
+                            bookings.</p>
+                        <ul class="benefit-list">
+                            <li><i class="fa fa-check-circle"></i> Dynamic area targeting</li>
+                            <li><i class="fa fa-check-circle"></i> Digital menu integration</li>
+                            <li><i class="fa fa-check-circle"></i> Real-time availability</li>
+                        </ul>
+                    </div>
+                    <div class="visual-step-info d-none animated fadeIn" id="visual-info-3">
+                        <span class="badge-premium">STEP 03</span>
+                        <h2>Get Paid Directly</h2>
+                        <p>Add the account where you'll receive your share (60% of every order) — transferred
+                            automatically the moment a guest books and pays.</p>
+                        <ul class="benefit-list">
+                            <li><i class="fa fa-money"></i> Automatic payouts</li>
+                            <li><i class="fa fa-mobile"></i> Wallet or bank account</li>
+                            <li><i class="fa fa-lock"></i> Securely stored</li>
+                        </ul>
+                    </div>
+                    <div class="visual-step-info d-none animated fadeIn" id="visual-info-4">
+                        <span class="badge-premium">STEP 04</span>
+                        <h2>Secure Your Venue</h2>
+                        <p>One last step to ensure your security and activate your dashboard access.</p>
+                        <ul class="benefit-list">
+                            <li><i class="fa fa-shield"></i> Advanced fraud protection</li>
+                            <li><i class="fa fa-envelope-open"></i> E-mail confirmation</li>
+                            <li><i class="fa fa-rocket"></i> Instant live status</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="visual-footer">
+                    <div class="trust-badge">
+                        <i class="fa fa-lock"></i> Secured by Venyo Cryptography
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form Pane -->
+            <div class="register-form-pane">
+                <div class="register-header">
+                    <h4 id="step-title">Account Creation</h4>
+                    <p id="step-subtitle">Please provide your professional details</p>
+                </div>
+
+                <div class="registration-progress">
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <div class="progress-step active" data-step="1">
+                        <i class="fa fa-user"></i>
+                        <span class="step-label">Account</span>
+                    </div>
+                    <div class="progress-step" data-step="2">
+                        <i class="fa fa-cutlery"></i>
+                        <span class="step-label">Restaurant</span>
+                    </div>
+                    <div class="progress-step" data-step="3">
+                        <i class="fa fa-money"></i>
+                        <span class="step-label">Payout</span>
+                    </div>
+                    <div class="progress-step" data-step="4">
+                        <i class="fa fa-check"></i>
+                        <span class="step-label">Verify</span>
+                    </div>
+                </div>
+
+                <form id="venyoRegisterForm" novalidate>
+                    <!-- Step 1: Account Information -->
+                    <div id="step1-content" class="step-content animated fadeIn">
+                        <div class="form-group-fancy">
+                            <label><i class="fa fa-user-o"></i> Owner Full Name</label>
+                            <input type="text" id="owner_name" class="input-fancy" placeholder="Enter your full name"
+                                autocomplete="name">
+                        </div>
+
+                        <div class="form-group-fancy">
+                            <label><i class="fa fa-envelope-o"></i> Business Email</label>
+                            <input type="email" id="owner_email" class="input-fancy" placeholder="name@restaurant.com"
+                                autocomplete="email">
+                        </div>
+
+                        <div class="form-group-fancy">
+                            <label><i class="fa fa-phone"></i> Direct Phone Number</label>
+                            <input type="tel" id="owner_phone" class="input-fancy" placeholder="e.g. 01012345678"
+                                oninput="this.value = this.value.replace(/[^0-9+]/g, '')" autocomplete="tel">
+                        </div>
+
+                        <div class="input-group-dual">
+                            <div class="form-group-fancy">
+                                <label><i class="fa fa-lock"></i> Password</label>
+                                <input type="password" id="owner_password" class="input-fancy" placeholder="••••••••">
+                            </div>
+                            <div class="form-group-fancy">
+                                <label><i class="fa fa-lock"></i> Confirm</label>
+                                <input type="password" id="owner_password_confirmation" class="input-fancy"
+                                    placeholder="••••••••">
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-register-fancy mt-4" onclick="BUSINESS_REGISTER.goToStep(2)">
+                            Continue <i class="fa fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Step 2: Restaurant Details -->
+                    <div id="step2-content" class="step-content d-none animated fadeIn">
+                        <div class="input-group-dual">
+                            <div class="form-group-fancy">
+                                <label><i class="fa fa-building-o"></i> Restaurant Name (EN)</label>
+                                <input type="text" id="restaurant_name" class="input-fancy" placeholder="English name"
+                                    autocomplete="organization">
+                            </div>
+                            <div class="form-group-fancy">
+                                <label><i class="fa fa-building-o"></i> Restaurant Name (AR)</label>
+                                <input type="text" id="restaurant_name_ar" class="input-fancy"
+                                    placeholder="الاسم بالعربية" dir="rtl">
+                            </div>
+                        </div>
+
+                        <div class="input-group-dual">
+                            <div class="form-group-fancy">
+                                <label><i class="fa fa-map-marker"></i> City / Area</label>
+                                <select id="area_id" class="input-fancy"
+                                    onchange="BUSINESS_REGISTER.loadSubAreas(this.value)">
+                                    <option value="">Select Area</option>
+                                </select>
+                            </div>
+                            <div class="form-group-fancy">
+                                <label><i class="fa fa-map-o"></i> Sub-Area</label>
+                                <select id="sub_area_id" class="input-fancy">
+                                    <option value="">Select Sub-Area</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="input-group-dual">
+                            <div class="form-group-fancy">
+                                <label><i class="fa fa-cutlery"></i> Establishment Type</label>
+                                <select id="restaurant_type_id" class="input-fancy">
+                                    <option value="">Loading...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group-fancy">
+                            <label><i class="fa fa-phone-square"></i> Restaurant Public Phone</label>
+                            <input type="tel" id="restaurant_phone" class="input-fancy"
+                                placeholder="For guest inquiries"
+                                oninput="this.value = this.value.replace(/[^0-9+]/g, '')" autocomplete="tel">
+                        </div>
+
+                        <div class="form-group-fancy">
+                            <label><i class="fa fa-link"></i> Digital Menu Link (Optional)</label>
+                            <input type="url" id="menu_link" class="input-fancy" placeholder="https://yourmenu.com/pdf">
+                        </div>
+
+                        <div class="d-flex gap-3">
+                            <button type="button" class="btn-register-fancy secondary"
+                                onclick="BUSINESS_REGISTER.goToStep(1)">
+                                <i class="fa fa-arrow-left"></i> Back
+                            </button>
+                            <button type="button" class="btn-register-fancy"
+                                onclick="BUSINESS_REGISTER.goToStep(3)">
+                                Continue <i class="fa fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Payout Account -->
+                    <div id="step3-content" class="step-content d-none animated fadeIn">
+                        <!-- Payout Account: where Venyo transfers the restaurant's 60% share -->
+                        <div class="payout-register-block">
+                            <div class="payout-block-header">
+                                <i class="fa fa-money"></i>
+                                <div>
+                                    <strong>Payout Account</strong>
+                                    <span>Where we transfer your share (60% of each order). Paid automatically once a
+                                        guest books &amp; pays.</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group-fancy">
+                                <label><i class="fa fa-credit-card"></i> Payout Method</label>
+                                <select id="payout_issuer" class="input-fancy"
+                                    onchange="BUSINESS_REGISTER.togglePayoutFields()">
+                                    <option value="">-- Select method --</option>
+                                    <optgroup label="Mobile Wallet">
+                                        <option value="vodafone">Vodafone Cash</option>
+                                        <option value="etisalat">Etisalat Cash</option>
+                                        <option value="orange">Orange Money</option>
+                                        <option value="bank_wallet">Bank Wallet</option>
+                                    </optgroup>
+                                    <optgroup label="Bank">
+                                        <option value="bank_card">Bank Account / Card</option>
+                                        <option value="instant_bank">Instant Bank (InstaPay)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <div class="form-group-fancy">
+                                <label><i class="fa fa-id-card-o"></i> National ID (account holder)</label>
+                                <input type="text" id="payout_national_id" class="input-fancy" maxlength="14"
+                                    placeholder="14-digit national ID"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                            </div>
+
+                            <!-- Wallet fields -->
+                            <div id="payout-wallet-fields" class="d-none">
+                                <div class="form-group-fancy">
+                                    <label><i class="fa fa-mobile"></i> Wallet Phone Number</label>
+                                    <input type="tel" id="payout_msisdn" class="input-fancy" placeholder="01XXXXXXXXX"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                </div>
+                            </div>
+
+                            <!-- Bank fields -->
+                            <div id="payout-bank-fields" class="d-none">
+                                <div class="form-group-fancy">
+                                    <label><i class="fa fa-user-o"></i> Account Holder Full Name</label>
+                                    <input type="text" id="payout_full_name" class="input-fancy"
+                                        placeholder="As registered at the bank">
+                                </div>
+                                <div class="form-group-fancy">
+                                    <label><i class="fa fa-university"></i> Account Number / IBAN</label>
+                                    <input type="text" id="payout_bank_account_number" class="input-fancy"
+                                        placeholder="Account number, card number or IBAN">
+                                </div>
+                                <div class="form-group-fancy">
+                                    <label><i class="fa fa-code"></i> Bank Code</label>
+                                    <input type="text" id="payout_bank_code" class="input-fancy"
+                                        placeholder="e.g. CIB, NBE, QNBA">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="partner-terms-box" id="partner_terms_box">
+                            <label for="partner_terms">
+                                <input type="checkbox" id="partner_terms">
+                                <span>I have read and agree to the
+                                    <a href="terms.html" target="_blank" rel="noopener">Venyo Restaurant Partner
+                                        Agreement</a>, and I confirm I am authorised to accept it on behalf of this
+                                    restaurant.</span>
+                            </label>
+                            <div class="partner-terms-error">You must accept the Partner Agreement to register.</div>
+                        </div>
+
+                        <div class="d-flex gap-3">
+                            <button type="button" class="btn-register-fancy secondary"
+                                onclick="BUSINESS_REGISTER.goToStep(2)">
+                                <i class="fa fa-arrow-left"></i> Back
+                            </button>
+                            <button type="button" class="btn-register-fancy"
+                                onclick="BUSINESS_REGISTER.submitRegistration()">
+                                Complete Profile <i class="fa fa-check"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Email Verification -->
+                    <div id="step4-content" class="step-content d-none animated fadeIn text-center">
+                        <div class="verification-visual mb-4">
+                            <div class="mail-icon-wrap">
+                                <i class="fa fa-envelope"></i>
+                                <div class="pulse-ring"></div>
+                            </div>
+                        </div>
+                        <h3>Security Verification</h3>
+                        <p class="mb-4 text-muted">A 6-digit access code has been dispatched to <br><strong
+                                id="display-email" style="color: var(--venyo-purple);"></strong></p>
+
+                        <div class="form-group-fancy">
+                            <input type="text" id="verification_code" class="input-fancy text-center code-input"
+                                maxlength="6" placeholder="000 000"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        </div>
+
+                        <button type="button" class="btn-register-fancy mt-3" onclick="BUSINESS_REGISTER.verifyEmail()">
+                            Authorize & Activate <i class="fa fa-bolt"></i>
+                        </button>
+
+                        <div class="resend-wrapper mt-5">
+                            <p>Haven't received the code?</p>
+                            <a href="javascript:void(0)" onclick="BUSINESS_REGISTER.resendCode()" id="resend-link"
+                                class="resend-link">
+                                Dispense New Code <i class="fa fa-refresh"></i>
+                            </a>
+                            <div id="resend-timer" class="resend-timer d-none">
+                                Unavailable for <span id="timer-sec">60</span>s
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="register-footer-links" id="auth-links">
+                        <p>Existing Partner? <a href="login.html">Sign In Here</a></p>
+                        <p class="mt-4"><a href="../index.html" class="back-home"><i class="fa fa-angle-left"></i>
+                                Return
+                                to Homepage</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="../assets/vendors/wowjs/wow.min.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Venyo Core -->
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/restaurant/auth.js"></script>
+    <script src="../shared/js/restaurant/business-register.js"></script>
+    <script>
+        new WOW().init();
+    </script>
+</body>
+
+</html>

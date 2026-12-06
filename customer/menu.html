@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="description" content="Browse this restaurant's menu on Venyo before you reserve your table.">
+  <link rel="canonical" href="https://venyo.site/customer/restaurants.html">
+  <meta property="og:site_name" content="Venyo">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Browse The Menu | Venyo">
+  <meta property="og:description" content="Browse this restaurant's menu on Venyo before you reserve your table.">
+  <meta property="og:url" content="https://venyo.site/customer/restaurants.html">
+  <meta name="twitter:card" content="summary">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse The Menu | Venyo</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Vendor CSS -->
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+
+    <!-- Core Styles -->
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/layout.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/elements.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/extra.css">
+  <link rel="stylesheet" type="text/css" href="../shared/css/customer/venyo-alerts.css">
+    <link id="colorpattern" rel="stylesheet" type="text/css" href="../shared/css/core/color/colordefault.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/responsive.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Shared menu look (same design as the pre-order menu) -->
+    <link rel="stylesheet" href="../shared/css/customer/pre-order.css">
+    <!-- Browse-only overrides (no cart, no ordering) -->
+    <link rel="stylesheet" href="../shared/css/customer/menu-browse.css">
+<!-- Site fonts (same as the home page) -->
+<link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Amiri:wght@400;700&family=Markazi+Text:wght@400;500;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body class="page-pre-order advanced-ui page-menu-browse">
+
+    <!-- Page Header -->
+    <div class="preorder-header-advanced">
+        <div class="container-fluid">
+            <div class="header-inner-advanced">
+                <div class="header-left">
+                    <a href="restaurants.html" class="btn-back-advanced" id="headerBackBtn">
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
+                    <div class="res-info-advanced">
+                        <div class="res-thumb-wrapper">
+                            <img src="../assets/images/background/bg1.jpg" alt="Restaurant" class="res-thumb"
+                                id="resImage">
+                        </div>
+                        <div class="res-details">
+                            <h1 id="resName">Loading Menu...</h1>
+                            <div class="res-meta">
+                                <span class="meta-item">
+                                    <i class="fas fa-book-open me-1"></i>
+                                    <span>Menu</span>
+                                </span>
+                                <span class="meta-divider">•</span>
+                                <span class="meta-item view-only-chip">View only</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <a href="#" class="btn-back-to-reservation compact" id="headerReservationBtn">
+                        <i class="fas fa-calendar-check me-2"></i>
+                        <span>Back to Reservation Page</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="container-fluid px-4 px-lg-5">
+        <!-- View-only notice -->
+        <div class="browse-only-notice" id="browseOnlyNotice">
+            <i class="fas fa-circle-info"></i>
+            <span>You're browsing this menu for reference only. Pre-ordering becomes available after your reservation is
+                confirmed.</span>
+        </div>
+
+        <div class="advanced-layout browse-only">
+            <!-- Category Navigation -->
+            <aside class="floating-category-nav" id="floatingCategoryNav">
+                <div class="category-nav-header">
+                    <h4><i class="fas fa-bars me-2"></i>Categories</h4>
+                </div>
+                <nav id="categoryNav" class="category-nav-list">
+                    <!-- Categories injected -->
+                </nav>
+            </aside>
+
+            <!-- Menu Content -->
+            <div class="enhanced-menu-content">
+                <div id="menuCategoriesContainer">
+                    <!-- Menu injected -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom action: back to the reservation page -->
+        <div class="menu-browse-footer-action">
+            <a href="#" class="btn-back-to-reservation" id="bottomReservationBtn">
+                <i class="fas fa-arrow-left me-2"></i>
+                <span>Back to Reservation Page</span>
+            </a>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <!-- JavaScript -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Venyo Core -->
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/auth.js"></script>
+    <script src="../shared/js/customer/menu-browse.js"></script>
+</body>
+
+</html>

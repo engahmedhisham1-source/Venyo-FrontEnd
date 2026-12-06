@@ -1,0 +1,106 @@
+<link rel="stylesheet" href="../shared/css/core/footer.css">
+
+<footer class="venyo-footer">
+
+    <!-- Main Footer Body -->
+    <div class="venyo-footer-body">
+        <div class="container">
+            <div class="venyo-footer-grid">
+                <!-- Brand Column -->
+                <div class="venyo-footer-column venyo-footer-brand">
+                    <img src="../assets/images/logo.png?v=2" alt="Venyo" class="footer-logo">
+                    <p>Venyo is the premium dining companion for the Middle East, revolutionizing how guests discover
+                        and book tables at the region's finest restaurants with real-time availability and seamless
+                        pre-ordering.</p>
+                    <div class="venyo-social-grid">
+                        <a href="#" class="social-circle"><i class="fa fa-facebook-f"></i></a>
+                        <a href="#" class="social-circle"><i class="fa fa-instagram"></i></a>
+                        <a href="#" class="social-circle"><i class="fa fa-twitter"></i></a>
+                        <a href="#" class="social-circle"><i class="fa fa-linkedin"></i></a>
+                    </div>
+                </div>
+
+                <!-- Navigation Column -->
+                <div class="venyo-footer-column">
+                    <h4>Navigate</h4>
+                    <ul class="venyo-footer-links">
+                        <li><a href="../customer/index.html">Home</a></li>
+                        <li><a href="../customer/about.html">About Us</a></li>
+                        <li><a href="../customer/restaurants.html">Restaurants</a></li>
+                        <li><a href="../restaurant/business.html">Business</a></li>
+                        <li><a href="../customer/contact.html">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Explore Column -->
+                <div class="venyo-footer-column">
+                    <h4>Quick Links</h4>
+                    <ul class="venyo-footer-links">
+                        <li><a href="../restaurant/business.html">Business</a></li>
+                        <li><a href="../customer/restaurants.html">Restaurants</a></li>
+                        <li><a href="../customer/log-in.html">Log In</a></li>
+                        <li><a href="../customer/sign-up.html">Sign Up</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Column -->
+                <div class="venyo-footer-column">
+                    <h4>Connect</h4>
+                    <ul class="venyo-contact-list">
+                        <li>
+                            <div class="contact-icon-box">
+                                <i class="fa fa-map-marker"></i>
+                            </div>
+                            <div class="contact-text-box">
+                                <h5>Headquarters</h5>
+                                <p>Cairo, Egypt</p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="contact-icon-box">
+                                <i class="fa fa-phone"></i>
+                            </div>
+                            <div class="contact-text-box">
+                                <h5>Support Hotline</h5>
+                                <p>01201165556</p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="contact-icon-box">
+                                <i class="fa fa-paper-plane-o"></i>
+                            </div>
+                            <div class="contact-text-box">
+                                <h5>Enquiries</h5>
+                                <p>support@venyo.site</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Footer Bottom -->
+    <div class="venyo-footer-bottom" id="footer-legal-bar" style="display: none;">
+        <div class="container">
+            <div class="footer-bottom-flex">
+                <p class="copyright-text">&copy; 2026 Venyo Platform. All rights reserved.</p>
+                <div class="footer-legal-links">
+                    <a href="../customer/privacy.html">Privacy Policy</a>
+                    <span class="separator">|</span>
+                    <a href="../customer/terms.html">Terms & Conditions</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Only show legal footer on customer-facing pages
+        (function () {
+            const path = window.location.pathname;
+            const isRestricted = path.includes('/restaurant/') || path.includes('/admin/');
+            if (!isRestricted) {
+                document.getElementById('footer-legal-bar').style.display = 'block';
+            }
+        })();
+    </script>
+</footer>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Venyo Admin</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Toastify -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Admin Styles -->
+    <link rel="stylesheet" href="../shared/css/admin/admin.css">
+</head>
+
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>Venyo<span>.</span></h1>
+                    <small>Admin Panel</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="index.html" class="active"><i class="fa fa-chart-pie"></i> Dashboard</a>
+                    <a href="analytics.html"><i class="fa fa-chart-line"></i> Analytics</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Users</div>
+                    <a href="users.html"><i class="fa fa-users"></i> Customers</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Restaurants</div>
+                    <a href="restaurant-management.html"><i class="fa fa-store"></i> Restaurant Management</a>
+                    <a href="reservations.html"><i class="fa fa-calendar-check"></i> Reservations</a>
+                    <a href="reviews.html"><i class="fa fa-star"></i> Reviews</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Marketing</div>
+                    <a href="marketing.html"><i class="fa fa-images"></i> Homepage Banners</a>
+                    <a href="promotions.html"><i class="fa fa-bullhorn"></i> Master Promotions</a>
+                    <a href="faqs.html"><i class="fa fa-circle-question"></i> FAQs</a>
+                    <a href="campaigns.html"><i class="fa fa-paper-plane"></i> Campaigns &amp; Credits</a>
+                    <a href="leads.html"><i class="fa fa-handshake"></i> Leads</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Billing</div>
+                    <a href="billing.html"><i class="fa fa-file-invoice-dollar"></i> Billing Management</a>
+                    <a href="plans.html"><i class="fa fa-tags"></i> Plans</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="lookups/areas.html"><i class="fa fa-map-marker-alt"></i> Areas</a>
+                    <a href="lookups/cuisines.html"><i class="fa fa-utensils"></i> Cuisines</a>
+                    <a href="lookups/restaurant-types.html"><i class="fa fa-building"></i> Restaurant Types</a>
+                    <a href="lookups/facilities.html"><i class="fa fa-wifi"></i> Facilities</a>
+                    <a href="settings.html"><i class="fa fa-sliders"></i> Settings</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Other</div>
+                    <a href="contact-messages.html"><i class="fa fa-envelope"></i> Contact Messages</a>
+                    <a href="activity-log.html"><i class="fa fa-history"></i> Activity Log</a>
+                    <a href="profile.html"><i class="fa fa-user-circle"></i> My Profile</a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="admin-avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <div class="name" id="admin-name">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div>
+                    <button class="btn-logout" id="btn-logout" title="Logout">
+                        <i class="fa fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1 class="page-title">Dashboard</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary btn-sm" id="btn-refresh">
+                        <i class="fa fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <!-- Stat Cards -->
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-icon purple">
+                                <i class="fa fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="stat-users">-</div>
+                        <div class="stat-card-label">Total Customers</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-icon green">
+                                <i class="fa fa-store"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="stat-restaurants">-</div>
+                        <div class="stat-card-label">Active Restaurants</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-icon blue">
+                                <i class="fa fa-calendar-check"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="stat-reservations">-</div>
+                        <div class="stat-card-label">Total Reservations</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-icon gold">
+                                <i class="fa fa-coins"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="stat-revenue">-</div>
+                        <div class="stat-card-label">Total Revenue</div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-grid">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3 class="data-card-title">Reservations Trend</h3>
+                        </div>
+                        <div class="data-card-body">
+                            <canvas id="chart-reservations" height="200"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3 class="data-card-title">Revenue Trend</h3>
+                        </div>
+                        <div class="data-card-body">
+                            <canvas id="chart-revenue" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Restaurants -->
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <h3 class="data-card-title">Top Performing Restaurants</h3>
+                    </div>
+                    <div class="data-card-body p-0">
+                        <div class="table-responsive">
+                            <table class="simple-table" id="top-restaurants-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Restaurant</th>
+                                        <th>Area</th>
+                                        <th>Reservations</th>
+                                        <th>Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="top-restaurants-body">
+                                    <tr>
+                                        <td colspan="5" class="text-center">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Admin Scripts -->
+    <script src="../shared/js/admin/config.js"></script>
+    <script src="../shared/js/admin/api.js"></script>
+    <script src="../shared/js/admin/auth.js"></script>
+    <script src="../shared/js/admin/ui.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Require authentication
+            if (!ADMIN_AUTH.requireAuth()) return;
+
+            // Set active nav
+            ADMIN_UI.setActiveNav('index.html');
+
+            // Load admin info
+            const admin = ADMIN_AUTH.getUser();
+            if (admin) {
+                $('#admin-name').text(admin.name || 'Admin');
+                $('#admin-avatar').text((admin.name || 'A').charAt(0).toUpperCase());
+            }
+
+            // Logout handler
+            $('#btn-logout').on('click', function () {
+                ADMIN_UI.confirm('Logout', 'Are you sure you want to logout?', 'Logout')
+                    .then(result => {
+                        if (result.isConfirmed) {
+                            ADMIN_AUTH.logout();
+                        }
+                    });
+            });
+
+            // Load dashboard data
+            loadDashboard();
+
+            // Refresh button
+            $('#btn-refresh').on('click', loadDashboard);
+
+            function loadDashboard() {
+                ADMIN_API.get('/statistics/summary')
+                    .done(function (response) {
+                        if (response.success) {
+                            renderStats(response.data);
+                        }
+                    })
+                    .fail(function (xhr) {
+                        if (xhr.status === 401) {
+                            ADMIN_AUTH.clearSession();
+                            window.location.href = ADMIN_CONFIG.PAGES.LOGIN;
+                        } else {
+                            ADMIN_UI.showToast('Failed to load dashboard data', 'danger');
+                        }
+                    });
+            }
+
+            function renderStats(data) {
+                // Overview stats
+                const overview = data.overview || {};
+                $('#stat-users').text(formatNumber(overview.total_users || 0));
+                $('#stat-restaurants').text(formatNumber(overview.active_restaurants || 0));
+                $('#stat-reservations').text(formatNumber(overview.total_reservations || 0));
+                $('#stat-revenue').text(ADMIN_UI.formatCurrency(overview.total_revenue || 0));
+
+                // Reservations chart
+                renderReservationsChart(data.monthly_trends || []);
+
+                // Revenue chart
+                renderRevenueChart(data.revenue_by_month || []);
+
+                // Top restaurants
+                renderTopRestaurants(data.top_restaurants || []);
+            }
+
+            function renderReservationsChart(trends) {
+                const ctx = document.getElementById('chart-reservations').getContext('2d');
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+                const labels = trends.map(t => months[t.month - 1] || `M${t.month}`);
+                const values = trends.map(t => t.count);
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Reservations',
+                            data: values,
+                            borderColor: '#5f2265',
+                            backgroundColor: 'rgba(95, 34, 101, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            function renderRevenueChart(revenue) {
+                const ctx = document.getElementById('chart-revenue').getContext('2d');
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+                const labels = revenue.map(r => months[r.month - 1] || `M${r.month}`);
+                const values = revenue.map(r => r.total);
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Revenue (EGP)',
+                            data: values,
+                            backgroundColor: '#d4af37',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            function renderTopRestaurants(restaurants) {
+                const $tbody = $('#top-restaurants-body');
+                $tbody.empty();
+
+                if (!restaurants.length) {
+                    $tbody.html('<tr><td colspan="5" class="text-center">No data available</td></tr>');
+                    return;
+                }
+
+                restaurants.forEach((r, i) => {
+                    $tbody.append(`
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td>
+                                <div class="entity-cell">
+                                    <img src="${r.logo_url || '../assets/images/placeholder.png'}" class="entity-avatar" alt="">
+                                    <div class="entity-info">
+                                        <div class="name">${r.name_en || 'N/A'}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${r.sub_area?.area?.name_en || '-'}</td>
+                            <td><strong>${r.reservations_count || 0}</strong></td>
+                            <td>
+                                <span style="color: #d4af37;">
+                                    <i class="fa fa-star"></i> ${(r.rating || 0).toFixed(1)}
+                                </span>
+                            </td>
+                        </tr>
+                    `);
+                });
+            }
+
+            function formatNumber(num) {
+                if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+                if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+                return num.toString();
+            }
+        });
+    </script>
+
+    <style>
+        .simple-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .simple-table th {
+            text-align: left;
+            padding: 12px 15px;
+            background: var(--admin-gray-50);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--admin-gray-500);
+            border-bottom: 2px solid var(--admin-gray-200);
+        }
+
+        .simple-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--admin-gray-100);
+        }
+
+        .simple-table tr:hover {
+            background: var(--admin-gray-50);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+    </style>
+</body>
+
+</html>

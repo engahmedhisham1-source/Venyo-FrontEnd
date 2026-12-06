@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Venyo Business - Menu Management</title>
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/business.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/dashboard.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Outfit:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="dashboard-page">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo"><span class="v-letter">V</span>ENYO</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <i class="fa fa-tachometer"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="reservations.html" class="nav-item">
+                <i class="fa fa-calendar-check-o"></i>
+                <span>Reservations</span>
+            </a>
+            <a href="customers.html" class="nav-item">
+                <i class="fa fa-users"></i>
+                <span>CRM</span>
+            </a>
+            <a href="campaigns.html" class="nav-item">
+                <i class="fa fa-paper-plane"></i>
+                <span>Campaigns</span>
+            </a>
+            <a href="menu.html" class="nav-item active">
+                <i class="fa fa-cutlery"></i>
+                <span>Menu</span>
+            </a>
+            <a href="slots.html" class="nav-item">
+                <i class="fa fa-clock-o"></i>
+                <span>Time Slots</span>
+            </a>
+            <a href="subscription.html" class="nav-item">
+                <i class="fa fa-diamond"></i>
+                <span>Subscription</span>
+            </a>
+            <a href="promotions.html" class="nav-item">
+                <i class="fa fa-bullhorn"></i>
+                <span>Promotions</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fa fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="profile-progress" id="profile-progress">
+                <div class="progress-header">
+                    <span class="label">Profile Complete</span>
+                    <span class="percentage" id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <a href="logout.html" class="nav-item logout-link"><i class="fa fa-sign-out"></i><span>Logout</span></a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebar-toggle"><i class="fa fa-bars"></i></button>
+                <h1 class="page-title">Menu Management</h1>
+            </div>
+            <div class="header-right">
+                <div class="notification-bell" id="notification-bell" style="margin-right: 20px;">
+                    <i class="fa fa-bell-o"></i>
+                    <span class="badge" id="notification-count" style="display: none;">0</span>
+                </div>
+                <button class="btn-filter" id="btn-add-category"><i class="fa fa-folder-o"></i> New Category</button>
+                <button class="btn-filter" id="btn-add-item" style="margin-left: 10px;"><i class="fa fa-plus"></i> Add
+                    Item</button>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Categories & Items Grid -->
+            <div class="menu-grid" id="menu-grid">
+                <div class="loading-skeleton">Loading menu...</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Item Modal -->
+    <div class="modal-overlay" id="item-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Menu Item</h3>
+                <button type="button" class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <form id="item-form">
+                <input type="hidden" id="item-id">
+                <div class="form-row">
+                    <div class="form-group-settings">
+                        <label>Category <span class="required">*</span></label>
+                        <select id="item-category" class="venyo-standard-input" required></select>
+                    </div>
+                    <div class="form-group-settings">
+                        <label>Price (EGP) <span class="required">*</span></label>
+                        <input type="number" id="item-price" class="venyo-standard-input" step="0.01" min="0" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group-settings">
+                        <label>Name (English) <span class="required">*</span></label>
+                        <input type="text" id="item-name-en" class="venyo-standard-input" required>
+                    </div>
+                    <div class="form-group-settings">
+                        <label>Name (Arabic)</label>
+                        <input type="text" id="item-name-ar" class="venyo-standard-input" dir="rtl">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group-settings">
+                        <label>Description (English)</label>
+                        <textarea id="item-desc-en" class="venyo-standard-textarea" rows="2"></textarea>
+                    </div>
+                    <div class="form-group-settings">
+                        <label>Description (Arabic)</label>
+                        <textarea id="item-desc-ar" class="venyo-standard-textarea" rows="2" dir="rtl"></textarea>
+                    </div>
+                </div>
+                <div class="form-group-settings">
+                    <label>Item Image</label>
+                    <div class="item-upload-container" id="item-image-box">
+                        <input type="file" id="item-image" accept="image/*" hidden>
+                        <div class="upload-preview" id="image-preview">
+                            <i class="fa fa-cloud-upload"></i>
+                            <span>Select Product Image</span>
+                            <small>Recommended: 800x800px (JPG/PNG)</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-filter secondary" id="btn-cancel">Cancel</button>
+                    <button type="submit" class="btn-filter" id="btn-save-item">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div class="modal-overlay" id="category-modal" style="display: none;">
+        <div class="modal-content mini">
+            <div class="modal-header">
+                <h3 id="cat-modal-title">New Category</h3>
+                <button type="button" class="modal-close" id="cat-modal-close">&times;</button>
+            </div>
+            <form id="category-form">
+                <div class="form-group-settings">
+                    <label>Category Name (English) <span class="required">*</span></label>
+                    <input type="text" id="cat-name-en" class="venyo-standard-input" required
+                        placeholder="e.g. Main Course">
+                </div>
+                <div class="form-group-settings">
+                    <label>Name (Arabic)</label>
+                    <input type="text" id="cat-name-ar" class="venyo-standard-input" dir="rtl"
+                        placeholder="الاسم بالعربي">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-filter secondary" id="btn-cancel-cat">Cancel</button>
+                    <button type="submit" class="btn-filter" id="btn-save-cat">Create Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="../assets/vendors/wowjs/wow.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/restaurant/auth.js"></script>
+    <script src="../shared/js/restaurant/profile-progress.js"></script>
+    <script src="../shared/js/restaurant/menu.js"></script>
+
+    <!-- Pusher for Real-Time Notifications -->
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+    <script src="../shared/js/restaurant/pusher-notifications.js"></script>
+
+    <script>$(function () { new WOW().init(); });</script>
+</body>
+
+</html>

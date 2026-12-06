@@ -1,0 +1,5 @@
+# Venyo - instructions for search engines
+User-agent: *
+Allow: /
+
+Sitemap: https://venyo.site/sitemap.xml

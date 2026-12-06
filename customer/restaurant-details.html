@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="description" content="See photos, menu, reviews and available times, and reserve your table at this restaurant on Venyo.">
+  <link rel="canonical" href="https://venyo.site/customer/restaurants.html">
+  <meta property="og:site_name" content="Venyo">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Restaurant Details | Venyo">
+  <meta property="og:description" content="See photos, menu, reviews and available times, and reserve your table at this restaurant on Venyo.">
+  <meta property="og:url" content="https://venyo.site/customer/restaurants.html">
+  <meta name="twitter:card" content="summary">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Restaurant Details | Venyo</title>
+
+  <!-- Bootstrap CSS-->
+  <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Font Awesome-->
+  <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Vendors-->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+  <link rel="stylesheet" href="../assets/vendors/pageloading/css/component.min.css" />
+
+  <!-- Style-->
+  <link rel="stylesheet" type="text/css" href="../shared/css/core/layout.css" />
+  <link rel="stylesheet" type="text/css" href="../shared/css/core/elements.css" />
+  <link rel="stylesheet" type="text/css" href="../shared/css/core/extra.css" />
+  <link rel="stylesheet" type="text/css" href="../shared/css/customer/venyo-alerts.css" />
+  <link rel="stylesheet" type="text/css" href="../shared/css/core/widget.css" />
+  <link id="colorpattern" rel="stylesheet" type="text/css" href="../shared/css/core/color/colordefault.css" />
+  <link rel="stylesheet" type="text/css" href="../shared/css/core/responsive.css" />
+
+  <!-- Premium Styles -->
+  <link rel="stylesheet" type="text/css" href="../shared/css/customer/restaurant-details-premium.css" />
+
+  <!-- Google Font-->
+  <link href="https://fonts.googleapis.com/css?family=Merriweather+Sans:400,700,700i" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap"
+    rel="stylesheet">
+<!-- Site fonts (same as the home page) -->
+<link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Amiri:wght@400;700&family=Markazi+Text:wght@400;500;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body class="restaurant-details-page">
+  <div id="pagewrap" class="pagewrap">
+    <!-- Initial Skeleton State -->
+    <div id="pageSkeleton" class="skeleton-details-wrapper">
+      <div class="skeleton-hero-mosaic">
+        <div class="skeleton-item shimmer" style="height: 100%;"></div>
+      </div>
+      <div class="container mt-5">
+        <div class="row">
+          <div class="col-lg-8">
+            <div class="skeleton-item title-lg shimmer"></div>
+            <div class="skeleton-item text-line shimmer"></div>
+            <div class="skeleton-item text-line shimmer"></div>
+            <div class="skeleton-item text-line shimmer short"></div>
+
+            <div class="mt-5">
+              <div class="skeleton-item title-md shimmer"></div>
+              <div class="row">
+                <div class="col-6">
+                  <div class="skeleton-item text-line shimmer"></div>
+                </div>
+                <div class="col-6">
+                  <div class="skeleton-item text-line shimmer"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="html-content" class="wrapper-content">
+      <header></header>
+
+      <!-- Floating Jump Nav -->
+      <nav class="floating-jump-nav" id="jumpNav">
+        <div class="container text-center">
+          <ul class="jump-nav-list">
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#menu">Menu</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#reviews">Reviews</a></li>
+            <li><a href="#location">Find Us</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Cinematic Mosaic Hero (Advanced Grid) -->
+      <div class="cinematic-mosaic-hero" id="mosaicHero">
+        <div class="mosaic-container">
+          <div class="mosaic-main" id="mosaicMain">
+            <!-- Featured image injected -->
+          </div>
+          <div class="mosaic-side">
+            <div class="mosaic-item" id="mosaicSide1"></div>
+            <div class="mosaic-item" id="mosaicSide2"></div>
+          </div>
+        </div>
+
+        <div class="hero-identity-card">
+          <div class="premium-badge mb-2">
+            <i class="fas fa-crown"></i> Featured Destination
+          </div>
+          <h1 class="restaurant-title mb-1" id="resTitleHeader">Loading...</h1>
+          <div class="identity-meta">
+            <span id="heroCuisine">...</span> • <span id="heroType">...</span>
+          </div>
+          <div class="preorder-available-badge mt-2" id="preorderHeroBadge" style="display:none;">
+            <i class="fas fa-utensils"></i> Pre-order Available
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content Area -->
+      <div class="restaurant-main-content py-5">
+        <div class="container">
+          <div class="row">
+            <!-- Left Content Column -->
+            <div class="col-lg-8 pe-lg-5">
+
+              <!-- OverView Section -->
+              <section id="overview" class="premium-section">
+                <div class="section-header-fancy">
+                  <span class="header-accent"></span>
+                  <h3>About the Restaurant</h3>
+                </div>
+                <div class="restaurant-tags mb-4" id="resTags">
+                  <!-- Tags injected -->
+                </div>
+                <div class="restaurant-description fs-5" id="resDescription">
+                  <!-- Description injected -->
+                </div>
+                <div class="main-chef-row mt-4" id="chefContainer" style="display:none;">
+                  <div class="chef-card p-3 rounded-4 border-v-gold d-inline-flex align-items-center gap-3">
+                    <div
+                      class="chef-icon-box bg-gold text-white rounded-circle d-flex align-items-center justify-content-center"
+                      style="width: 50px; height: 50px;">
+                      <i class="fas fa-hat-chef fa-lg"></i>
+                    </div>
+                    <div>
+                      <div class="text-muted small text-uppercase fw-bold ls-1">Main Chef</div>
+                      <div class="chef-name fw-bold fs-5 text-purple" id="mainChefName">...</div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+
+              <!-- Pre-order Highlight Section -->
+              <section id="preorder-feature" class="premium-section" style="display:none;">
+                <div class="preorder-highlight-card">
+                  <div class="row align-items-center">
+                    <div class="col-md-7">
+                      <div class="badge-fancy mb-3">Save Up to 45 mins</div>
+                      <h3 class="fw-bold mb-3">Dine & Dash experience</h3>
+                      <p class="text-muted mb-4 fs-6">Pre-order your favorite dishes right after your reservation is
+                        confirmed. Your meal will be carefully prepared and ready to serve shortly after you arrive.</p>
+                      <ul class="benefit-list mb-0">
+                        <li><i class="fas fa-check-circle"></i> Priority Kitchen Prep</li>
+                        <li><i class="fas fa-check-circle"></i> Seamless Dining Experience</li>
+                        <li><i class="fas fa-check-circle"></i> Perfect for Business or Busy Dates</li>
+                      </ul>
+
+                      <!-- Browse The Menu — read-only menu, lives inside the Dine & Dash card -->
+                      <div class="browse-menu-tab-wrap browse-menu-inline">
+                        <a href="#" class="browse-menu-tab">
+                          <i class="fa-solid fa-book-open"></i>
+                          <span>Browse The Menu</span>
+                          <i class="fa-solid fa-chevron-right ms-auto"></i>
+                        </a>
+                      </div>
+                    </div>
+                    <div class="col-md-5 text-center d-none d-md-block">
+                      <div class="floating-dishes-icon">
+                        <i class="fas fa-utensils"></i>
+                        <i class="fas fa-clock shadow-icon"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Experience Highlights -->
+              <section id="highlights" class="premium-section">
+                <div class="section-header-fancy">
+                  <span class="header-accent" style="background: var(--venyo-gold);"></span>
+                  <h3>Experience Highlights</h3>
+                </div>
+                <div class="highlights-grid" id="highlightsGrid">
+                  <div class="highlight-item">
+                    <i class="fas fa-parking"></i>
+                    <span>Parking Available</span>
+                  </div>
+                  <div class="highlight-item">
+                    <i class="fas fa-wifi"></i>
+                    <span>Free WiFi</span>
+                  </div>
+                  <div class="highlight-item">
+                    <i class="fas fa-wine-glass-alt"></i>
+                    <span>Full Bar</span>
+                  </div>
+                  <div class="highlight-item">
+                    <i class="fas fa-snowflake"></i>
+                    <span>Air Conditioned</span>
+                  </div>
+                  <div class="highlight-item">
+                    <i class="fas fa-music"></i>
+                    <span>Live Music</span>
+                  </div>
+                  <div class="highlight-item">
+                    <i class="fas fa-leaf"></i>
+                    <span>Vegan Options</span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Restaurant Photo Gallery -->
+              <section id="gallery" class="premium-section">
+                <div class="section-header-fancy">
+                  <span class="header-accent" style="background: var(--venyo-purple);"></span>
+                  <h3>Photo Gallery</h3>
+                </div>
+                <div class="gallery-grid-full" id="fullGallery">
+                  <!-- All restaurant photos injected here -->
+                </div>
+              </section>
+
+              <!-- Professional Guest Voice Overhaul -->
+              <section id="reviews" class="premium-section">
+                <div class="section-header-fancy mb-4">
+                  <span class="header-accent" style="background: var(--venyo-gold);"></span>
+                  <h3>Guest Voice</h3>
+                </div>
+
+                <!-- Professional Stats Header -->
+                <div class="reviews-stats-summary p-4 p-md-5 rounded-5 mb-5 box-shadow-sm">
+                  <div class="row align-items-center">
+                    <div class="col-md-4 text-center border-end-md">
+                      <div class="display-2 fw-bold text-purple mb-0" id="ratingNumber">...</div>
+                      <div class="rating-stars fs-4 mb-2" id="ratingStars"></div>
+                      <div class="text-muted small" id="reviewCountTotal">Based on 0 reviews</div>
+                    </div>
+                    <div class="col-md-8 ps-md-5">
+                      <div id="scoreBars" class="score-bars-professional">
+                        <!-- Bars with numbers injected here -->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Vertical Stream Column -->
+                <div class="reviews-vertical-stream" id="reviewsList">
+                  <!-- Reviews injected dynamically as a sleek list -->
+                </div>
+
+                <div class="text-center mt-5" id="loadMoreContainer" style="display:none;">
+                  <button class="btn btn-outline-purple rounded-pill px-5 py-3 fw-bold" id="loadMoreReviewsBtn">Load
+                    More Experiences</button>
+                </div>
+              </section>
+
+              <!-- Fancy "Find Us" Redesign -->
+              <section id="location" class="premium-section">
+                <div class="section-header-fancy mb-4">
+                  <span class="header-accent"></span>
+                  <h3>Find Us</h3>
+                </div>
+
+                <div class="row g-4">
+                  <!-- Physical Identity Card -->
+                  <div class="col-md-7">
+                    <div
+                      class="location-identity-card p-4 p-md-5 rounded-5 h-100 d-flex flex-column justify-content-center">
+                      <div class="location-icon-box mb-4">
+                        <i class="fas fa-map-location-dot"></i>
+                      </div>
+                      <h4 class="fw-bold mb-3 text-purple">Our Location</h4>
+                      <p class="fs-5 text-muted mb-4 lh-base" id="detailLocation">...</p>
+                      <div class="mt-2">
+                        <a href="#" target="_blank" id="mapsLink" class="btn btn-purple px-4 py-3 rounded-pill fw-bold">
+                          <i class="fas fa-directions me-2"></i> Get Directions
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Quick Contact & Hours -->
+                  <div class="col-md-5">
+                    <div class="contact-hours-container h-100 d-flex flex-column gap-4">
+                      <!-- Contact Chips (Dynamic) -->
+                      <div class="contact-card p-4 rounded-5 shadow-v-sm border-0 bg-white flex-grow-1">
+                        <h5 class="fw-bold mb-4">Get in Touch</h5>
+                        <div class="d-flex flex-column gap-3" id="contactChipsContainer">
+                          <!-- Chips injected here: Phone, Opening Hours -->
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Sidebar Reservation Widget -->
+            <div class="col-lg-4">
+              <div class="reservation-widget-premium">
+                <h3 class="widget-title">Book a Table</h3>
+
+                <div class="reservation-form">
+                  <div class="form-group mb-4">
+                    <label class="form-label small text-uppercase fw-bold text-muted mb-2">
+                      <i class="fas fa-users me-2"></i> Party size
+                    </label>
+                    <select class="form-control form-select shadow-none" id="partySize"
+                      style="border-radius:12px; height:50px;">
+                      <option value="1">1 person</option>
+                      <option value="2" selected>2 people</option>
+                      <option value="3">3 people</option>
+                      <option value="4">4 people</option>
+                      <option value="5">5 people</option>
+                      <option value="6">6 people</option>
+                      <option value="7">7 people</option>
+                      <option value="8">8+ people</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group mb-4">
+                    <label class="form-label small text-uppercase fw-bold text-muted mb-2">
+                      <i class="fas fa-calendar-alt me-2"></i> Date
+                    </label>
+                    <input type="date" class="form-control shadow-none" id="reservationDate"
+                      style="border-radius:12px; height:50px;">
+                  </div>
+
+                  <div class="time-slots-section">
+                    <label class="form-label small text-uppercase fw-bold text-muted mb-3">Available Times</label>
+                    <div id="slotsLoading" class="text-center py-3" style="display:none;">
+                      <div class="spinner-border spinner-border-sm text-primary"></div>
+                    </div>
+                    <div id="noSlotsMsg" class="alert alert-light text-center small" style="display:none;">
+                      No slots for this date.
+                    </div>
+                    <div class="time-slots-grid" id="slotsGrid">
+                      <!-- Slots injected -->
+                    </div>
+                  </div>
+
+                  <button class="btn btn-primary w-100 mt-5 py-3 fw-bold rounded-pill" id="reserveBtn" disabled
+                    style="background: linear-gradient(135deg, var(--venyo-purple), var(--venyo-purple-light)); border:none; box-shadow: 0 10px 20px rgba(95, 34, 101, 0.2);">
+                    Reserve Table
+                  </button>
+
+                  <div id="preorderCallout" class="preorder-mini-callout mt-3" style="display:none;">
+                    <i class="fas fa-shopping-basket"></i>
+                    <span>Pre-order dishes after booking to save time!</span>
+                  </div>
+
+                  <div id="notReservableMsg" class="alert alert-warning mt-4 small" style="display:none;">
+                    <i class="fas fa-info-circle me-1"></i> Not accepting reservations.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Always-visible Menu CTA (also shown inside Dine & Dash when reservable) -->
+              <div class="browse-menu-tab-wrap" id="browseMenuSidebarWrap" style="display:none;">
+                <a href="#" class="browse-menu-tab">
+                  <i class="fa-solid fa-book-open"></i>
+                  <span>Browse The Menu</span>
+                  <i class="fa-solid fa-chevron-right ms-auto"></i>
+                </a>
+              </div>
+
+              <!-- Sidebar Quick Links -->
+              <div class="sidebar-quick-links" id="sidebarQuickLinks" style="display:none;">
+                <a href="#" id="sidebarMenuLink" target="_blank" class="quick-link-premium">
+                  <i class="fa-solid fa-utensils"></i>
+                  <span>Explore Menu</span>
+                  <i class="fa-solid fa-chevron-right ms-auto"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer></footer>
+    </div>
+  </div>
+
+  <!-- Advanced Gallery Lightbox -->
+  <div class="modal fade gallery-lightbox-modal" id="galleryLightbox" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-fullscreen" role="document">
+      <div class="modal-content">
+        <div class="modal-header border-0 p-4">
+          <div class="lightbox-info">
+            <span class="current-index">01</span> / <span class="total-count">00</span>
+          </div>
+          <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body p-0 d-flex align-items-center justify-content-center">
+          <div class="swiper galleryLightboxSwiper w-100 h-100">
+            <div class="swiper-wrapper" id="lightboxSwiperWrapper">
+              <!-- Slides injected -->
+            </div>
+            <!-- Navigation -->
+            <div class="swiper-button-next custom-nav-btn"></div>
+            <div class="swiper-button-prev custom-nav-btn"></div>
+            <!-- Pagination (Thumbnails or Dots) -->
+            <div class="swiper-pagination"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Latest Scripts -->
+  <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+  <script src="../assets/vendors/bootstrap/js/bootstrap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+  <script src="../shared/js/core/layout.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Venyo Core -->
+  <script src="../shared/js/core/config.js"></script>
+  <script src="../shared/js/core/ui-utils.js"></script>
+  <script src="../shared/js/core/api.js"></script>
+  <script src="../shared/js/core/auth.js"></script>
+  <script src="../shared/js/customer/restaurant-details.js"></script>
+
+</body>
+
+</html>

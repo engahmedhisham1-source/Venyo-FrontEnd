@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Traits\HasHashedId;
+
+class Order extends Model
+{
+    use HasHashedId;
+
+    protected $fillable = [
+        'reservation_id',
+        'total',
+        'order_number',
+        'payment_status',
+        'online_amount',
+        'remaining_amount',
+        'venyo_commission',
+        'restaurant_share',
+        'paid_at',
+        'payment_transaction_id',
+        'refund_policy_accepted'
+    ];
+
+    protected $casts = [
+        'paid_at' => 'datetime',
+        'refund_policy_accepted' => 'boolean',
+    ];
+
+    protected static function booted()
+    {
+        static::creating(function ($order) {
+            if (empty($order->order_number)) {
+                $order->order_number = 'ORD-' . strtoupper(substr(md5(uniqid(mt_rand(), true)), 0, 8));
+            }
+        });
+    }
+
+    /**
+     * Calculate and set the payment split amounts.
+     *
+     * A deposit (admin-configurable, see Setting::PREORDER_DEPOSIT_PERCENT) is
+     * collected online at checkout; the rest is paid at the restaurant.
+     * Venyo keeps its commission out of the deposit and disburses what's left
+     * to the restaurant, so restaurant_share tracks the deposit, not the total.
+     */
+    public function calculateSplit(): self
+    {
+        $total = (float) $this->total;
+        $isFreePeriod = config('preorder.free_period_enabled', false);
+
+        if ($isFreePeriod) {
+            // During free period, nothing is paid online
+            $this->online_amount = 0;
+            $this->remaining_amount = $total;
+        } else {
+            $this->online_amount = round($total * Setting::depositPercent() / 100, 2);
+            // Derived from the deposit so the two halves always add up to the total.
+            $this->remaining_amount = round($total - $this->online_amount, 2);
+        }
+
+        // Commission is always a share of the full order value (accrual basis).
+        $this->venyo_commission = round($total * Setting::commissionPercent() / 100, 2);
+
+        // What we actually owe the restaurant is whatever of the deposit is left
+        // after commission — never more than we collected online.
+        $this->restaurant_share = max(0, round($this->online_amount - $this->venyo_commission, 2));
+
+        return $this;
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->payment_status === 'paid';
+    }
+
+    public function isPending(): bool
+    {
+        return $this->payment_status === 'pending';
+    }
+
+    public function reservation(): BelongsTo
+    {
+        return $this->belongsTo(Reservation::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function paymentTransaction(): BelongsTo
+    {
+        return $this->belongsTo(PaymentTransaction::class);
+    }
+}

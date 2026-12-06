@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Venyo - Your answer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; background: #f4f2f6; font-family: 'Outfit', 'Segoe UI', Arial, sans-serif; color: #2d1030; }
+        .box { max-width: 460px; margin: 60px auto; background: #fff; border-radius: 18px; padding: 36px 30px; text-align: center; box-shadow: 0 10px 40px rgba(95, 34, 101, .12); }
+        .brand { font-size: 26px; font-weight: 700; letter-spacing: 2px; color: #5f2265; margin-bottom: 18px; }
+        h1 { font-size: 22px; margin: 0 0 12px; }
+        p { color: #5c4f61; line-height: 1.7; margin: 0 0 22px; }
+        button { background: #5f2265; color: #fff; border: 0; border-radius: 10px; padding: 14px 30px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        button[disabled] { opacity: .6; cursor: default; }
+        .done { color: #1c7c3a; font-weight: 600; }
+        .err { color: #b3261e; }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+        <div class="brand">VENYO</div>
+        <h1 id="title">One moment...</h1>
+        <p id="text"></p>
+        <button id="action" style="display:none;"></button>
+    </div>
+
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="../shared/js/core/config.js"></script>
+    <script>
+        $(function () {
+            var params = new URLSearchParams(window.location.search);
+            var type = params.get('type');          // confirm | unsubscribe
+            var answer = params.get('answer');      // yes | no (confirm only)
+            var token = params.get('t') || '';
+            var base = VENYO_CONFIG.API_BASE_URL;
+
+            function fail(msg) {
+                $('#title').text('This link does not work');
+                $('#text').addClass('err').text(msg || 'The link may be incorrect or expired.');
+                $('#action').hide();
+            }
+
+            if ((type !== 'confirm' && type !== 'unsubscribe') || !token || (type === 'confirm' && answer !== 'yes' && answer !== 'no')) {
+                return fail();
+            }
+
+            $.ajax({ url: base + '/guest-response/info', data: { type: type, token: token }, dataType: 'json' })
+                .done(function (res) {
+                    var name = (res.data && res.data.restaurant) || 'the restaurant';
+                    if (type === 'unsubscribe') {
+                        if (res.data.already) {
+                            $('#title').text('You are already unsubscribed');
+                            $('#text').text('You will not receive offers from ' + name + '.');
+                            return;
+                        }
+                        $('#title').text('Unsubscribe from ' + name + '?');
+                        $('#text').text('You will stop receiving offers from ' + name + ' sent through Venyo.');
+                        $('#action').text('Unsubscribe').show();
+                    } else {
+                        if (res.data.already) {
+                            $('#title').text('Thank you');
+                            $('#text').text('Your answer was already recorded.');
+                            return;
+                        }
+                        if (answer === 'yes') {
+                            $('#title').text('Have you dined at ' + name + '?');
+                            $('#text').text('Press the button to confirm. You may then receive offers from ' + name + '.');
+                            $('#action').text("Yes, I've dined there").show();
+                        } else {
+                            $('#title').text('You never dined at ' + name + '?');
+                            $('#text').text('Press the button and we will remove you from ' + name + "'s list.");
+                            $('#action').text("No, I never dined there").show();
+                        }
+                    }
+                })
+                .fail(function () { fail(); });
+
+            $('#action').on('click', function () {
+                var $b = $(this).prop('disabled', true);
+                var url = base + '/guest-response/' + (type === 'confirm' ? 'confirm' : 'unsubscribe');
+                var payload = type === 'confirm' ? { token: token, answer: answer } : { token: token, c: params.get('c') || '' };
+                $.ajax({ url: url, method: 'POST', contentType: 'application/json', data: JSON.stringify(payload), dataType: 'json', headers: { 'Accept': 'application/json' } })
+                    .done(function (res) {
+                        $b.hide();
+                        $('#title').text('Thank you');
+                        $('#text').addClass('done').text(type === 'unsubscribe' ? 'You have been unsubscribed.' : (answer === 'yes' ? 'Your answer was recorded.' : 'You were removed from the list.'));
+                    })
+                    .fail(function () { $b.prop('disabled', false); fail('Something went wrong. Please try again later.'); });
+            });
+        });
+    </script>
+</body>
+
+</html>

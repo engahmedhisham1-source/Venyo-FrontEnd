@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Venyo Business - Partner Login</title>
+    <!-- Bootstrap CSS-->
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome-->
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+    <!-- Style-->
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/business.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Outfit:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="register-page">
+    <div class="register-bg-ornament ornament-1"></div>
+    <div class="register-bg-ornament ornament-2"></div>
+
+    <div class="register-advanced-container">
+        <div class="register-glass-card wow zoomIn">
+            <!-- Left Visual Pane -->
+            <div class="register-visual-pane">
+                <div class="visual-header">
+                    <div class="brand-logo">
+                        <span class="v-letter">V</span>ENYO
+                    </div>
+                </div>
+                <div class="visual-content">
+                    <div class="visual-step-info animated fadeIn">
+                        <span class="badge-premium">PARTNER ACCESS</span>
+                        <h2>Welcome Back</h2>
+                        <p>Access your restaurant control panel to manage reservations, menus, and business growth.</p>
+                        <ul class="benefit-list">
+                            <li><i class="fa fa-line-chart"></i> Real-time analytics</li>
+                            <li><i class="fa fa-calendar-check-o"></i> Smart booking engine</li>
+                            <li><i class="fa fa-cog"></i> Advanced venue tools</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="visual-footer">
+                    <div class="trust-badge">
+                        <i class="fa fa-lock"></i> Secured by Venyo Cryptography
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form Pane -->
+            <div class="register-form-pane">
+                <div class="register-header">
+                    <h4>Partner Login</h4>
+                    <p>Enter your professional credentials</p>
+                </div>
+
+                <form id="restaurantLoginForm" class="mt-4" novalidate>
+                    <div class="form-group-fancy">
+                        <label><i class="fa fa-envelope-o"></i> Business Email</label>
+                        <input type="email" id="email" class="input-fancy" placeholder="name@restaurant.com" required>
+                    </div>
+
+                    <div class="form-group-fancy">
+                        <label><i class="fa fa-lock"></i> Password</label>
+                        <input type="password" id="password" class="input-fancy" placeholder="••••••••" required>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="checkbox-fancy">
+                            <input type="checkbox" id="remember">
+                            <label for="remember">Stay signed in</label>
+                        </div>
+                        <a href="forgot-password.html" class="forgot-link">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-register-fancy">
+                        Authorize Access <i class="fa fa-sign-in"></i>
+                    </button>
+
+                    <div class="register-footer-links">
+                        <p>Not a partner yet? <a href="business-register.html">Grow with Venyo</a></p>
+                        <p class="mt-4"><a href="../index.html" class="back-home"><i class="fa fa-angle-left"></i>
+                                Return to Venyo Home</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="../assets/vendors/wowjs/wow.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Venyo Core -->
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/restaurant/auth.js"></script>
+    <script>
+        new WOW().init();
+    </script>
+</body>
+
+</html>

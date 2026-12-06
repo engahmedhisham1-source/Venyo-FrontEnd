@@ -1,0 +1,480 @@
+/* Complete Reservation Page Styles */
+:root {
+    --venyo-purple: #5f2265;
+    --venyo-purple-light: #7a2d82;
+    --venyo-gold: #d4af37;
+    --venyo-text: #2d333f;
+    --venyo-text-light: #6c757d;
+}
+
+body.page-complete-reservation {
+    background: linear-gradient(135deg, #fdfbff 0%, #f8f4fa 100%);
+}
+
+.reservation-wrapper {
+    padding: 100px 0 40px 0;
+    min-height: calc(100vh - 200px);
+}
+
+.reservation-container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Header */
+.reservation-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.reservation-header h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--venyo-purple);
+    margin-bottom: 10px;
+}
+
+.reservation-header p {
+    font-size: 16px;
+    color: var(--venyo-text-light);
+}
+
+/* Restaurant Card */
+.restaurant-info {
+    margin-bottom: 30px;
+}
+
+.restaurant-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(95, 34, 101, 0.1);
+    overflow: hidden;
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+}
+
+.restaurant-image {
+    width: 120px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 15px;
+}
+
+.restaurant-details h3 {
+    font-family: 'Merriweather', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--venyo-text);
+    margin-bottom: 12px;
+}
+
+.reservation-details {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--venyo-text-light);
+}
+
+.detail-item i {
+    color: var(--venyo-purple);
+}
+
+/* Timer */
+.timer-message {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+    border: 1px solid #ffc107;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+    color: #856404;
+}
+
+.timer-message i {
+    margin-right: 8px;
+}
+
+#resTimer {
+    font-weight: 700;
+    color: #e74c3c;
+}
+
+/* Diner Section */
+.diner-section {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(95, 34, 101, 0.1);
+    padding: 30px;
+}
+
+.section-title {
+    font-family: 'Merriweather', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--venyo-purple);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.diner-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--venyo-text);
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0e8f5;
+}
+
+/* Form */
+.form-section {
+    margin-bottom: 25px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: var(--venyo-purple);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.form-control {
+    border: 2px solid #f0e8f5;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 15px;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: var(--venyo-purple);
+    box-shadow: 0 0 0 3px rgba(95, 34, 101, 0.1);
+}
+
+/* Phone Input */
+.phone-input-group {
+    display: flex;
+    gap: 10px;
+}
+
+.country-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8f4fa;
+    padding: 0 15px;
+    border-radius: 12px;
+    border: 2px solid #f0e8f5;
+    font-weight: 600;
+    color: var(--venyo-text);
+}
+
+.country-flag {
+    width: 24px;
+    height: 16px;
+    border-radius: 2px;
+}
+
+.phone-input {
+    flex: 1;
+}
+
+/* Premium Hybrid Combo Box */
+.combo-box-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.combo-arrow {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: var(--venyo-purple);
+    z-index: 5;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+}
+
+.combo-box-wrapper input:focus + .combo-arrow {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.combo-results-list {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    max-height: 250px;
+    overflow-y: auto;
+    border: 1px solid #f0e8f5;
+    transition: all 0.3s ease;
+}
+
+.combo-results-list.hidden-element {
+    display: none;
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+.combo-result-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--venyo-text);
+    transition: all 0.2s ease;
+}
+
+.combo-result-item:hover {
+    background: #f8f4fa;
+    color: var(--venyo-purple);
+    padding-left: 20px;
+}
+
+.combo-result-item i {
+    width: 18px;
+    text-align: center;
+    color: var(--venyo-purple-light);
+    font-size: 14px;
+}
+
+.form-control.error {
+    border-color: #e74c3c;
+    animation: shake 0.5s ease;
+}
+
+/* Textarea */
+.textarea-wrapper {
+    position: relative;
+}
+
+.char-counter {
+    position: absolute;
+    bottom: 10px;
+    right: 15px;
+    font-size: 12px;
+    color: var(--venyo-text-light);
+}
+
+/* Checkbox */
+.checkbox-group {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--venyo-purple);
+    margin-top: 2px;
+}
+
+.checkbox-group label {
+    font-size: 13px;
+    color: var(--venyo-text-light);
+    line-height: 1.5;
+}
+
+/* Submit Button */
+.submit-section {
+    margin-top: 30px;
+}
+
+.submit-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--venyo-purple) 0%, var(--venyo-purple-light) 100%);
+    color: white;
+    border: none;
+    border-radius: 15px;
+    padding: 18px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 8px 25px rgba(95, 34, 101, 0.3);
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 35px rgba(95, 34, 101, 0.4);
+}
+
+.submit-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Legal Text */
+.legal-text {
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--venyo-text-light);
+    line-height: 1.6;
+    text-align: center;
+}
+
+.legal-text a {
+    color: var(--venyo-purple);
+    text-decoration: none;
+}
+
+.legal-text a:hover {
+    text-decoration: underline;
+}
+
+/* Loader */
+.page-loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.premium-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #f0e8f5;
+    border-top-color: var(--venyo-purple);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loader-text {
+    margin-top: 15px;
+    font-family: 'Merriweather', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--venyo-purple);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .restaurant-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .restaurant-image {
+        width: 100%;
+        height: 150px;
+    }
+    
+    .reservation-details {
+        justify-content: center;
+    }
+    
+    .reservation-header h1 {
+        font-size: 26px;
+    }
+}
+
+/* Dietary Tags */
+.dietary-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.diet-tag {
+    padding: 8px 16px;
+    background: #f8f4fa;
+    border: 2px solid #f0e8f5;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--venyo-text-light);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.diet-tag:hover {
+    border-color: var(--venyo-purple-light);
+    color: var(--venyo-purple);
+}
+
+.diet-tag.active {
+    background: var(--venyo-purple);
+    border-color: var(--venyo-purple);
+    color: white;
+    box-shadow: 0 4px 12px rgba(95, 34, 101, 0.2);
+}
+
+/* Pre-order Invitation */
+.preorder-invitation {
+    background: linear-gradient(135deg, #fdfbff 0%, #f0e8f5 100%);
+    border: 1px dashed var(--venyo-purple-light);
+    border-radius: 15px;
+    padding: 20px;
+    margin: 30px 0;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.preorder-invitation i {
+    font-size: 24px;
+    color: var(--venyo-purple);
+}
+
+.preorder-invitation .text h4 {
+    margin: 0 0 5px 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--venyo-purple);
+}
+
+.preorder-invitation .text p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--venyo-text-light);
+}

@@ -1,0 +1,91 @@
+/* Release B - Campaigns pages (list, builder, details) */
+.cmp-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.cmp-box { background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 10px rgba(45, 16, 48, .06); display: flex; gap: 14px; align-items: center; }
+.cmp-box .ic { width: 44px; height: 44px; border-radius: 12px; background: rgba(95, 34, 101, .1); color: #5f2265; display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none; }
+.cmp-box .ic.gold { background: rgba(212, 175, 55, .2); color: #8a6410; }
+.cmp-box .n { font-size: 24px; font-weight: 800; color: #2d1030; line-height: 1.1; }
+.cmp-box .l { font-size: 12px; color: #8a7d8f; }
+.cmp-strip { background: #fff; border-radius: 16px; padding: 14px 18px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(45, 16, 48, .06); }
+.cmp-strip h4 { margin: 0 0 10px; font-size: 14px; color: #5f2265; }
+.cmp-strip .row-n { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.cmp-strip .cell .v { font-size: 20px; font-weight: 800; color: #2d1030; }
+.cmp-strip .cell .k { font-size: 12px; color: #8a7d8f; }
+.cmp-credit { background: linear-gradient(135deg, #5f2265, #3d1542); color: #fff; border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.cmp-credit .big { font-size: 28px; font-weight: 800; color: #f6e08a; }
+.cmp-credit small { opacity: .85; display: block; }
+.cmp-credit .btn-gold { background: #d4af37; color: #2d1030; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.cmp-credit .btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .5); border-radius: 10px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.cmp-status { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.cmp-status.draft { background: #eee9f0; color: #6b5a70; }
+.cmp-status.scheduled { background: rgba(255, 193, 7, .16); color: #9a6b00; }
+.cmp-status.active { background: rgba(40, 167, 69, .12); color: #1c7c3a; }
+.cmp-status.completed { background: rgba(95, 34, 101, .1); color: #5f2265; }
+.cmp-status.cancelled { background: rgba(220, 53, 69, .1); color: #b3261e; }
+.cmp-row { cursor: pointer; }
+.cmp-row:hover { background: rgba(95, 34, 101, .04); }
+.cmp-sub { display: block; font-size: 12px; color: #8a7d8f; }
+/* builder */
+.cmp-steps { display: flex; align-items: center; gap: 0; margin: 4px 0 18px; }
+.cmp-step { display: flex; align-items: center; gap: 8px; color: #a59aa9; font-weight: 600; font-size: 14px; }
+.cmp-step .dot { width: 30px; height: 30px; border-radius: 50%; background: #e7e0ea; color: #7a6b80; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.cmp-step.current { color: #1f5fbf; }
+.cmp-step.current .dot { background: #1f5fbf; color: #fff; }
+.cmp-step.done { color: #1c7c3a; }
+.cmp-step.done .dot { background: #1c7c3a; color: #fff; }
+.cmp-line { flex: 1; height: 2px; background: #e7e0ea; margin: 0 10px; min-width: 16px; }
+.cmp-two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.cmp-card { background: #fff; border-radius: 16px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(45, 16, 48, .06); }
+.cmp-card h3 { margin: 0 0 12px; font-size: 16px; color: #2d1030; }
+.cmp-card h4 { margin: 16px 0 8px; font-size: 14px; color: #5f2265; }
+.cmp-choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid #e7e0ea; border-radius: 14px; padding: 14px; margin-bottom: 10px; cursor: pointer; }
+.cmp-choice.on { border-color: #5f2265; background: rgba(95, 34, 101, .04); }
+.cmp-choice input { margin-top: 4px; }
+.cmp-choice b { display: block; color: #2d1030; }
+.cmp-choice span { font-size: 13px; color: #8a7d8f; }
+.cmp-field { display: block; font-weight: 600; font-size: 13px; color: #3e2a42; margin-bottom: 12px; }
+.cmp-field .filter-input, .cmp-field select { display: block; width: 100%; margin-top: 6px; font-weight: 400; }
+.cmp-inline { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.cmp-inline label { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; margin: 0; cursor: pointer; }
+.cmp-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cmp-day { border: 1px solid #d9cfde; background: #fff; color: #5f2265; border-radius: 10px; padding: 8px 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.cmp-day.on { background: #5f2265; color: #fff; border-color: #5f2265; }
+.cmp-big { font-size: 34px; font-weight: 800; color: #5f2265; line-height: 1.1; }
+.cmp-bar { display: grid; grid-template-columns: 90px 1fr 40px; gap: 8px; align-items: center; font-size: 13px; margin: 6px 0; }
+.cmp-bar .track { background: #efe9f2; border-radius: 6px; height: 8px; overflow: hidden; }
+.cmp-bar .fill { background: #5f2265; height: 100%; border-radius: 6px; }
+.cmp-kv { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f0eaf2; font-size: 14px; }
+.cmp-kv:last-child { border-bottom: 0; }
+.cmp-kv span { color: #8a7d8f; }
+.cmp-kv b { color: #2d1030; text-align: right; }
+.cmp-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.cmp-menu { max-height: 280px; overflow: auto; border: 1px solid #e7e0ea; border-radius: 12px; padding: 8px 10px; margin-top: 6px; }
+.cmp-menu .cat { font-size: 12px; font-weight: 700; color: #8a7d8f; margin: 8px 0 4px; text-transform: uppercase; }
+.cmp-menu label { display: flex; gap: 10px; align-items: center; padding: 6px 4px; font-weight: 400; margin: 0; cursor: pointer; border-radius: 8px; }
+.cmp-menu label:hover { background: #faf7fb; }
+.cmp-menu img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
+.cmp-offer-card { background: linear-gradient(135deg, #faf3dc, #fff); border: 1px solid #ecd9a8; border-radius: 14px; padding: 16px; }
+.cmp-offer-card .badge { display: inline-block; background: #5f2265; color: #fff; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+.cmp-offer-card .txt { font-size: 20px; font-weight: 800; color: #2d1030; }
+.cmp-offer-card .photos { display: flex; gap: 8px; margin-top: 10px; }
+.cmp-offer-card .photos img { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; }
+.cmp-offer-card ul { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: #5c4f61; }
+.cmp-mail { border: 1px solid #e7e0ea; border-radius: 14px; overflow: hidden; background: #fff; }
+.cmp-mail .head { background: #faf7fb; padding: 10px 14px; font-size: 13px; color: #5c4f61; border-bottom: 1px solid #e7e0ea; }
+.cmp-mail .head b { color: #2d1030; }
+.cmp-mail .body { padding: 18px; }
+.cmp-mail .body h2 { margin: 0 0 8px; font-size: 20px; color: #2d1432; }
+.cmp-mail .body p { color: #5d5262; font-size: 14px; line-height: 1.7; margin: 0 0 12px; }
+.cmp-mail .body ul { padding-left: 18px; color: #5c4f61; font-size: 13px; line-height: 1.7; }
+.cmp-mail .body img { max-width: 100%; border-radius: 12px; margin-bottom: 10px; }
+.cmp-mail .btn { display: inline-block; background: #5f2265; color: #fff; border-radius: 10px; padding: 11px 20px; font-weight: 700; margin: 6px 0 14px; }
+.cmp-mail .foot { color: #8a7d8f; font-size: 12px; line-height: 1.6; }
+.cmp-honor { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; background: #f9f3e4; border: 1px solid #ecd9a8; border-radius: 10px; padding: 12px; margin-top: 14px; cursor: pointer; }
+.cmp-honor input { margin-top: 3px; }
+.cmp-chart { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding-top: 10px; overflow-x: auto; }
+.cmp-chart .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 34px; height: 100%; }
+.cmp-chart .col .b { width: 22px; background: #5f2265; border-radius: 6px 6px 0 0; min-height: 3px; }
+.cmp-chart .col .c { font-size: 12px; font-weight: 700; color: #2d1030; }
+.cmp-chart .col .d { font-size: 10px; color: #8a7d8f; white-space: nowrap; }
+.cmp-roi { font-size: 30px; font-weight: 800; color: #1c7c3a; }
+.cmp-note { font-size: 12px; color: #8a7d8f; line-height: 1.6; margin-top: 6px; }
+@media (max-width: 900px) { .cmp-two { grid-template-columns: 1fr; } .cmp-step span.t { display: none; } }

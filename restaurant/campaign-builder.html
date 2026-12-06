@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Venyo Business - Create Campaign</title>
+    <!-- Bootstrap CSS-->
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome-->
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+    <!-- Style-->
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/business.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/dashboard.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/crm.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/restaurant/campaigns.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Outfit:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="dashboard-page">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                <span class="v-letter">V</span>ENYO
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <i class="fa fa-tachometer"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="reservations.html" class="nav-item">
+                <i class="fa fa-calendar-check-o"></i>
+                <span>Reservations</span>
+            </a>
+            <a href="customers.html" class="nav-item">
+                <i class="fa fa-users"></i>
+                <span>CRM</span>
+            </a>
+            <a href="campaigns.html" class="nav-item active">
+                <i class="fa fa-paper-plane"></i>
+                <span>Campaigns</span>
+            </a>
+            <a href="menu.html" class="nav-item">
+                <i class="fa fa-cutlery"></i>
+                <span>Menu</span>
+            </a>
+            <a href="slots.html" class="nav-item">
+                <i class="fa fa-clock-o"></i>
+                <span>Time Slots</span>
+            </a>
+            <a href="subscription.html" class="nav-item">
+                <i class="fa fa-diamond"></i>
+                <span>Subscription</span>
+            </a>
+            <a href="promotions.html" class="nav-item">
+                <i class="fa fa-bullhorn"></i>
+                <span>Promotions</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fa fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="profile-progress" id="profile-progress">
+                <div class="progress-header">
+                    <span class="label">Profile Complete</span>
+                    <span class="percentage" id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <a href="logout.html" class="nav-item logout-link">
+                <i class="fa fa-sign-out"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebar-toggle"><i class="fa fa-bars"></i></button>
+                <h1 class="page-title">Create Campaign</h1>
+            </div>
+            <div class="header-right">
+                <div class="notification-bell" id="notification-bell">
+                    <i class="fa fa-bell-o"></i>
+                    <span class="badge" id="notification-count" style="display: none;">0</span>
+                </div>
+                <div class="user-dropdown"><span class="user-name" id="user-name">Restaurant</span></div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <div class="crm-error" id="b-locked" style="display:none;"></div>
+            <div id="b-wrap" style="display:none;">
+            <div class="cmp-steps" id="b-steps">
+                <div class="cmp-step" data-s="1"><span class="dot">1</span><span class="t">Audience</span></div><div class="cmp-line"></div>
+                <div class="cmp-step" data-s="2"><span class="dot">2</span><span class="t">Offer</span></div><div class="cmp-line"></div>
+                <div class="cmp-step" data-s="3"><span class="dot">3</span><span class="t">Schedule</span></div><div class="cmp-line"></div>
+                <div class="cmp-step" data-s="4"><span class="dot">4</span><span class="t">Review</span></div>
+            </div>
+
+            <!-- Step 1: Audience (Screen 6) -->
+            <div class="cmp-two b-step" data-step="1">
+                <div class="cmp-card">
+                    <h3>Select Audience</h3>
+                    <label class="cmp-choice" data-aud="all">
+                        <input type="radio" name="aud" value="all">
+                        <div><b>All Customers</b><span>Everyone in your CRM who can receive emails (<span id="a-all-n">-</span> people)</span></div>
+                    </label>
+                    <label class="cmp-choice" data-aud="saved">
+                        <input type="radio" name="aud" value="saved">
+                        <div style="flex:1;"><b>Saved Audience</b><span>Choose from your saved audiences</span>
+                            <div id="a-saved-box" style="display:none; margin-top:10px;">
+                                <select id="a-saved" class="filter-input" style="width:100%;"></select>
+                                <a id="a-view" href="audiences.html" target="_blank" class="crm-small" style="display:inline-block; margin-top:6px;">View audience</a>
+                            </div>
+                        </div>
+                    </label>
+                    <p class="crm-hint">To create a new audience, go to CRM &gt; Audiences. Customers who unsubscribed, or whose email address failed, are left out automatically.</p>
+                </div>
+                <div class="cmp-card">
+                    <h3>Audience Summary</h3>
+                    <div class="cmp-big" id="a-people">-</div>
+                    <div class="crm-small">people in this audience</div>
+                    <div id="a-breakdown" style="margin:12px 0;"></div>
+                    <div class="cmp-kv"><span>Unsubscribed, bad address or no email</span><b id="a-skip">-</b></div>
+                    <div class="cmp-kv"><span>Emails that will really be sent</span><b id="a-send">-</b></div>
+                    <div class="cmp-note">This is today's number. The audience is worked out again on the send day.</div>
+                </div>
+            </div>
+
+            <!-- Step 2: Offer (Screen 7) -->
+            <div class="cmp-two b-step" data-step="2" style="display:none;">
+                <div class="cmp-card">
+                    <h3>Select Offer Type</h3>
+                    <label class="cmp-field">Offer type
+                        <select id="o-type" class="filter-input"><option value="">Choose offer type</option></select>
+                    </label>
+                    <div id="o-benefit-box" style="display:none;">
+                        <span class="cmp-field" style="margin-bottom:6px;">What does the customer get?</span>
+                        <div class="cmp-inline" style="margin-bottom:14px;">
+                            <label><input type="radio" name="benefit" value="percent"> Percentage discount</label>
+                            <label><input type="radio" name="benefit" value="free_item"> Free item</label>
+                            <label><input type="radio" name="benefit" value="bogo"> Buy one get one</label>
+                        </div>
+                    </div>
+                    <div id="o-percent-box" style="display:none;">
+                        <label class="cmp-field">Discount percentage
+                            <input type="number" id="o-percent" class="filter-input" min="1" max="100" step="1" placeholder="15">
+                        </label>
+                        <span class="cmp-field" style="margin-bottom:6px;">Applies to</span>
+                        <div class="cmp-inline" style="margin-bottom:14px;">
+                            <label><input type="radio" name="applies" value="whole_bill"> The whole bill</label>
+                            <label><input type="radio" name="applies" value="food_only"> Food only</label>
+                            <label><input type="radio" name="applies" value="booker_only"> The booker's own order only</label>
+                            <label><input type="radio" name="applies" value="selected_dishes"> Selected dishes</label>
+                        </div>
+                    </div>
+                    <div id="o-menu-box" style="display:none;">
+                        <span class="cmp-field" id="o-menu-title" style="margin-bottom:0;">Select item</span>
+                        <input type="text" id="o-menu-search" class="filter-input" placeholder="Search your menu" style="width:100%; margin-top:6px;">
+                        <div class="cmp-menu" id="o-menu"></div>
+                        <div class="cmp-note" id="o-menu-note"></div>
+                    </div>
+                    <h4>Offer Details</h4>
+                    <label class="cmp-field">Maximum guests (optional)
+                        <input type="number" id="o-max" class="filter-input" min="1" max="100" step="1" placeholder="For example 6">
+                    </label>
+                    <span class="cmp-field" style="margin-bottom:6px;">Terms</span>
+                    <div class="cmp-inline" id="o-terms"></div>
+                    <div class="crm-error" id="o-error" style="display:none;"></div>
+                </div>
+                <div class="cmp-card">
+                    <h3>Offer Preview</h3>
+                    <div class="cmp-offer-card">
+                        <span class="badge" id="op-type">Offer</span>
+                        <div class="txt" id="op-text">Choose an offer</div>
+                        <div class="photos" id="op-photos"></div>
+                        <ul id="op-terms"></ul>
+                    </div>
+                    <div class="cmp-note">The offer is given by your restaurant on its own bill. It works once per customer, only for a booking made from the customer's own email link. Your host gives it only when the reservation shows the campaign tag.</div>
+                </div>
+            </div>
+
+            <!-- Step 3: Schedule (Screen 8) -->
+            <div class="cmp-two b-step" data-step="3" style="display:none;">
+                <div class="cmp-card">
+                    <h3>Schedule</h3>
+                    <label class="cmp-field">Campaign name (only you see it)
+                        <input type="text" id="s-name" class="filter-input" maxlength="120" placeholder="For example Weekend Special">
+                    </label>
+                    <h4>Offer period</h4>
+                    <div class="crm-form"><div class="row2">
+                        <label>Start date<input type="date" id="s-start" class="filter-input"></label>
+                        <label>End date<input type="date" id="s-end" class="filter-input"></label>
+                    </div></div>
+                    <span class="cmp-field" style="margin-bottom:0;">Days of the week</span>
+                    <div class="cmp-days" id="s-days">
+                        <button type="button" class="cmp-day on" data-d="1">Mon</button>
+                        <button type="button" class="cmp-day on" data-d="2">Tue</button>
+                        <button type="button" class="cmp-day on" data-d="3">Wed</button>
+                        <button type="button" class="cmp-day on" data-d="4">Thu</button>
+                        <button type="button" class="cmp-day on" data-d="5">Fri</button>
+                        <button type="button" class="cmp-day on" data-d="6">Sat</button>
+                        <button type="button" class="cmp-day on" data-d="0">Sun</button>
+                    </div>
+                    <div class="crm-form" style="margin-top:14px;"><div class="row2">
+                        <label>From (optional)<input type="time" id="s-from" class="filter-input"></label>
+                        <label>To (optional)<input type="time" id="s-to" class="filter-input"></label>
+                    </div></div>
+                    <h4>When to send the email</h4>
+                    <div class="cmp-inline" style="margin-bottom:10px;">
+                        <label><input type="radio" name="sendmode" value="now" checked> Send now</label>
+                        <label><input type="radio" name="sendmode" value="later"> Schedule for later</label>
+                    </div>
+                    <label class="cmp-field" id="s-at-box" style="display:none;">Send date and time (Cairo time, between 9 AM and 6 PM)
+                        <input type="datetime-local" id="s-at" class="filter-input">
+                    </label>
+                    <div class="cmp-note" id="s-window-note"></div>
+                    <div class="crm-error" id="s-error" style="display:none;"></div>
+                </div>
+                <div class="cmp-card">
+                    <h3>Schedule Summary</h3>
+                    <div class="cmp-kv"><span>Offer period</span><b id="ss-period">-</b></div>
+                    <div class="cmp-kv"><span>Valid on</span><b id="ss-days">-</b></div>
+                    <div class="cmp-kv"><span>Time</span><b id="ss-time">All day</b></div>
+                    <div class="cmp-kv"><span>Email sending</span><b id="ss-send">Now</b></div>
+                </div>
+            </div>
+
+            <!-- Step 4: Review (Screen 9) -->
+            <div class="cmp-two b-step" data-step="4" style="display:none;">
+                <div class="cmp-card">
+                    <h3>The email your customers will receive</h3>
+                    <div class="cmp-mail" id="r-mail"></div>
+                </div>
+                <div class="cmp-card">
+                    <h3>Review</h3>
+                    <div class="cmp-kv"><span>Campaign</span><b id="r-name">-</b></div>
+                    <div class="cmp-kv"><span>Audience</span><b id="r-aud">-</b></div>
+                    <div class="cmp-kv"><span>Offer</span><b id="r-offer">-</b></div>
+                    <div class="cmp-kv"><span>Offer period</span><b id="r-period">-</b></div>
+                    <div class="cmp-kv"><span>Valid on</span><b id="r-days">-</b></div>
+                    <div class="cmp-kv"><span>Email sending</span><b id="r-send">-</b></div>
+                    <h4>Cost</h4>
+                    <div class="cmp-kv"><span>Emails that will be sent</span><b id="r-emails">-</b></div>
+                    <div class="cmp-kv"><span>Cost in credits</span><b id="r-credits">-</b></div>
+                    <div class="cmp-kv"><span>Cost in EGP</span><b id="r-egp">-</b></div>
+                    <div class="cmp-kv"><span>Your credit balance</span><b id="r-balance">-</b></div>
+                    <div class="crm-error" id="r-missing" style="display:none;"></div>
+                    <div class="cmp-note">Credits are taken when the sending starts, for the exact number of emails on that day. A customer who unsubscribes before that is not emailed. After sending, nothing can be changed or cancelled.</div>
+                    <label class="cmp-honor"><input type="checkbox" id="r-honor"> <span>I confirm that my restaurant will honor this offer for every customer who books with it.</span></label>
+                    <div class="crm-error" id="r-error" style="display:none;"></div>
+                </div>
+            </div>
+
+            <div class="cmp-actions">
+                <a class="btn-filter secondary" href="campaigns.html" id="b-cancel">Cancel</a>
+                <button class="btn-filter secondary" id="b-back" style="display:none;"><i class="fa fa-arrow-left"></i> Back</button>
+                <button class="btn-filter" id="b-next">Next <i class="fa fa-arrow-right"></i></button>
+                <button class="btn-filter" id="b-buy" style="display:none;"><i class="fa fa-plus"></i> Buy credits</button>
+                <button class="btn-filter" id="b-launch" style="display:none;"><i class="fa fa-paper-plane"></i> Launch Campaign</button>
+            </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Buy credits (from the review step) -->
+    <div class="modal-overlay" id="buy-modal" style="display:none;">
+        <div class="modal-content" style="max-width:520px;">
+            <div class="modal-header">
+                <h3>Buy campaign credits</h3>
+                <button type="button" class="modal-close" data-close="buy-modal">&times;</button>
+            </div>
+            <div class="crm-form">
+                <p class="crm-small">One credit sends one campaign email to one customer. Credits do not expire and cannot be turned back into cash.</p>
+                <div id="buy-packages"></div>
+                <div class="crm-error" id="buy-error" style="display:none;"></div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-filter secondary" data-close="buy-modal">Cancel</button>
+                <button type="button" class="btn-filter" id="buy-pay"><i class="fa fa-credit-card"></i> Pay with card</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/restaurant/auth.js"></script>
+    <script src="../shared/js/restaurant/profile-progress.js"></script>
+    <script src="../shared/js/restaurant/paymob-checkout.js"></script>
+    <script src="../shared/js/restaurant/campaign-credits.js"></script>
+    <script src="../shared/js/restaurant/campaign-builder.js"></script>
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+    <script src="../shared/js/restaurant/pusher-notifications.js"></script>
+</body>
+
+</html>

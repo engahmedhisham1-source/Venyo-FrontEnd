@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Reservation - Venyo</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="../assets/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Vendor CSS -->
+    <link rel="stylesheet" href="../assets/vendors/animate.min.css">
+
+    <!-- Font-icon -->
+    <link rel="stylesheet" href="../assets/fonts/font-icon/style.css">
+
+    <!-- Core Styles -->
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/layout.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/elements.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/extra.css">
+  <link rel="stylesheet" type="text/css" href="../shared/css/customer/venyo-alerts.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/widget.css">
+    <link id="colorpattern" rel="stylesheet" type="text/css" href="../shared/css/core/color/colordefault.css">
+    <link rel="stylesheet" type="text/css" href="../shared/css/core/responsive.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Open+Sans:wght@400;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Page Specific Styles -->
+    <link rel="stylesheet" href="../shared/css/customer/complete-reservation.css">
+<!-- Site fonts (same as the home page) -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&family=Amiri:wght@400;700&family=Markazi+Text:wght@400;500;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body class="page-complete-reservation">
+    <div id="header-placeholder"></div>
+
+    <main class="reservation-wrapper">
+        <!-- Initial Skeleton State -->
+        <div id="pageSkeleton" class="skeleton-details-wrapper">
+            <div class="container mt-5">
+                <div class="skeleton-item title-lg shimmer" style="width: 40%; margin: 0 auto 30px;"></div>
+                <div class="reservation-premium-card" style="padding: 40px;">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="skeleton-item shimmer" style="height: 150px; border-radius: 15px;"></div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="skeleton-item title-md shimmer"></div>
+                            <div class="skeleton-item text-line shimmer"></div>
+                            <div class="skeleton-item text-line shimmer short"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="reservation-container">
+            <!-- Header -->
+            <div class="reservation-header">
+                <h1>You're almost done!</h1>
+                <p>Complete your reservation details</p>
+            </div>
+
+            <!-- Restaurant Information -->
+            <div class="restaurant-info">
+                <div class="restaurant-card">
+                    <img src="../assets/images/background/bg1.jpg" alt="" class="restaurant-image" id="resImage">
+                    <div class="restaurant-details">
+                        <h3 id="resName">Loading restaurant...</h3>
+                        <div class="reservation-details">
+                            <div class="detail-item">
+                                <i class="fas fa-calendar"></i>
+                                <span id="resDate">...</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-clock"></i>
+                                <span id="resTime">...</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-users"></i>
+                                <span id="resGuests">...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timer-message" id="timerWrapper" style="display:none;">
+                    <i class="fas fa-hourglass-half"></i> We're holding this table for you for <span
+                        id="resTimer">--:--</span> minutes
+                </div>
+            </div>
+
+            <!-- Diner Details Section -->
+            <div class="diner-section">
+                <h2 class="section-title"><i class="fas fa-user-circle"></i> Diner details</h2>
+
+                <div class="diner-name" id="displayUserName">...</div>
+
+                <form>
+                    <div class="form-section">
+                        <div class="form-group">
+                            <label for="name"><i class="fas fa-user"></i> Name</label>
+                            <input type="text" class="form-control" id="name" placeholder="Loading..." required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone"><i class="fas fa-phone"></i> Phone number</label>
+                            <div class="phone-input-group">
+                                <div class="country-selector">
+                                    <img src="https://flagcdn.com/w20/eg.png" alt="Egypt" class="country-flag">
+                                    <span>+20</span>
+                                </div>
+                                <input type="tel" class="form-control phone-input" id="phone" placeholder="Loading..."
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                            <input type="email" class="form-control" id="email" placeholder="Loading..." readonly
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="occasion"><i class="fas fa-glass-cheers"></i> What's the occasion? <span
+                                        class="text-danger">*</span></label>
+
+                                <!-- Premium Hybrid Combo Box (Same as Profile) -->
+                                <div class="combo-box-wrapper" id="occasionWrapper">
+                                    <input type="text" class="form-control" id="occasionDisplay" autocomplete="off"
+                                        placeholder="e.g. Birthday, Anniversary, Date Night..."
+                                        onfocus="VENYO_RESERVATION.showCombo()"
+                                        oninput="VENYO_RESERVATION.filterCombo()">
+                                    <div class="combo-arrow" onclick="VENYO_RESERVATION.toggleCombo()">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </div>
+                                    <div class="combo-results-list hidden-element" id="comboResults">
+                                        <!-- Suggestions will be injected here -->
+                                    </div>
+                                    <input type="hidden" id="occasion" name="occasion" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="instagram"><i class="fab fa-instagram"></i> Instagram account
+                                    (optional)</label>
+                                <div class="input-group" style="width: 100%;">
+                                    <span class="input-group-addon"
+                                        style="background:#f8f9fa; border:1px solid #ddd; border-right:none; border-radius: 12px 0 0 12px;">@</span>
+                                    <input type="text" class="form-control" id="instagram" placeholder="yourusername"
+                                        style="border-radius: 0 12px 12px 0; height: 45px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-leaf"></i> Dietary preferences (optional)</label>
+                        <div class="dietary-tags" id="dietaryTags">
+                            <div class="diet-tag" data-value="Vegetarian">Vegetarian</div>
+                            <div class="diet-tag" data-value="Vegan">Vegan</div>
+                            <div class="diet-tag" data-value="Gluten-free">Gluten-free</div>
+                            <div class="diet-tag" data-value="Halal">Halal</div>
+                            <div class="diet-tag" data-value="Dairy-free">Dairy-free</div>
+                        </div>
+                        <input type="hidden" id="dietaryPreferences">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-exclamation-triangle"></i> Allergies (optional)</label>
+                        <p class="field-hint" style="margin:2px 0 8px; font-size:12px; color: var(--venyo-text-light);">
+                            Select any that apply so the restaurant can prepare safely.</p>
+                        <div class="dietary-tags" id="allergyTags">
+                            <div class="diet-tag" data-value="Peanuts">Peanuts</div>
+                            <div class="diet-tag" data-value="Tree Nuts">Tree Nuts</div>
+                            <div class="diet-tag" data-value="Milk (Dairy)">Milk (Dairy)</div>
+                            <div class="diet-tag" data-value="Eggs">Eggs</div>
+                            <div class="diet-tag" data-value="Shellfish">Shellfish</div>
+                            <div class="diet-tag" data-value="Fish">Fish</div>
+                            <div class="diet-tag" data-value="Sesame">Sesame</div>
+                            <div class="diet-tag" data-value="Wheat (Gluten)">Wheat (Gluten)</div>
+                            <div class="diet-tag" data-value="Soy">Soy</div>
+                            <div class="diet-tag" data-value="No allergies" data-none="1">No allergies</div>
+                            <div class="diet-tag" data-other="1">Other</div>
+                        </div>
+                        <input type="text" id="allergyOther" class="form-control" maxlength="100"
+                            placeholder="Type your allergy"
+                            style="display:none; margin-top:10px; height:45px; border-radius:12px;">
+                        <input type="hidden" id="allergies">
+                    </div>
+
+                    <!-- Visit Frequency -->
+                    <div class="form-section" style="margin-top: 20px;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="visitFrequency"><i class="fas fa-history"></i> Have you visited before?
+                                        (optional)</label>
+                                    <select id="visitFrequency" class="form-control"
+                                        style="height: 50px; border-radius: 12px;">
+                                        <option value="">-- Select --</option>
+                                        <option value="first_time">First Time Visit</option>
+                                        <option value="returning">I've Been Here Before</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6" id="favoriteTableGroup" style="display: none;">
+                                <div class="form-group">
+                                    <label for="favoriteTable"><i class="fas fa-chair"></i> Your Favorite Table
+                                        (optional)</label>
+                                    <input type="text" id="favoriteTable" class="form-control"
+                                        placeholder="e.g., Table 5, Corner booth"
+                                        style="height: 50px; border-radius: 12px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="special-request"><i class="fas fa-comment-dots"></i> Add a special request
+                            (optional)</label>
+                        <div class="textarea-wrapper">
+                            <textarea class="form-control" id="specialRequest" rows="4" maxlength="75"
+                                placeholder="Any dietary restrictions or special requests?"></textarea>
+                            <span class="char-counter" id="charCounter">0/75 characters</span>
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="newsletter">
+                        <label for="newsletter">Sign me up to receive dining offers and news from this restaurant by
+                            email.</label>
+                    </div>
+
+                    <div class="preorder-invitation">
+                        <i class="fas fa-utensils"></i>
+                        <div class="text">
+                            <h4>Want to save time?</h4>
+                            <p>You can pre-order your favorite dishes after confirming this reservation!</p>
+                        </div>
+                    </div>
+            </div>
+
+            <div class="submit-section">
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-check-circle"></i> Complete reservation
+                </button>
+            </div>
+
+            <div class="legal-text">
+                By clicking "Complete reservation" you agree to the <a href="terms.html">Terms of Use</a> and <a href="privacy.html">Privacy
+                    Policy</a>. You also agree to receive dining offers and news from this
+                restaurant by email. Message & data rates may apply.
+            </div>
+            </form>
+        </div>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <!-- JavaScript -->
+    <script src="../assets/vendors/jquery-1.10.2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Venyo Core -->
+    <script src="../shared/js/core/config.js"></script>
+    <script src="../shared/js/core/ui-utils.js"></script>
+    <script src="../shared/js/core/api.js"></script>
+    <script src="../shared/js/core/auth.js"></script>
+    <script src="../shared/js/customer/reservation-completion.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,23 @@
+# Never upload secrets, installed packages, uploads, logs or database files
+.env
+.env.*
+!.env.example
+/api/.env
+/api/.env.*
+!/api/.env.example
+/vendor/
+/api/vendor/
+node_modules/
+/api/storage/
+/api/public/storage/
+/api/public/storage2/
+/api/bootstrap/cache/*.php
+.phpunit.result.cache
+.claude/
+*.patch
+*.sql
+*.sql.gz
+*.zip
+*.bak
+*.log
+logo new .jpeg
