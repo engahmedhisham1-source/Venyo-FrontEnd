@@ -3556,3 +3556,24 @@ html {
     border-radius: 20px !important;
     padding-bottom: 30px !important;
 }
+
+/* Release C2 (B174): one mark per paid visibility level on the restaurant card */
+.promoted-badge.boost-premier {
+  background: linear-gradient(135deg, #B8922A 0%, #F3DE8A 45%, #C9A227 62%, #EED58A 100%);
+  color: #1D1428;
+  box-shadow: 0 4px 12px rgba(184, 146, 42, 0.35);
+}
+.promoted-badge.boost-promoted {
+  background: #642097;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(100, 32, 151, 0.3);
+}
+.promoted-badge.boost-featured {
+  background: #FFFFFF;
+  color: #5B1D8C;
+  border: 1px solid #5B1D8C;
+  box-shadow: 0 4px 12px rgba(91, 29, 140, 0.15);
+}
+.card-modern.promoted.boost-premier { border-color: #C9A227; }
+.card-modern.promoted.boost-promoted { border-color: #642097; }
+.card-modern.promoted.boost-featured { border-color: #B79AD3; }

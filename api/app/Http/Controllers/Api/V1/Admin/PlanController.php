@@ -30,6 +30,7 @@ class PlanController extends BaseController
             'price' => 'required|numeric|min:0',
             'duration_days' => 'required|integer|min:1',
             'is_promoted_included' => 'boolean',
+            'discount_percent' => 'nullable|numeric|min:0|max:90', // Release C2 (B111)
         ]);
 
         if ($validator->fails())
@@ -54,8 +55,25 @@ class PlanController extends BaseController
     public function update(Request $request, int $id): JsonResponse
     {
         $plan = Plan::findOrFail($id);
+        $validator = Validator::make($request->all(), [
+            'price' => 'sometimes|numeric|min:0',
+            'duration_days' => 'sometimes|integer|min:1',
+            'discount_percent' => 'nullable|numeric|min:0|max:90', // Release C2 (B111)
+        ]);
+        if ($validator->fails())
+            return $this->validationError($validator->errors());
+
         $oldPrice = $plan->price;
+        $oldDiscount = (float) $plan->discount_percent;
         $plan->update($request->all());
+
+        if ($request->has('discount_percent') && $oldDiscount !== (float) $plan->discount_percent) {
+            \App\Utils\CriticalLogger::billing('PLAN_DISCOUNT_UPDATED', [
+                'plan_id' => $plan->id,
+                'old_discount_percent' => $oldDiscount,
+                'new_discount_percent' => (float) $plan->discount_percent,
+            ]);
+        }
 
         if ($request->has('price') && (float) $oldPrice !== (float) $plan->price) {
             \App\Utils\CriticalLogger::billing('PLAN_PRICE_UPDATED', [

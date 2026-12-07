@@ -25,7 +25,7 @@ class Setting extends Model
      * The commission used when the admin has not changed it. Since the "adjustable
      * commission" change, read the live value with commissionPercent(), not this constant.
      */
-    public const COMMISSION_PERCENT = 7.5;
+    public const COMMISSION_PERCENT = 10.0;
 
     /**
      * The deposit can never be lower than the commission, otherwise the
@@ -37,6 +37,29 @@ class Setting extends Model
     public const PAYOUT_WEEKDAY = 'payout_weekday';
     public const PAYOUT_CUTOFF_TIME = 'payout_cutoff_time';
     public const PAYOUT_SEND_TIME = 'payout_send_time';
+
+    /**
+     * Release C2 (B162, Loyalty Final V3 E1): the pre-order deposit depends on the diner's
+     * status at THAT restaurant (the ladder of B91, see CrmService::statusForVisits()).
+     * Status => [setting key, default percent].
+     */
+    public const DEPOSIT_BY_STATUS = [
+        'first_timer' => ['deposit_first_timer_percent', 40.0],
+        'returning'   => ['deposit_returning_percent', 35.0],
+        'regular'     => ['deposit_regular_percent', 25.0],
+        'vip'         => ['deposit_vip_percent', 10.0],
+    ];
+
+    public const STATUS_NAMES = [
+        'first_timer' => 'First-timer',
+        'returning'   => 'Returning',
+        'regular'     => 'Regular',
+        'vip'         => 'VIP',
+    ];
+
+    /** Release C2 (B112): subscription discount for a restaurant's 2nd branch, and its 3rd and later branches. */
+    public const BRANCH_DISCOUNT_2 = 'branch_discount_2_percent';
+    public const BRANCH_DISCOUNT_3 = 'branch_discount_3_percent';
 
     private const CACHE_KEY = 'venyo_settings_map';
 
@@ -66,14 +89,49 @@ class Setting extends Model
     }
 
     /**
-     * Deposit percentage, clamped so a bad stored value can never produce a
-     * negative charge or a charge above the order total.
+     * Release C2: the First-timer deposit. Kept under this name for the places that need one
+     * number without knowing the diner (the highest deposit, so nobody is ever quoted too little).
      */
     public static function depositPercent(): float
     {
-        $percent = (float) static::getValue(self::PREORDER_DEPOSIT_PERCENT, 50);
+        return static::depositPercentFor('first_timer');
+    }
+
+    /**
+     * Release C2: the deposit for one status, clamped so a bad stored value can never produce a
+     * charge below Venyo's commission (the restaurant share would go negative) or above the total.
+     */
+    public static function depositPercentFor(?string $status): float
+    {
+        $status = isset(self::DEPOSIT_BY_STATUS[$status]) ? $status : 'first_timer';
+        [$key, $default] = self::DEPOSIT_BY_STATUS[$status];
+        $percent = (float) static::getValue($key, $default);
 
         return max(static::minDepositPercent(), min(100.0, $percent));
+    }
+
+    /** Release C2: all four deposits, status => percent. */
+    public static function depositsByStatus(): array
+    {
+        $out = [];
+        foreach (array_keys(self::DEPOSIT_BY_STATUS) as $status) {
+            $out[$status] = static::depositPercentFor($status);
+        }
+
+        return $out;
+    }
+
+    /** Release C2: branch discount in percent for a restaurant's branch number (1 = main or only restaurant). */
+    public static function branchDiscountPercent(int $branchNumber): float
+    {
+        if ($branchNumber <= 1) {
+            return 0.0;
+        }
+        $value = $branchNumber === 2
+            ? static::getValue(self::BRANCH_DISCOUNT_2, 30)
+            : static::getValue(self::BRANCH_DISCOUNT_3, 50);
+
+        return max(0.0, min(90.0, (float) $value));
     }
 
     /**

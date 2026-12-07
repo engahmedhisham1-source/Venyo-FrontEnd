@@ -68,7 +68,8 @@ class PayoutAdminController extends BaseController
             }
         }
 
-        $failedLast = Payout::whereNotNull('payout_batch_id')->where('status', 'failed')
+        // Release C2 (G95c): failed AND not-sent (skipped) lines both need Boss's attention.
+        $failedLast = Payout::whereNotNull('payout_batch_id')->whereIn('status', ['failed', 'skipped'])
             ->where('created_at', '>=', now()->subDays(8))->count();
 
         $history = PayoutBatch::orderByDesc('cutoff_at')->limit(12)->get()->map(function (PayoutBatch $b) use ($tz) {

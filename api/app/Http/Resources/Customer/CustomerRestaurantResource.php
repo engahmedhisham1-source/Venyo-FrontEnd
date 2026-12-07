@@ -101,6 +101,9 @@ class CustomerRestaurantResource extends JsonResource
             'is_promoted' => $this->relationLoaded('activePromotion')
                 ? (bool) $this->activePromotion
                 : $this->is_promoted,
+            // Release C2 (B174): the paid level shown as a mark on the card: premier, promoted, featured or null.
+            'boost_level' => $boostLevel = $this->resource->boostLevel(),
+            'boost_mark' => $boostLevel ? \App\Models\PromotionTemplate::LEVELS[$boostLevel]['mark'] : null,
             'is_favorite' => isset($this->favorites_exists) ? (bool) $this->favorites_exists : false,
             'slots' => $this->relationLoaded('slots') ? $this->slots->map(fn($slot) => [
                 'id' => $slot->hashed_id,

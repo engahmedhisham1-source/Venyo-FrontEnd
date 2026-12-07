@@ -327,8 +327,12 @@ class ReservationController extends BaseController
             'refund_policy_accepted' => true,
         ]);
 
-        // Calculate the deposit / pay-at-restaurant split
-        $order->calculateSplit();
+        // Calculate the deposit / pay-at-restaurant split.
+        // Release C2 (B162): the deposit follows the diner's status at this restaurant.
+        $depositStatus = $reservation->restaurant
+            ? app(\App\Services\CrmService::class)->statusOfUser($reservation->restaurant, (int) $request->user()->id)
+            : 'first_timer';
+        $order->calculateSplit($depositStatus);
         $order->save();
 
         // Create all items under this order

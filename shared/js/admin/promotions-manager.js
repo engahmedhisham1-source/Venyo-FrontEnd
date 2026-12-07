@@ -38,6 +38,21 @@ const PromotionsManager = {
                         </div>
                     `
                 },
+                {
+                    // Release C2 (B174): Premier (home carousel, first in search), Promoted (second), Featured (third).
+                    data: 'level',
+                    render: d => {
+                        const lv = d || 'featured';
+                        const styles = {
+                            premier: 'background:linear-gradient(135deg,#B8922A 0%,#F3DE8A 45%,#C9A227 62%,#EED58A 100%);color:#1D1428;',
+                            promoted: 'background:#642097;color:#fff;',
+                            featured: 'background:#fff;color:#5B1D8C;border:1px solid #5B1D8C;'
+                        };
+                        const names = { premier: 'Premier', promoted: 'Promoted', featured: 'Featured' };
+                        const where = { premier: 'Home carousel, 1st in search', promoted: '2nd in search', featured: '3rd in search' };
+                        return `<span style="padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;${styles[lv] || ''}">${names[lv] || lv}</span><div class="text-muted" style="font-size:12px;margin-top:4px;">${where[lv] || ''}</div>`;
+                    }
+                },
                 { 
                     data: 'price_per_day', 
                     render: d => `<span class="fw-bold text-primary">${ADMIN_UI.formatCurrency(d)}</span> / day` 
@@ -281,6 +296,14 @@ const PromotionsManager = {
 
                     <div class="form-section-title">Pricing & Rules</div>
                     <div class="admin-form-group">
+                        <label>Level (sets the mark on the card and the place in search)</label>
+                        <select id="t-level" class="admin-form-control">
+                            <option value="premier" ${item?.level === 'premier' ? 'selected' : ''}>Premier: home page carousel and first in search</option>
+                            <option value="promoted" ${item?.level === 'promoted' ? 'selected' : ''}>Promoted: second in search</option>
+                            <option value="featured" ${(!item || !item.level || item.level === 'featured') ? 'selected' : ''}>Featured: third in search</option>
+                        </select>
+                    </div>
+                    <div class="admin-form-group">
                         <label>Price Per Day (EGP)</label>
                         <input id="t-price" type="number" step="0.01" class="admin-form-control" placeholder="0.00" value="${item?.price_per_day || ''}">
                     </div>
@@ -313,6 +336,7 @@ const PromotionsManager = {
                     name_en: name_en,
                     name_ar: $('#t-name-ar').val(),
                     price_per_day: parseFloat(price),
+                    level: $('#t-level').val(),
                     description_en: $('#t-desc').val(),
                     is_active: true
                 };

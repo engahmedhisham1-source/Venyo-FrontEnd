@@ -21,7 +21,8 @@ use Illuminate\Support\Str;
  *  - Total visits  = visits before Venyo (entered by the manager) + completed visits through Venyo.
  *  - Total spent   = before Venyo + all pre-order totals of completed reservations + manager adjustment,
  *                    never below zero.
- *  - Labels        : 1 visit New, 2-3 Returning, 4-6 Regular, 7+ VIP; Inactive = last visit more than
+ *  - Labels        : the ladder of B91 (Release C2): 1 visit New (First-timer), 2 Returning, 3-4 Regular,
+ *                    5+ VIP (see RETURNING_AT, REGULAR_AT, VIP_AT); Inactive = last visit more than
  *                    30 days ago; High Spender = total spent >= the restaurant's own amount;
  *                    Birthday = birthday in the current month.
  *  - The diner's email is never returned by this class to the restaurant.
@@ -29,6 +30,11 @@ use Illuminate\Support\Str;
 class CrmService
 {
     public const INACTIVE_DAYS = 30;
+
+    /** Release C2: the guest ladder of B91. Visits needed to reach each step. */
+    public const RETURNING_AT = 2;
+    public const REGULAR_AT = 3;
+    public const VIP_AT = 5;
     public const FLAG_LIMIT = 100;          // flagged imported contacts before imports/campaigns pause
     public const MAX_IMPORT_ROWS = 500;     // rows accepted from one file
 
@@ -114,13 +120,13 @@ class CrmService
                             $w->orWhereRaw('g.total_visits = 1');
                             break;
                         case 'returning':
-                            $w->orWhereRaw('g.total_visits BETWEEN 2 AND 3');
+                            $w->orWhereRaw('(g.total_visits >= ? AND g.total_visits < ?)', [self::RETURNING_AT, self::REGULAR_AT]);
                             break;
                         case 'regular':
-                            $w->orWhereRaw('g.total_visits BETWEEN 4 AND 6');
+                            $w->orWhereRaw('(g.total_visits >= ? AND g.total_visits < ?)', [self::REGULAR_AT, self::VIP_AT]);
                             break;
                         case 'vip':
-                            $w->orWhereRaw('g.total_visits >= 7');
+                            $w->orWhereRaw('g.total_visits >= ?', [self::VIP_AT]);
                             break;
                         case 'inactive':
                             $w->orWhereRaw('(g.total_visits >= 1 AND g.last_visit IS NOT NULL AND g.last_visit < ?)', [$cutoff]);
@@ -217,11 +223,11 @@ class CrmService
 
         if ($visits === 1) {
             $labels[] = 'new';
-        } elseif ($visits >= 2 && $visits <= 3) {
+        } elseif ($visits >= self::RETURNING_AT && $visits < self::REGULAR_AT) {
             $labels[] = 'returning';
-        } elseif ($visits >= 4 && $visits <= 6) {
+        } elseif ($visits >= self::REGULAR_AT && $visits < self::VIP_AT) {
             $labels[] = 'regular';
-        } elseif ($visits >= 7) {
+        } elseif ($visits >= self::VIP_AT) {
             $labels[] = 'vip';
         }
 
@@ -269,17 +275,43 @@ class CrmService
         return $prior + $venyo;
     }
 
-    /** Regular (4 to 6 visits) or VIP (7 or more) at this restaurant. */
+    /** Regular (3 or 4 visits) or VIP (5 or more) at this restaurant (B91). */
     public function isRegularOrVip(Restaurant $restaurant, int $userId): bool
     {
-        return $this->visitsOfUser($restaurant, $userId) >= 4;
+        return $this->visitsOfUser($restaurant, $userId) >= self::REGULAR_AT;
     }
 
     /** 'regular', 'vip' or null: the gold badge the host sees next to a reservation. */
     public function loyaltyBadge(Restaurant $restaurant, int $userId): ?string
     {
         $visits = $this->visitsOfUser($restaurant, $userId);
-        return $visits >= 7 ? 'vip' : ($visits >= 4 ? 'regular' : null);
+        return $visits >= self::VIP_AT ? 'vip' : ($visits >= self::REGULAR_AT ? 'regular' : null);
+    }
+
+    /**
+     * Release C2: the diner's step on the ladder for the deposit (B162, Loyalty Final V3 E1).
+     * Counted from COMPLETED visits, like the CRM labels: no visit yet or 1 visit = First-timer,
+     * 2 = Returning, 3 to 4 = Regular, 5 or more = VIP. A guest the manager promoted by editing
+     * his visits before Venyo (prior_visits) gets the deposit of his new step.
+     */
+    public static function statusForVisits(int $visits): string
+    {
+        if ($visits >= self::VIP_AT) {
+            return 'vip';
+        }
+        if ($visits >= self::REGULAR_AT) {
+            return 'regular';
+        }
+        if ($visits >= self::RETURNING_AT) {
+            return 'returning';
+        }
+
+        return 'first_timer';
+    }
+
+    public function statusOfUser(Restaurant $restaurant, ?int $userId): string
+    {
+        return $userId ? self::statusForVisits($this->visitsOfUser($restaurant, $userId)) : 'first_timer';
     }
 
     /** One list row for the restaurant's screen. No email on purpose. */
@@ -752,7 +784,7 @@ class CrmService
         $defaults = [
             ['Birthdays This Month', 'Guests whose birthday is this month', ['birthday_month' => 'current']],
             ['Inactive 30+ Days', 'Guests with no completed visit in the last 30 days', ['labels' => ['inactive']]],
-            ['VIP', 'Guests with 7 or more visits', ['labels' => ['vip']]],
+            ['VIP', 'Guests with 5 or more visits', ['labels' => ['vip']]],
             ['High Spenders', 'Guests whose total spent reached your High Spender amount', ['labels' => ['high_spender']]],
         ];
 

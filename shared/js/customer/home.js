@@ -30,6 +30,8 @@ const VENYO_HOME = {
         this.lastQueryKey = null;
 
         $('#restaurantSearchBtn').on('click', () => this.submitSearch());
+        // Release C2 (B165): the sort choice on the restaurants page.
+        $('#sortOrder').on('change', () => this.scheduleLoadRestaurants());
         $('#restaurantSearch').on('keydown', (e) => {
             if (e.which === 13 || e.key === 'Enter') {
                 e.preventDefault();
@@ -68,7 +70,8 @@ const VENYO_HOME = {
             subArea: this.filterVal('subArea') || '',
             cuisine: this.filterVal('cuisine') || '',
             type: this.filterVal('type') || '',
-            date: $('#filterDate').val() || ''
+            date: $('#filterDate').val() || '',
+            order: $('#sortOrder').val() || ''
         });
     },
 
@@ -362,6 +365,8 @@ const VENYO_HOME = {
             'filter[cuisine_type_id]': this.filterVal('cuisine'),
             'filter[restaurant_type_id]': this.filterVal('type'),
             'date': $('#filterDate').val(),
+            // Release C2 (B165): Relevance by default; the diner can pick Most booked, Top rated or Newest.
+            'order': $('#sortOrder').val(),
             'limit': 15
         };
 
@@ -451,9 +456,13 @@ const VENYO_HOME = {
             let badgeHtml = '';
             let highlightClass = '';
             
-            if (isPromoted) {
-                badgeHtml = '<div class="promoted-badge"><i class="fas fa-crown"></i> Promoted</div>';
-                highlightClass = 'promoted';
+            // Release C2 (B174): each paid level shows its own mark (Premier, Promoted, Featured).
+            if (res.boost_level) {
+                badgeHtml = `<div class="promoted-badge boost-${res.boost_level}"><i class="fas fa-crown"></i> ${res.boost_mark}</div>`;
+                highlightClass = 'promoted boost-' + res.boost_level;
+            } else if (isPromoted) {
+                badgeHtml = '<div class="promoted-badge boost-featured"><i class="fas fa-crown"></i> Featured</div>';
+                highlightClass = 'promoted boost-featured';
             }
 
             const cardHtml = `

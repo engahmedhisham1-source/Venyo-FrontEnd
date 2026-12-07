@@ -112,6 +112,23 @@ class WeeklyPayoutService
             ->get();
     }
 
+    /**
+     * Release C2 (G95a): the date N working days after $from. Working days in Egypt: Sunday to Thursday
+     * (Friday and Saturday are the weekend). From a Thursday: 2 = Monday, 3 = Tuesday.
+     */
+    public static function addWorkingDays(Carbon $from, int $days): Carbon
+    {
+        $d = $from->copy()->startOfDay();
+        while ($days > 0) {
+            $d->addDay();
+            if (!in_array($d->dayOfWeek, [Carbon::FRIDAY, Carbon::SATURDAY], true)) {
+                $days--;
+            }
+        }
+
+        return $d;
+    }
+
     public function bookingMoment(Order $order): ?Carbon
     {
         $r = $order->reservation;

@@ -22,6 +22,9 @@ class OrderResource extends JsonResource
             'online_amount' => (float) ($this->online_amount ?? 0),
             'remaining_amount' => (float) ($this->remaining_amount ?? 0),
             'venyo_commission' => (float) ($this->venyo_commission ?? 0),
+            // Release C2: the diner's status that set this order's deposit (First-timer, Returning, Regular, VIP).
+            'deposit_status' => $this->deposit_status,
+            'deposit_status_name' => \App\Models\Setting::STATUS_NAMES[$this->deposit_status ?? ''] ?? null,
             'restaurant_share' => (float) ($this->restaurant_share ?? 0),
             'paid_at' => $this->paid_at?->toIso8601String(),
             'created_at' => $this->created_at->toIso8601String(),

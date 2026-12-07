@@ -113,6 +113,7 @@ const VENYO_RESTAURANTS = {
             'filter[sub_area_id]': $('#filterSubArea').val(),
             'filter[cuisine_type_id]': $('#filterCuisine').val(),
             'filter[restaurant_type_id]': $('#filterType').val(),
+            'order': $('#sortOrder').val(),
             'page': page,
             'limit': this.limit
         };
@@ -164,9 +165,13 @@ const VENYO_RESTAURANTS = {
         restaurants.forEach(res => {
             let badgeHtml = '';
             let highlightClass = '';
-            if (res.is_promoted) {
-                badgeHtml = '<div class="promoted-badge"><i class="fas fa-crown"></i> Promoted</div>';
-                highlightClass = 'promoted';
+            // Release C2 (B174): each paid level shows its own mark (Premier, Promoted, Featured).
+            if (res.boost_level) {
+                badgeHtml = `<div class="promoted-badge boost-${res.boost_level}"><i class="fas fa-crown"></i> ${res.boost_mark}</div>`;
+                highlightClass = 'promoted boost-' + res.boost_level;
+            } else if (res.is_promoted) {
+                badgeHtml = '<div class="promoted-badge boost-featured"><i class="fas fa-crown"></i> Featured</div>';
+                highlightClass = 'promoted boost-featured';
             }
 
             container.append(`

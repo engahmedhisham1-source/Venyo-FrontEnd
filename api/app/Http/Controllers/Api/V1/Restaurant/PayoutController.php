@@ -45,11 +45,15 @@ class PayoutController extends BaseController
         } else {
             $cutoff = $this->weekly->nextCutoff($now);
             $sendAt = $this->weekly->sendTimeFor($cutoff);
-            $orders = $this->weekly->eligibleOrders($cutoff, $restaurant->id);
+            // Release C2 (G95b): orders with nothing for the restaurant (for example a VIP deposit equal to
+            // Venyo's commission) are settled at the cutoff and are not listed.
+            $orders = $this->weekly->eligibleOrders($cutoff, $restaurant->id)
+                ->filter(fn(Order $o) => (float) $o->restaurant_share > 0)->values();
             $total = round((float) $orders->sum('restaurant_share'), 2);
         }
 
-        $waiting = $this->weekly->waitingOrders($restaurant->id, $this->weekly->nextCutoff($now));
+        $waiting = $this->weekly->waitingOrders($restaurant->id, $this->weekly->nextCutoff($now))
+            ->filter(fn(Order $o) => (float) $o->restaurant_share > 0)->values();
 
         $past = Payout::where('restaurant_id', $restaurant->id)
             ->whereNotNull('payout_batch_id')
@@ -74,8 +78,10 @@ class PayoutController extends BaseController
         return $this->success([
             'next' => [
                 'send_at' => $sendAt->toIso8601String(),
-                'arrives_by' => $sendAt->copy()->addDays(4)->toDateString(),     // Monday
-                'arrives_latest' => $sendAt->copy()->addDays(5)->toDateString(), // Tuesday
+                // Release C2 (G95a): 2 and 3 working days after the send day (Egypt: Sunday to Thursday),
+                // whatever payout day Boss chose. From a Thursday: Monday, at the latest Tuesday.
+                'arrives_by' => WeeklyPayoutService::addWorkingDays($sendAt, 2)->toDateString(),
+                'arrives_latest' => WeeklyPayoutService::addWorkingDays($sendAt, 3)->toDateString(),
                 'total' => $total,
                 'lines' => $orders->map(fn(Order $o) => $this->orderLine($o))->values(),
             ],

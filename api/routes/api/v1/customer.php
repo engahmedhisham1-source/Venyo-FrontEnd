@@ -60,13 +60,34 @@ Route::get('offers/{token}', [\App\Http\Controllers\Api\V1\Customer\OfferControl
     ->middleware('throttle:60,1');
 
 // Pre-order Config (Public)
-Route::get('/preorder/config', function () {
+Route::get('/preorder/config', function (\Illuminate\Http\Request $request) {
+    // Release C2 (B162): the deposit depends on the diner's status at the restaurant.
+    // Without a signed-in diner and his reservation, the First-timer deposit (the highest) is quoted.
+    $deposits = \App\Models\Setting::depositsByStatus();
+    $status = 'first_timer';
+    $user = auth('sanctum')->user();
+    $rawId = (string) $request->query('reservation_id', '');
+    if ($user instanceof \App\Models\User && $rawId !== '') {
+        $realId = \App\Models\Reservation::decodeId($rawId) ?? (ctype_digit($rawId) ? (int) $rawId : null);
+        $reservation = $realId
+            ? \App\Models\Reservation::with('restaurant')->where('id', $realId)->where('user_id', $user->id)->first()
+            : null;
+        if ($reservation && $reservation->restaurant) {
+            $status = app(\App\Services\CrmService::class)->statusOfUser($reservation->restaurant, (int) $user->id);
+        }
+    }
+
     return response()->json([
         'success' => true,
         'data' => [
             'free_period_enabled' => config('preorder.free_period_enabled', false),
-            // Share of the total collected online — set from the admin panel.
-            'deposit_percent' => \App\Models\Setting::depositPercent(),
+            // Share of the total collected online for THIS diner — set per status from the admin panel.
+            'deposit_percent' => $deposits[$status],
+            'deposit_status' => $status,
+            'deposit_status_name' => \App\Models\Setting::STATUS_NAMES[$status],
+            'deposit_by_status' => $deposits,
+            'deposit_min_percent' => min($deposits),
+            'deposit_max_percent' => max($deposits),
             'commission_percent' => \App\Models\Setting::commissionPercent(),
         ],
     ]);
