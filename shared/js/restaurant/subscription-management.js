@@ -243,7 +243,7 @@ $(document).ready(function () {
             <div class="plan-meta">
                 <div class="meta-item">
                     <span class="meta-label">Total Investment</span>
-                    <span class="meta-value">${plan.price} EGP / ${plan.duration_days || '-'} Days</span>
+                    <span class="meta-value">${(subscription.invoices && subscription.invoices.length) ? subscription.invoices[subscription.invoices.length - 1].amount : plan.price} EGP / ${plan.duration_days || '-'} Days</span>
                 </div>
                 <div class="meta-item">
                     <span class="meta-label">Activated On</span>
@@ -385,6 +385,7 @@ $(document).ready(function () {
                             <span class="amount">${plan.price} EGP</span>
                             <span class="period">/ ${durationText}</span>
                         </div>
+                        ${(plan.list_price && plan.list_price > plan.price) ? `<div class="plan-discount-note" style="font-size:13px;color:#5f2265;margin-top:4px;"><s style="opacity:.6;">${plan.list_price} EGP</s> ${[plan.plan_discount_percent > 0 ? plan.plan_discount_percent + '% off this plan' : '', plan.branch_discount_percent > 0 ? plan.branch_discount_percent + '% branch discount' : ''].filter(Boolean).join(' + ')}</div>` : ''}
                     </div>
                     <ul class="features-list">
                         ${featuresList || '<li><i class="fa fa-check-circle"></i> Standard business features</li>'}

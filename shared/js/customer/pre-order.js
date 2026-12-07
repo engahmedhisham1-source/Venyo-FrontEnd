@@ -21,7 +21,8 @@ $(document).ready(function() {
         isPrevOrdersPanelOpen: false,
         isSidebarVisible: window.innerWidth >= 768, // Visible by default on desktop
         isFreePeriod: false, // Free pre-order promotional period
-        depositPercent: 50, // Paid online at checkout; overwritten by /preorder/config
+        depositPercent: 40, // Paid online at checkout; overwritten by /preorder/config
+        depositStatusName: '', // Release C2: the diner's status at this restaurant (First-timer, Returning, Regular, VIP)
 
         init: function() {
             if (typeof VENYO_UI !== 'undefined' && VENYO_UI.ensureAlertStyles) {
@@ -57,7 +58,10 @@ $(document).ready(function() {
         },
 
         loadPreorderConfig: function() {
-            VENYO_API.get('/customer/preorder/config', null, false)
+            // Release C2 (B162): the deposit depends on the diner's status at this restaurant,
+            // so the reservation is sent and the call is signed in when possible.
+            const signedIn = typeof VENYO_AUTH !== 'undefined' && VENYO_AUTH.isLoggedIn();
+            VENYO_API.get('/customer/preorder/config', { reservation_id: this.reservationId }, signedIn)
                 .done((response) => {
                     if (!response.success) return;
 
@@ -65,6 +69,7 @@ $(document).ready(function() {
                     if (!isNaN(percent)) {
                         this.depositPercent = percent;
                     }
+                    this.depositStatusName = response.data.deposit_status_name || '';
 
                     if (response.data.free_period_enabled) {
                         this.isFreePeriod = true;
@@ -973,7 +978,7 @@ $(document).ready(function() {
                             </div>
                             <hr style="margin: 10px 0; border-color: rgba(95,34,101,0.15);">
                             <div class="breakdown-row online-row">
-                                <span>Pay now (${depositPercent}%)</span>
+                                <span>Pay now (${depositPercent}%${this.depositStatusName ? ', your ' + this.escapeHtml(this.depositStatusName) + ' deposit' : ''})</span>
                                 <span class="amount highlight">EGP ${onlineAmount}</span>
                             </div>
                             <div class="breakdown-row remaining-row">

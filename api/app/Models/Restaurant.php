@@ -29,6 +29,7 @@ class Restaurant extends Model
 
     protected $fillable = [
         'owner_id',
+        'branch_number', // Release C2 (B112): 1 = main or only restaurant, 2 = 2nd branch, 3 = 3rd or later
         'name_en',
         'name_ar',
         'slug',
@@ -351,6 +352,55 @@ class Restaurant extends Model
     public function isPromoted(): bool
     {
         return $this->activePromotion()->exists();
+    }
+
+    /**
+     * Release C2 (B174): SQL giving the best paid level a restaurant holds TODAY as a number:
+     * 1 Premier, 2 Promoted, 3 Featured, 9 none (PromotionTemplate::FREE_RANK). A promotion with no
+     * template (made by hand in admin) counts as Featured, the only level that existed before.
+     * Bindings: [today, today].
+     */
+    public static function boostRankSql(): string
+    {
+        $cases = [];
+        foreach (PromotionTemplate::LEVELS as $level => $info) {
+            $cases[] = "WHEN '{$level}' THEN {$info['rank']}";
+        }
+
+        return "COALESCE((SELECT MIN(CASE COALESCE(pt.level, 'featured') " . implode(' ', $cases) . " ELSE 3 END)
+            FROM restaurant_promotions rp
+            LEFT JOIN promotion_templates pt ON pt.id = rp.promotion_template_id
+            WHERE rp.restaurant_id = restaurants.id
+              AND rp.status = 'active'
+              AND rp.start_date <= ?
+              AND rp.end_date >= ?), " . PromotionTemplate::FREE_RANK . ")";
+    }
+
+    /** Release C2: adds the column "boost_rank" to a restaurant query. */
+    public function scopeWithBoostRank($query)
+    {
+        $today = now()->toDateString();
+
+        if (is_null($query->getQuery()->columns)) {
+            $query->select($query->getModel()->getTable() . '.*');
+        }
+
+        return $query->selectRaw(static::boostRankSql() . ' AS boost_rank', [$today, $today]);
+    }
+
+    /** Release C2: 'premier', 'promoted', 'featured' or null (free). */
+    public function boostLevel(): ?string
+    {
+        $rank = $this->getAttribute('boost_rank');
+        if ($rank === null) {
+            $today = now()->toDateString();
+            $rank = (int) \Illuminate\Support\Facades\DB::selectOne(
+                'SELECT ' . str_replace('restaurants.id', '?', static::boostRankSql()) . ' AS r',
+                [$this->id, $today, $today]
+            )->r;
+        }
+
+        return PromotionTemplate::levelForRank((int) $rank);
     }
 
     /**

@@ -97,6 +97,10 @@ class RestaurantController extends BaseController
             'is_complete' => $restaurant->hasPayoutAccount(),
         ];
 
+        // Release C2 (B112): branch number and the branch discount it gives.
+        $data['branch_number'] = max(1, (int) ($restaurant->branch_number ?? 1));
+        $data['branch_discount_percent'] = \App\Models\Setting::branchDiscountPercent($data['branch_number']);
+
         // Release A (CRM): imported-contact safety rule (pause at 100 flags)
         $data['crm'] = [
             'paused'        => $restaurant->crm_paused_at !== null,
@@ -144,10 +148,26 @@ class RestaurantController extends BaseController
             'owner_suspended' => 'boolean',
             'owner_admin_note' => 'nullable|string|max:2000', // Fix #7
             'payout_verified' => 'boolean',
+            'branch_number' => 'nullable|integer|in:1,2,3', // Release C2 (B112)
         ]);
 
         if ($validator->fails()) {
             return $this->validationError($validator->errors());
+        }
+
+        // Release C2 (B112): which branch this restaurant is, for the branch discount on its next subscription.
+        if ($request->filled('branch_number')) {
+            $oldBranch = (int) ($restaurant->branch_number ?? 1);
+            $newBranch = (int) $request->input('branch_number');
+            if ($oldBranch !== $newBranch) {
+                $restaurant->update(['branch_number' => $newBranch]);
+                \App\Utils\CriticalLogger::billing('RESTAURANT_BRANCH_CHANGED', [
+                    'restaurant_id' => $restaurant->id,
+                    'old_branch' => $oldBranch,
+                    'new_branch' => $newBranch,
+                    'admin_id' => $request->user()?->id,
+                ]);
+            }
         }
 
         // Update restaurant fields

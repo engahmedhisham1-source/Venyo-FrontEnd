@@ -103,6 +103,8 @@
                                         <th>Name (EN)</th>
                                         <th>Price</th>
                                         <th>Duration</th>
+                                        <th>Discount <span class="badge" style="background:#d4af37;color:#1D1428;">NEW</span></th>
+                                        <th>Restaurant pays</th>
                                         <th>Active</th>
                                         <th>Actions</th>
                                     </tr>
@@ -110,6 +112,31 @@
                                 <tbody></tbody>
                             </table>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Release C2 (B112): branch discounts -->
+                <div class="data-card" style="margin-top:24px;">
+                    <div class="data-card-header">
+                        <h3><i class="fa fa-code-branch"></i> Branch discounts <span class="badge" style="background:#d4af37;color:#1D1428;">NEW</span></h3>
+                    </div>
+                    <div class="data-card-body">
+                        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;">
+                            <div class="admin-form-group">
+                                <label for="branch-2">2nd branch</label>
+                                <div class="percent-input" style="display:flex;align-items:center;gap:6px;"><input id="branch-2" type="number" class="admin-form-control" min="0" max="90" step="1" value="30"><span>% off</span></div>
+                            </div>
+                            <div class="admin-form-group">
+                                <label for="branch-3">3rd branch and every branch after it</label>
+                                <div class="percent-input" style="display:flex;align-items:center;gap:6px;"><input id="branch-3" type="number" class="admin-form-control" min="0" max="90" step="1" value="50"><span>% off</span></div>
+                            </div>
+                        </div>
+                        <p class="text-muted" style="font-size:13px;">
+                            Which branch a restaurant is (1st, 2nd, 3rd or later) is set on its page in Restaurant Management.
+                            The plan discount and the branch discount are applied one after the other. Example: a EGP 5,000
+                            monthly plan for a 2nd branch costs EGP 3,500.
+                        </p>
+                        <button class="btn btn-primary" id="btn-save-branches"><i class="fa fa-save"></i> Save branch discounts</button>
                     </div>
                 </div>
             </div>
@@ -145,6 +172,8 @@
                     { data: 'name_en' },
                     { data: 'price', render: d => ADMIN_UI.formatCurrency(d) },
                     { data: 'duration_days', render: d => d + ' day(s)' },
+                    { data: 'discount_percent', render: d => (parseFloat(d) || 0) + '%' },
+                    { data: null, render: d => ADMIN_UI.formatCurrency((parseFloat(d.price) || 0) * (100 - (parseFloat(d.discount_percent) || 0)) / 100) },
                     { data: 'is_active', render: d => d ? '<span class="badge badge-success">Yes</span>' : '<span class="badge badge-danger">No</span>' },
                     {
                         data: null, orderable: false, render: d => `<div class="action-btns">
@@ -155,6 +184,27 @@
             });
 
             $('#btn-add').on('click', () => showForm());
+
+            // Release C2 (B112): branch discounts live in the platform settings.
+            ADMIN_API.get('/settings').done((res) => {
+                const d = res.data || {};
+                if (d.branch_discount_2_percent !== undefined) $('#branch-2').val(d.branch_discount_2_percent);
+                if (d.branch_discount_3_percent !== undefined) $('#branch-3').val(d.branch_discount_3_percent);
+            });
+            $('#btn-save-branches').on('click', function () {
+                const b2 = parseFloat($('#branch-2').val());
+                const b3 = parseFloat($('#branch-3').val());
+                if ([b2, b3].some(v => isNaN(v) || v < 0 || v > 90)) {
+                    ADMIN_UI.showToast('Each branch discount must be between 0% and 90%.', 'warning');
+                    return;
+                }
+                const $btn = $(this);
+                ADMIN_UI.setLoading($btn, true);
+                ADMIN_API.put('/settings', { branch_discount_2_percent: b2, branch_discount_3_percent: b3 })
+                    .done(() => ADMIN_UI.showToast('Branch discounts saved', 'success'))
+                    .fail((err) => ADMIN_UI.handleError(err, 'Failed to save branch discounts'))
+                    .always(() => ADMIN_UI.setLoading($btn, false));
+            });
 
             $(document).on('click', '.action-btn.edit', function () {
                 const data = table.row($(this).parents('tr')).data();
@@ -199,6 +249,11 @@
                                     <input id="p-duration" type="number" class="admin-form-control" placeholder="30" value="${item?.duration_days || ''}">
                                 </div>
                             </div>
+                            <div class="admin-form-group">
+                                <label>Discount for this plan (%)</label>
+                                <input id="p-discount" type="number" min="0" max="90" step="1" class="admin-form-control" placeholder="0" value="${item?.discount_percent ?? 0}">
+                                <small class="text-muted mt-2 d-block">For longer plans. Example: Price 15,000 for 90 days with 10% off, the restaurant pays 13,500 (before any branch discount).</small>
+                            </div>
 
                             <div class="form-section-title">Features & Perks</div>
                             <div class="admin-form-group mb-0">
@@ -230,6 +285,7 @@
                             name_ar: $('#p-name-ar').val(),
                             price: parseFloat(price),
                             duration_days: parseInt($('#p-duration').val()) || 30,
+                            discount_percent: parseFloat($('#p-discount').val()) || 0,
                             features: $('#p-features').val(),
                             is_active: true
                         };

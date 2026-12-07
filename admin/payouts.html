@@ -188,7 +188,7 @@
                     $('#p-venyo').text(egp(venyo));
                     $('#p-held').text(d.held.length);
                     $('#p-balance').text(d.payouts_balance == null ? (d.payouts_enabled ? 'Not available' : 'Payouts are off') : egp(d.payouts_balance));
-                    $('#p-failed').text(d.failed_last_week ? d.failed_last_week + ' failed in the last week' : 'No failures in the last week');
+                    $('#p-failed').text(d.failed_last_week ? d.failed_last_week + ' failed or not sent in the last week' : 'No failed or unsent payouts in the last week');
 
                     if (c.kind === 'closed') {
                         $('#p-title').text('Payout of ' + when(c.cutoff_at) + (c.paused ? ' · PAUSED' : ''));

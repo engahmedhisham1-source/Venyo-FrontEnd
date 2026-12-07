@@ -187,8 +187,9 @@ const VENYO_RESTAURANT_DETAILS = {
         }
         
         // Promoted Badge
-    if (res.is_promoted) {
-        $('.premium-badge').show();
+    if (res.boost_mark || res.is_promoted) {
+        // Release C2 (B174): the mark of the restaurant's paid level.
+        $('.premium-badge').html('<i class="fas fa-crown"></i> ' + (res.boost_mark || 'Featured')).show();
     } else {
         $('.premium-badge').hide();
     }

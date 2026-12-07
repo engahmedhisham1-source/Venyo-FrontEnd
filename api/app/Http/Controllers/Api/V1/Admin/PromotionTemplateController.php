@@ -29,7 +29,8 @@ class PromotionTemplateController extends BaseController
             'description_en' => 'nullable|string',
             'description_ar' => 'nullable|string',
             'price_per_day' => 'required|numeric|min:0',
-            'is_active' => 'boolean'
+            'is_active' => 'boolean',
+            'level' => 'sometimes|required|in:premier,promoted,featured', // Release C2 (B174)
         ]);
 
         if ($validator->fails()) {
@@ -50,7 +51,8 @@ class PromotionTemplateController extends BaseController
             'description_en' => 'nullable|string',
             'description_ar' => 'nullable|string',
             'price_per_day' => 'numeric|min:0',
-            'is_active' => 'boolean'
+            'is_active' => 'boolean',
+            'level' => 'sometimes|required|in:premier,promoted,featured', // Release C2 (B174)
         ]);
 
         if ($validator->fails()) {

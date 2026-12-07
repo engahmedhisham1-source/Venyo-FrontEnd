@@ -21,9 +21,19 @@ class SubscriptionController extends BaseController
      *
      * @return JsonResponse
      */
-    public function plans(): JsonResponse
+    public function plans(Request $request): JsonResponse
     {
-        $plans = Plan::where('is_active', true)->orderBy('sort_order')->get();
+        $restaurant = $request->user()?->restaurant;
+        // Release C2 (B111, B112): "price" is what THIS restaurant pays, after the longer-plan discount
+        // and its branch discount. The price before discounts is in "list_price".
+        $plans = Plan::where('is_active', true)->orderBy('sort_order')->get()
+            ->map(function (Plan $plan) use ($restaurant) {
+                $p = $plan->priceFor($restaurant);
+                $row = $plan->toArray();
+                $row['price'] = $p['final_price'];
+                return array_merge($row, $p);
+            })
+            ->values();
         return $this->success($plans, 'Plans retrieved successfully');
     }
 
@@ -124,10 +134,12 @@ class SubscriptionController extends BaseController
                 'status' => 'pending',
             ]);
 
+            // Release C2: the restaurant pays the price after the longer-plan and branch discounts.
+            $pricing = $plan->priceFor($restaurant);
             $invoice = Invoice::create([
                 'subscription_id' => $subscription->id,
                 'restaurant_id' => $restaurant->id,
-                'amount' => $plan->price,
+                'amount' => $pricing['final_price'],
                 'status' => 'pending',
                 'invoice_number' => 'INV-' . strtoupper(Str::random(8)),
             ]);
@@ -141,6 +153,9 @@ class SubscriptionController extends BaseController
                 'restaurant_name' => $restaurant->name_en,
                 'plan_id' => $plan->id,
                 'plan_name' => $plan->name_en,
+                'list_price' => $pricing['list_price'],
+                'plan_discount_percent' => $pricing['plan_discount_percent'],
+                'branch_discount_percent' => $pricing['branch_discount_percent'],
             ]);
 
             return $this->success([
@@ -160,7 +175,8 @@ class SubscriptionController extends BaseController
     {
         $restaurant = $request->user()->restaurant;
         $subscriptions = $restaurant->subscriptions()
-            ->with('plan')
+            // Release C2b: the invoice amount is what the restaurant really pays (after plan and branch discounts).
+            ->with(['plan', 'invoices:id,subscription_id,amount,status'])
             ->orderBy('created_at', 'desc')
             ->paginate($request->get('limit', 15));
 

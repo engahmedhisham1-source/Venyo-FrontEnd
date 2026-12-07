@@ -87,7 +87,7 @@ $(document).ready(function () {
                 <tr data-id="${res.id}">
                     <td>
                         <div class="guest-info">
-                            <span class="guest-name">${res.user?.name || 'Guest'}${res.badge ? ` <span title="${res.badge === 'vip' ? 'VIP: 7 or more visits' : 'Regular: 4 to 6 visits'} at your restaurant" style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:linear-gradient(135deg,#f6e08a,#d4af37);color:#4a3500;vertical-align:middle;"><i class="fa fa-star"></i> ${res.badge === 'vip' ? 'VIP' : 'Regular'}</span>` : ''}</span>
+                            <span class="guest-name">${res.user?.name || 'Guest'}${res.badge ? ` <span title="${res.badge === 'vip' ? 'VIP: 5 or more visits' : 'Regular: 3 or 4 visits'} at your restaurant" style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:linear-gradient(135deg,#f6e08a,#d4af37);color:#4a3500;vertical-align:middle;"><i class="fa fa-star"></i> ${res.badge === 'vip' ? 'VIP' : 'Regular'}</span>` : ''}</span>
                             <span class="guest-email">${res.user?.phone || ''}</span>
                             ${res.campaign ? `<span title="${escHtml(res.campaign.campaign || '')} (${escHtml(res.campaign.period || '')}). Give this offer only when this tag shows." style="display:inline-block;margin-top:4px;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(95,34,101,.1);color:#5f2265;"><i class="fa fa-tag"></i> Offer: ${escHtml(res.campaign.offer || '')}</span>` : ''}
                         </div>
@@ -414,7 +414,7 @@ $(document).ready(function () {
                         <div style="font-weight:800;color:#5f2265;margin-bottom:8px;">Order total: ${money(orderTotal)} EGP</div>
                         <div class="po-split-row">
                             ${orderOnline > 0 ? `
-                                <span>Online (${onlinePct}%): <strong>${money(orderOnline)} EGP</strong></span>
+                                <span>Online (${onlinePct}%${order.deposit_status_name ? ', ' + escHtml(order.deposit_status_name) + ' deposit' : ''}): <strong>${money(orderOnline)} EGP</strong></span>
                                 <span>Due at restaurant (${100 - onlinePct}%): <strong>${money(orderRemaining)} EGP</strong></span>
                                 <span>Venyo fee: <strong>${money(orderCommission)} EGP</strong></span>
                                 <span>Your share (from deposit): <strong>${money(orderShare)} EGP</strong></span>
@@ -524,7 +524,7 @@ $(document).ready(function () {
                         <span class="label">Occasion:</span>
                         <span class="value">${res.occasion || 'General Dining'}</span>
                     </div>
-                    ${res.badge ? `<div class="info-row"><span class="label">Guest level:</span><span class="value"><strong style="color:#8a6410;"><i class="fa fa-star"></i> ${res.badge === 'vip' ? 'VIP (7 or more visits)' : 'Regular (4 to 6 visits)'}</strong></span></div>` : ''}
+                    ${res.badge ? `<div class="info-row"><span class="label">Guest level:</span><span class="value"><strong style="color:#8a6410;"><i class="fa fa-star"></i> ${res.badge === 'vip' ? 'VIP (5 or more visits)' : 'Regular (3 or 4 visits)'}</strong></span></div>` : ''}
                     ${res.campaign ? `<div class="info-row"><span class="label">Campaign offer:</span><span class="value"><strong style="color:#5f2265;"><i class="fa fa-tag"></i> ${escHtml(res.campaign.offer || '')}</strong><br><small>Campaign: ${escHtml(res.campaign.campaign || '')} &middot; ${escHtml(res.campaign.period || '')}<br>${(res.campaign.terms || []).map(escHtml).join(' &middot; ')}</small></span></div>` : ''}
                     <div class="info-row">
                         <span class="label">Status:</span>

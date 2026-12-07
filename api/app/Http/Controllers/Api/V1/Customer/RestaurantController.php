@@ -64,9 +64,12 @@ class RestaurantController extends BaseController
                 }),
             ])
             ->allowedSorts(['created_at', 'rating'])
-            ->defaultSort('-rating', '-created_at')
             ->with(['activePromotion'])
+            ->withBoostRank()
             ->where('is_active', true)
+            // Release C2 (B165, B174): without an explicit "sort", the diner's choice in "order" applies:
+            // relevance (default), most_booked, top_rated or newest.
+            ->when(!$request->filled('sort'), fn($q) => $this->applyOrder($q, (string) $request->get('order', 'relevance')))
             ->with(['area', 'subArea', 'type', 'cuisines', 'photos', 'facilities', 'reviews.user'])
             ->when(auth('sanctum')->check(), function ($query) {
                 $query->withExists([
@@ -79,6 +82,38 @@ class RestaurantController extends BaseController
             ->through(fn($restaurant) => new CustomerRestaurantResource($restaurant));
 
         return $this->paginate($restaurants, 'Restaurants retrieved successfully');
+    }
+
+    /**
+     * Release C2 (B165, B170, B174): the search order.
+     *  relevance   Premier, Promoted, Featured, then free restaurants; inside each level higher rating
+     *              first, then more reviews. ("Badge-friendly" restaurants, B170, will slot in after
+     *              Featured when badges are built.)
+     *  most_booked completed bookings in the last 90 days
+     *  top_rated   rating, then number of reviews
+     *  newest      newest restaurants first
+     */
+    private function applyOrder($query, string $order)
+    {
+        switch ($order) {
+            case 'most_booked':
+                $since = now()->subDays(90)->toDateString();
+                $query->orderByRaw(
+                    "(SELECT COUNT(*) FROM reservations rb WHERE rb.restaurant_id = restaurants.id AND rb.status = 'completed' AND rb.reservation_date >= ? AND rb.reservation_date <= ?) DESC",
+                    [$since, now()->toDateString()]
+                );
+                break;
+            case 'top_rated':
+                break;
+            case 'newest':
+                return $query->orderByDesc('restaurants.created_at')->orderByDesc('restaurants.id');
+            default:
+                $query->orderBy('boost_rank');
+        }
+
+        return $query->orderByDesc('restaurants.rating')
+            ->orderByDesc('restaurants.reviews_count')
+            ->orderByDesc('restaurants.id');
     }
 
     /**
@@ -199,14 +234,14 @@ class RestaurantController extends BaseController
 
         // 1. Hero/Main Section - Show up to 8 restaurants with promoted first, then by rating
         $today = now()->toDateString();
+        // Release C2 (B174): Premier restaurants lead the home page carousel, then Promoted, Featured, then the rest;
+        // inside each level higher rating first, then more reviews.
         $promoted = (clone $baseQuery)
             ->with(['activePromotion'])
-            ->orderByRaw("(SELECT COUNT(*) FROM restaurant_promotions 
-                WHERE restaurant_promotions.restaurant_id = restaurants.id 
-                AND restaurant_promotions.status = 'active' 
-                AND restaurant_promotions.start_date <= ? 
-                AND restaurant_promotions.end_date >= ?) DESC", [$today, $today])
+            ->withBoostRank()
+            ->orderBy('boost_rank')
             ->orderByDesc('rating')
+            ->orderByDesc('reviews_count')
             ->orderByDesc('created_at')
             ->limit(8)
             ->get();

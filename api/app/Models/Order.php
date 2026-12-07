@@ -24,6 +24,7 @@ class Order extends Model
         'payment_transaction_id',
         'refund_policy_accepted',
         'payout_id',
+        'deposit_status',
     ];
 
     protected $casts = [
@@ -47,9 +48,16 @@ class Order extends Model
      * collected online at checkout; the rest is paid at the restaurant.
      * Venyo keeps its commission out of the deposit and disburses what's left
      * to the restaurant, so restaurant_share tracks the deposit, not the total.
+     *
+     * Release C2 (B162): the deposit depends on the diner's status at this restaurant
+     * ('first_timer', 'returning', 'regular', 'vip'; see CrmService::statusOfUser()).
+     * The status is stored on the order, so a later change of status or of the
+     * percentages never changes an order already created.
      */
-    public function calculateSplit(): self
+    public function calculateSplit(?string $depositStatus = null): self
     {
+        $this->deposit_status = isset(Setting::DEPOSIT_BY_STATUS[$depositStatus]) ? $depositStatus : 'first_timer';
+
         $total = (float) $this->total;
         $isFreePeriod = config('preorder.free_period_enabled', false);
 
@@ -58,7 +66,7 @@ class Order extends Model
             $this->online_amount = 0;
             $this->remaining_amount = $total;
         } else {
-            $this->online_amount = round($total * Setting::depositPercent() / 100, 2);
+            $this->online_amount = round($total * Setting::depositPercentFor($this->deposit_status) / 100, 2);
             // Derived from the deposit so the two halves always add up to the total.
             $this->remaining_amount = round($total - $this->online_amount, 2);
         }

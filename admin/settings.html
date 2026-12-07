@@ -121,17 +121,29 @@
                     </div>
                     <div class="data-card-body">
                         <div class="admin-form-group">
-                            <label for="deposit-percent">Deposit paid online at checkout</label>
-                            <div class="percent-input">
-                                <input id="deposit-percent" type="number" class="admin-form-control"
-                                    min="10" max="100" step="1" value="50">
-                                <span class="suffix">%</span>
+                            <label>Deposit paid online at checkout, by the diner's status at that restaurant <span class="badge badge-warning" style="background:#d4af37;color:#1D1428;">NEW</span></label>
+                            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;">
+                                <div><div class="setting-hint" style="margin:0 0 4px;">First-timer (0 or 1 visit)</div><div class="percent-input"><input id="dep-first_timer" data-status="first_timer" type="number" class="admin-form-control dep-input" min="0" max="100" step="1" value="40"><span class="suffix">%</span></div></div>
+                                <div><div class="setting-hint" style="margin:0 0 4px;">Returning (2 visits)</div><div class="percent-input"><input id="dep-returning" data-status="returning" type="number" class="admin-form-control dep-input" min="0" max="100" step="1" value="35"><span class="suffix">%</span></div></div>
+                                <div><div class="setting-hint" style="margin:0 0 4px;">Regular (3 or 4 visits)</div><div class="percent-input"><input id="dep-regular" data-status="regular" type="number" class="admin-form-control dep-input" min="0" max="100" step="1" value="25"><span class="suffix">%</span></div></div>
+                                <div><div class="setting-hint" style="margin:0 0 4px;">VIP (5 visits or more)</div><div class="percent-input"><input id="dep-vip" data-status="vip" type="number" class="admin-form-control dep-input" min="0" max="100" step="1" value="10"><span class="suffix">%</span></div></div>
                             </div>
                             <p class="setting-hint">
-                                The share of a pre-order total the customer pays online when placing the order.
-                                The rest is collected at the restaurant. Applies to <strong>new</strong> pre-orders
-                                only &mdash; existing orders keep the amounts they were created with.
+                                The share of a pre-order total the diner pays online when placing the order; the rest is
+                                collected at the restaurant. Visits are completed visits at that restaurant (the CRM ladder).
+                                A diner who is not signed in or has no visit yet pays the First-timer deposit. No deposit can be
+                                lower than Venyo's commission. Applies to <strong>new</strong> pre-orders only &mdash; existing
+                                orders keep the amounts they were created with.
                             </p>
+                            <div class="admin-form-group" style="margin-top:8px;">
+                                <label for="deposit-percent" class="setting-hint" style="margin:0;">Show the example below for</label>
+                                <select id="deposit-percent" class="admin-form-control" style="max-width:220px;">
+                                    <option value="first_timer">First-timer</option>
+                                    <option value="returning">Returning</option>
+                                    <option value="regular">Regular</option>
+                                    <option value="vip">VIP</option>
+                                </select>
+                            </div>
                         </div>
 
                         <div class="admin-form-group">
@@ -224,15 +236,24 @@
             if (admin) { $('#admin-name').text(admin.name || 'Admin'); $('#admin-avatar').text((admin.name || 'A').charAt(0).toUpperCase()); }
             $('#btn-logout').on('click', () => ADMIN_AUTH.logout());
 
-            let commission = 7.5;
-            let savedCommission = 7.5;
-            let minDeposit = 10;
-            let saved = 50;
+            let commission = 10;
+            let savedCommission = 10;
+            let saved = { first_timer: 40, returning: 35, regular: 25, vip: 10 };
+            const STATUSES = ['first_timer', 'returning', 'regular', 'vip'];
+            const NAMES = { first_timer: 'First-timer', returning: 'Returning', regular: 'Regular', vip: 'VIP' };
 
             const fmt = (n) => (Math.round(n * 100) / 100).toString();
 
+            function typedDeposits() {
+                const out = {};
+                STATUSES.forEach(s => { out[s] = parseFloat($('#dep-' + s).val()); });
+                return out;
+            }
+
             function renderPreview() {
-                const deposit = parseFloat($('#deposit-percent').val());
+                const deps = typedDeposits();
+                const shown = $('#deposit-percent').val() || 'first_timer';
+                const deposit = deps[shown];
                 if (isNaN(deposit)) return;
                 const typedCommission = parseFloat($('#commission-percent').val());
                 if (!isNaN(typedCommission)) commission = typedCommission;
@@ -252,55 +273,63 @@
                     `restaurant <strong>${fmt(online - fee)} EGP</strong> from the online amount.`
                 );
 
-                $('#save-status').text((deposit === saved && commission === savedCommission) ? '' : 'Unsaved changes');
+                $('#example-line').prepend(`<strong>${NAMES[shown]}</strong> &middot; `);
+                const unchanged = STATUSES.every(s => deps[s] === saved[s]) && commission === savedCommission;
+                $('#save-status').text(unchanged ? '' : 'Unsaved changes');
             }
 
             function load() {
                 ADMIN_API.get('/settings')
                     .done((res) => {
                         const d = res.data || {};
-                        commission = parseFloat(d.commission_percent ?? 7.5);
+                        commission = parseFloat(d.commission_percent ?? 10);
                         savedCommission = commission;
                         $('#commission-percent').val(commission);
                         $('#crm-batch').val(d.crm_batch_size ?? 20);
                         $('#crm-consent').val(d.crm_consent_mode || 'unless_unsubscribed');
-                        minDeposit = parseFloat(d.min_deposit_percent ?? 10);
-                        saved = parseFloat(d.preorder_deposit_percent ?? 50);
-
-                        $('#deposit-percent').attr('min', minDeposit).val(saved);
+                        const byStatus = d.deposit_by_status || {};
+                        STATUSES.forEach(s => {
+                            if (byStatus[s] !== undefined) saved[s] = parseFloat(byStatus[s]);
+                            $('#dep-' + s).attr('min', commission).val(saved[s]);
+                        });
                         $('#free-period-note').toggle(!!d.free_period_enabled);
                         renderPreview();
                     })
                     .fail((err) => ADMIN_UI.handleError(err, 'Failed to load settings'));
             }
 
-            $('#deposit-percent, #commission-percent').on('input change', renderPreview);
+            $('.dep-input, #deposit-percent, #commission-percent').on('input change', renderPreview);
 
             $('#btn-save').on('click', function () {
-                const deposit = parseFloat($('#deposit-percent').val());
+                const deps = typedDeposits();
                 const newCommission = parseFloat($('#commission-percent').val());
 
                 if (isNaN(newCommission) || newCommission < 0 || newCommission > 50) {
                     ADMIN_UI.showToast('Commission must be between 0% and 50%.', 'warning');
                     return;
                 }
-                if (isNaN(deposit) || deposit < newCommission || deposit > 100) {
-                    ADMIN_UI.showToast(`Deposit must be between ${newCommission}% and 100%.`, 'warning');
-                    return;
+                for (const s of STATUSES) {
+                    if (isNaN(deps[s]) || deps[s] < newCommission || deps[s] > 100) {
+                        ADMIN_UI.showToast(`The ${NAMES[s]} deposit must be between ${newCommission}% and 100%.`, 'warning');
+                        return;
+                    }
                 }
 
                 const $btn = $(this);
                 ADMIN_UI.setLoading($btn, true);
 
-                ADMIN_API.put('/settings', { preorder_deposit_percent: deposit, commission_percent: newCommission })
+                ADMIN_API.put('/settings', { deposit_by_status: deps, commission_percent: newCommission })
                     .done((res) => {
-                        saved = parseFloat((res.data || {}).preorder_deposit_percent ?? deposit);
-                        savedCommission = parseFloat((res.data || {}).commission_percent ?? newCommission);
+                        const d = res.data || {};
+                        STATUSES.forEach(s => {
+                            saved[s] = parseFloat((d.deposit_by_status || {})[s] ?? deps[s]);
+                            $('#dep-' + s).attr('min', d.commission_percent ?? newCommission).val(saved[s]);
+                        });
+                        savedCommission = parseFloat(d.commission_percent ?? newCommission);
                         commission = savedCommission;
-                        $('#deposit-percent').val(saved);
                         $('#commission-percent').val(savedCommission);
                         renderPreview();
-                        ADMIN_UI.showToast('Saved: deposit ' + fmt(saved) + '%, commission ' + fmt(savedCommission) + '%', 'success');
+                        ADMIN_UI.showToast('Saved: deposits ' + STATUSES.map(s => fmt(saved[s]) + '%').join(' / ') + ', commission ' + fmt(savedCommission) + '%', 'success');
                     })
                     .fail((err) => ADMIN_UI.handleError(err, 'Failed to save settings'))
                     .always(() => ADMIN_UI.setLoading($btn, false));
@@ -309,10 +338,8 @@
             $('#btn-save-crm').on('click', function () {
                 const $btn = $(this);
                 ADMIN_UI.setLoading($btn, true);
-                // The deposit field is required by the server, so the saved deposit and commission are sent along unchanged.
+                // Only the CRM values are sent; the deposits and the commission keep their saved values.
                 ADMIN_API.put('/settings', {
-                    preorder_deposit_percent: saved,
-                    commission_percent: savedCommission,
                     crm_batch_size: parseInt($('#crm-batch').val(), 10),
                     crm_consent_mode: $('#crm-consent').val()
                 })

@@ -331,6 +331,17 @@
 
     <script>
         $(document).ready(function () {
+            // Release C2 (B112): which branch this restaurant is, for the branch discount on its subscription.
+            $(document).on('click', '#btn-branch-save', function () {
+                const rid = new URLSearchParams(window.location.search).get('id');
+                const branch = parseInt($('#branch-number').val(), 10);
+                const $btn = $(this).prop('disabled', true);
+                ADMIN_API.put(`/restaurants/${rid}`, { branch_number: branch })
+                    .done(() => { ADMIN_UI.showToast('Branch saved. It applies to the next subscription payment.', 'success'); })
+                    .fail((x) => ADMIN_UI.showToast(x.responseJSON?.message || 'Failed', 'danger'))
+                    .always(() => $btn.prop('disabled', false));
+            });
+
             $(document).on('click', '#btn-crm-resume', function () {
                 const rid = new URLSearchParams(window.location.search).get('id');
                 Swal.fire({
@@ -415,6 +426,15 @@
                         <div class="info-item"><div class="info-label">Opening Hours</div><div class="info-value">${data.opening_time || '-'} - ${data.closing_time || '-'}</div></div>
                         <div class="info-item"><div class="info-label">Seating</div><div class="info-value">${data.seating_options || '-'}</div></div>
                         ${data.admin_note ? `<div class="info-item" style="grid-column: 1/-1; background: #fef3c7;"><div class="info-label">Admin Note</div><div class="info-value">${data.admin_note}</div></div>` : ''}
+                        <div class="info-item" style="grid-column: 1/-1;"><div class="info-label">Branch (for the subscription price) <span class="badge" style="background:#d4af37;color:#1D1428;">NEW</span></div><div class="info-value" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <select id="branch-number" class="admin-form-control" style="max-width:260px;">
+                                <option value="1" ${(data.branch_number || 1) == 1 ? 'selected' : ''}>Main or only restaurant (full price)</option>
+                                <option value="2" ${data.branch_number == 2 ? 'selected' : ''}>2nd branch</option>
+                                <option value="3" ${data.branch_number >= 3 ? 'selected' : ''}>3rd branch or later</option>
+                            </select>
+                            <button type="button" class="btn btn-primary btn-sm" id="btn-branch-save">Save</button>
+                            <span class="text-muted" style="font-size:13px;">Now: ${data.branch_discount_percent || 0}% off its subscription</span>
+                        </div></div>
                         ${data.crm ? `<div class="info-item" style="grid-column: 1/-1;${data.crm.paused ? ' background: #fff4e5;' : ''}"><div class="info-label">Customers (CRM)</div><div class="info-value">${data.crm.guests} customers, ${data.crm.imported} imported, ${data.crm.flagged} flagged${data.crm.paused ? ' &mdash; <strong>imports and campaigns are PAUSED</strong> <button type="button" class="btn btn-primary btn-sm" id="btn-crm-resume">Review done &mdash; resume</button>' : ''}</div></div>` : ''}
                     </div>
                 `);

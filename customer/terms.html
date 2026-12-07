@@ -306,10 +306,12 @@
             <h3>4.2</h3>
             <p>The deposit will be deducted from the customer's final restaurant bill.</p>
             <h3>4.3</h3>
-            <p>The customer shall pay a deposit equal to <strong><span data-deposit-percent>30</span>%</strong> of the
-                total Pre-order value through Venyo's online payment system. The remaining
-                <strong><span data-remaining-percent>70</span>%</strong> shall be paid directly to the restaurant upon
-                dining, unless otherwise specified by the restaurant.</p>
+            <p>The customer shall pay a deposit of between <strong><span data-deposit-min>10</span>%</strong> and
+                <strong><span data-deposit-max>40</span>%</strong> of the total Pre-order value through Venyo's online
+                payment system. The exact percentage depends on the customer's status at that restaurant (First-timer,
+                Returning, Regular or VIP, based on the customer's completed visits) and is shown to the customer before
+                payment. The remaining amount shall be paid directly to the restaurant upon dining, unless otherwise
+                specified by the restaurant.</p>
 
             <h2>Clause 5. Deposit Refund Policy</h2>
             <h3>5.1</h3>
@@ -401,10 +403,12 @@
             // of date with what customers are actually charged.
             $.getJSON(VENYO_CONFIG.API_BASE_URL + '/customer/preorder/config')
                 .done(function (res) {
-                    var pct = res && res.data ? parseFloat(res.data.deposit_percent) : NaN;
-                    if (isNaN(pct)) return;
-                    $('[data-deposit-percent]').text(pct);
-                    $('[data-remaining-percent]').text(100 - pct);
+                    // Release C2: the deposit depends on the diner's status, so the range is quoted.
+                    var min = res && res.data ? parseFloat(res.data.deposit_min_percent) : NaN;
+                    var max = res && res.data ? parseFloat(res.data.deposit_max_percent) : NaN;
+                    if (isNaN(min) || isNaN(max)) return;
+                    $('[data-deposit-min]').text(min);
+                    $('[data-deposit-max]').text(max);
                 });
         });
     </script>
