@@ -99,8 +99,8 @@ class RestaurantController extends BaseController
             case 'most_booked':
                 $since = now()->subDays(90)->toDateString();
                 $query->orderByRaw(
-                    "(SELECT COUNT(*) FROM reservations rb WHERE rb.restaurant_id = restaurants.id AND rb.status = 'completed' AND rb.reservation_date >= ?) DESC",
-                    [$since]
+                    "(SELECT COUNT(*) FROM reservations rb WHERE rb.restaurant_id = restaurants.id AND rb.status = 'completed' AND rb.reservation_date >= ? AND rb.reservation_date <= ?) DESC",
+                    [$since, now()->toDateString()]
                 );
                 break;
             case 'top_rated':

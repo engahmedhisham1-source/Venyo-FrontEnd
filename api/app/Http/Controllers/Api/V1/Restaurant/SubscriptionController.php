@@ -175,7 +175,8 @@ class SubscriptionController extends BaseController
     {
         $restaurant = $request->user()->restaurant;
         $subscriptions = $restaurant->subscriptions()
-            ->with('plan')
+            // Release C2b: the invoice amount is what the restaurant really pays (after plan and branch discounts).
+            ->with(['plan', 'invoices:id,subscription_id,amount,status'])
             ->orderBy('created_at', 'desc')
             ->paginate($request->get('limit', 15));
 

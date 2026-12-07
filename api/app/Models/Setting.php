@@ -25,7 +25,7 @@ class Setting extends Model
      * The commission used when the admin has not changed it. Since the "adjustable
      * commission" change, read the live value with commissionPercent(), not this constant.
      */
-    public const COMMISSION_PERCENT = 10.0;
+    public const COMMISSION_PERCENT = 7.5; // Release C2b: kept at 7.5 so the commission never changes unless Boss saves it
 
     /**
      * The deposit can never be lower than the commission, otherwise the

@@ -130,6 +130,7 @@ class SettingController extends BaseController
                 ->log($line);
         }
 
-        return $this->index();
+        // Release C2b: say "saved" after a save (the data is the same as index()).
+        return $this->success($this->index()->getData(true)['data'] ?? [], 'Settings saved successfully');
     }
 }
