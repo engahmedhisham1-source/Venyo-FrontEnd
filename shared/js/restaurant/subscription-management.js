@@ -243,7 +243,7 @@ $(document).ready(function () {
             <div class="plan-meta">
                 <div class="meta-item">
                     <span class="meta-label">Total Investment</span>
-                    <span class="meta-value">${(subscription.invoices && subscription.invoices.length) ? subscription.invoices[subscription.invoices.length - 1].amount : plan.price} EGP / ${plan.duration_days || '-'} Days</span>
+                    <span class="meta-value">${(subscription.amount_paid !== undefined && subscription.amount_paid !== null) ? subscription.amount_paid : ((subscription.invoices && subscription.invoices.length) ? subscription.invoices[subscription.invoices.length - 1].amount : plan.price)} EGP / ${plan.duration_days || '-'} Days</span>
                 </div>
                 <div class="meta-item">
                     <span class="meta-label">Activated On</span>

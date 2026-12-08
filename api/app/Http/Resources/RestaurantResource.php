@@ -111,6 +111,11 @@ class RestaurantResource extends JsonResource
                 'status' => $bestSub->status,
                 'starts_at' => $bestSub->starts_at?->toDateString(),
                 'expires_at' => $bestSub->expires_at?->toDateString(),
+                // Release C3 (C2b K4): what the restaurant really paid for this subscription (its latest invoice,
+                // after plan and branch discounts); null when it has no invoice (for example given by admin).
+                'amount_paid' => ($lastInvoice = $bestSub->invoices()->orderByDesc('id')->first())
+                    ? (float) $lastInvoice->amount
+                    : null,
                 'plan' => $bestSub->plan ? [
                     'id' => $bestSub->plan->id,
                     'name_en' => $bestSub->plan->name_en,

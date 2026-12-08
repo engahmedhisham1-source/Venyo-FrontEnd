@@ -118,6 +118,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('guests', [CrmController::class, 'store'])->middleware('throttle:60,1');
         Route::get('guests/{id}', [CrmController::class, 'show']);
         Route::put('guests/{id}/spend', [CrmController::class, 'updateSpend']);
+        Route::put('guests/{id}/visits', [CrmController::class, 'updateVisits']); // Release C3 (B91)
         Route::post('guests/{id}/notes', [CrmController::class, 'addNote']);
         Route::delete('guests/{id}/notes/{noteId}', [CrmController::class, 'deleteNote']);
         Route::get('tab-counts', [CrmController::class, 'tabCounts']);
