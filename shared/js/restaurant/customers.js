@@ -180,6 +180,20 @@ $(document).ready(function () {
                 <div class="crm-small">Pre-orders on completed reservations are added automatically. You can raise or lower the total to match the real bill. It never goes below zero.</div>
             </div>
 
+            <div class="crm-section">
+                <h4>Edit total visits (promote or demote)</h4>
+                <div class="crm-inline">
+                    <input type="number" id="pf-visits" class="filter-input" min="${esc(g.visits_through_venyo)}" step="1" value="${esc(g.total_visits)}">
+                    <button type="button" class="btn-filter" id="pf-save-visits">Save</button>
+                </div>
+                <div class="crm-inline" style="margin-top:6px;">
+                    <button type="button" class="btn-filter secondary pf-step" data-v="2">Returning (2)</button>
+                    <button type="button" class="btn-filter secondary pf-step" data-v="3">Regular (3)</button>
+                    <button type="button" class="btn-filter secondary pf-step" data-v="5">VIP (5)</button>
+                </div>
+                <div class="crm-small">The ladder: 1 visit First-timer, 2 Returning, 3 or 4 Regular, 5 or more VIP. It sets his label, his badge for your host and his pre-order deposit. Visits through Venyo stay, so the total cannot go below ${esc(g.visits_through_venyo)}.</div>
+            </div>
+
             <div class="crm-section"><h4>Allergies and dietary notes</h4>${dietary}</div>
 
             <div class="crm-section">
@@ -201,6 +215,22 @@ $(document).ready(function () {
         VENYO_API.put('/restaurant/crm/guests/' + encodeURIComponent(currentGuest) + '/spend', { total_spent: Number(val) }, true)
             .done(function (res) {
                 if (res.success) { renderProfile(res.data); VENYO_UI.showToast('Total spent updated.', 'success'); loadGuests(1); loadCounts(); }
+            })
+            .fail(function (xhr) { VENYO_UI.showToast(errorText(xhr), 'danger'); });
+    });
+
+    // Release C3 (B91): the manager promotes or demotes a guest by setting his total visits.
+    $('#pf-body').on('click', '.pf-step', function () {
+        $('#pf-visits').val($(this).data('v'));
+        $('#pf-save-visits').trigger('click');
+    });
+
+    $('#pf-body').on('click', '#pf-save-visits', function () {
+        const val = $('#pf-visits').val();
+        if (val === '' || Number(val) < 0 || !Number.isInteger(Number(val))) { VENYO_UI.showToast('Enter a whole number of visits.', 'warning'); return; }
+        VENYO_API.put('/restaurant/crm/guests/' + encodeURIComponent(currentGuest) + '/visits', { total_visits: Number(val) }, true)
+            .done(function (res) {
+                if (res.success) { renderProfile(res.data); VENYO_UI.showToast('Visits updated.', 'success'); loadGuests(1); loadCounts(); }
             })
             .fail(function (xhr) { VENYO_UI.showToast(errorText(xhr), 'danger'); });
     });

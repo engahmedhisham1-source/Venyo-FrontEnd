@@ -207,6 +207,48 @@ class CrmController extends BaseController
         return $this->show($request, $id);
     }
 
+    /**
+     * Release C3 (B91, manager override): the manager types the TOTAL visits he wants for this guest,
+     * to promote or demote him on the ladder (1 First-timer, 2 Returning, 3-4 Regular, 5+ VIP).
+     * Visits through Venyo are real and stay; the rest is stored as visits before Venyo (prior_visits).
+     * So the total can go down to the visits through Venyo, but not below them.
+     */
+    public function updateVisits(Request $request, string $id): JsonResponse
+    {
+        $restaurant = $request->user()->restaurant;
+        $row = $restaurant ? $this->findGuestRow($restaurant, $id) : null;
+        if (!$row) {
+            return $this->error('Guest not found', 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'total_visits' => 'required|integer|min:0|max:10000',
+        ]);
+        if ($validator->fails()) {
+            return $this->validationError($validator->errors());
+        }
+
+        $wanted = (int) $request->input('total_visits');
+        $throughVenyo = (int) $row->venyo_visits;
+        if ($wanted < $throughVenyo) {
+            return $this->error("This guest has {$throughVenyo} completed visits through Venyo, so his total cannot be lower than {$throughVenyo}.", 422);
+        }
+
+        $old = (int) $row->prior_visits;
+        $new = $wanted - $throughVenyo;
+        RestaurantGuest::where('id', $row->id)->update(['prior_visits' => $new]);
+
+        \Illuminate\Support\Facades\Log::info('CRM_GUEST_VISITS_CHANGED', [
+            'restaurant_id' => $restaurant->id,
+            'guest_id' => $row->id,
+            'old_prior_visits' => $old,
+            'new_prior_visits' => $new,
+            'by_user_id' => $request->user()->id,
+        ]);
+
+        return $this->show($request, $id);
+    }
+
     public function addNote(Request $request, string $id): JsonResponse
     {
         $restaurant = $request->user()->restaurant;
