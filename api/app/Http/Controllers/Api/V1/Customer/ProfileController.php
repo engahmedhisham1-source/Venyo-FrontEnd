@@ -66,6 +66,32 @@ class ProfileController extends BaseController
     }
 
     /**
+     * Release C4 (Release A2, E30): save only the birthday (day and month), for example from the
+     * question on the booking page when the occasion is "Birthday".
+     */
+    public function updateBirthday(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'birth_day' => 'required|integer|between:1,31',
+            'birth_month' => 'required|integer|between:1,12',
+        ]);
+        if ($validator->fails()) {
+            return $this->validationError($validator->errors());
+        }
+        if (!checkdate((int) $request->input('birth_month'), (int) $request->input('birth_day'), 2024)) {
+            return $this->error('Please enter a valid birthday.', 422);
+        }
+
+        $user = $request->user();
+        $user->update([
+            'birth_day' => (int) $request->input('birth_day'),
+            'birth_month' => (int) $request->input('birth_month'),
+        ]);
+
+        return $this->success(new UserResource($user), 'Birthday saved');
+    }
+
+    /**
      * Update user password.
      *
      * @param Request $request

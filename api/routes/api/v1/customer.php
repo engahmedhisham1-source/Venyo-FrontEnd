@@ -136,6 +136,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/', [ProfileController::class, 'update']);
         Route::put('/password', [ProfileController::class, 'updatePassword']);
         Route::put('/locale', [ProfileController::class, 'updateLocale']);
+        Route::put('/birthday', [ProfileController::class, 'updateBirthday']); // Release C4 (A2, E30)
 
         // New Profile Features
         Route::post('/avatar', [ProfileController::class, 'updateAvatar']);

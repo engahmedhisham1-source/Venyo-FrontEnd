@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Venyo Business - Audiences</title>
+    <title>Venyo Business - CRM Audiences</title>
     <!-- Bootstrap CSS-->
     <link href="../assets/vendors/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome-->
@@ -95,7 +95,7 @@
         <header class="dashboard-header">
             <div class="header-left">
                 <button class="sidebar-toggle" id="sidebar-toggle"><i class="fa fa-bars"></i></button>
-                <h1 class="page-title">Audiences</h1>
+                <h1 class="page-title">CRM</h1>
             </div>
             <div class="header-right">
                 <div class="notification-bell" id="notification-bell">
@@ -107,13 +107,24 @@
         </header>
 
         <div class="dashboard-content">
+            <!-- Release C4 (Release A2): Guests and Audiences are two tabs of the CRM -->
+            <style>
+                .crm-sections { display:flex; gap:6px; margin-bottom:16px; border-bottom:2px solid #eee; }
+                .crm-sections a { padding:10px 18px; font-weight:700; color:#666; text-decoration:none; border-bottom:3px solid transparent; margin-bottom:-2px; }
+                .crm-sections a.active { color:#5f2265; border-bottom-color:#5f2265; }
+            </style>
+            <div class="crm-sections">
+                <a href="customers.html"><i class="fa fa-users"></i> Guests</a>
+                <a href="audiences.html" class="active"><i class="fa fa-sitemap"></i> Audiences</a>
+            </div>
+
             <div class="crm-toolbar">
-                <a class="btn-filter secondary" href="customers.html"><i class="fa fa-arrow-left"></i> Customers</a>
+                <span></span>
                 <div class="crm-toolbar-actions">
                     <button class="btn-filter" id="btn-new-audience"><i class="fa fa-plus"></i> Create Audience</button>
                 </div>
             </div>
-            <p class="crm-small">An audience is a saved group of customers. It is worked out again every time you open or use it, so it always shows the people who match today.</p>
+            <p class="crm-small">An audience is a saved group of guests. It is worked out again every time you open or use it, so it always shows the people who match today.</p>
 
             <div class="table-card">
                 <div class="table-responsive">
@@ -122,7 +133,7 @@
                             <tr>
                                 <th>Audience</th>
                                 <th>Description</th>
-                                <th>Customers</th>
+                                <th>Guests</th>
                                 <th>Created</th>
                                 <th>Actions</th>
                             </tr>
@@ -149,7 +160,7 @@
 
                 <label>Customer label (any of these)
                     <div class="crm-checks" id="au-labels">
-                        <label><input type="checkbox" value="new"> New</label>
+                        <label><input type="checkbox" value="new"> First-timer</label>
                         <label><input type="checkbox" value="returning"> Returning</label>
                         <label><input type="checkbox" value="regular"> Regular</label>
                         <label><input type="checkbox" value="vip"> VIP</label>
@@ -183,7 +194,7 @@
                 <p class="crm-small">Leave a box empty to ignore it. Total spent, party size and rating filters leave out customers who have no record of them.</p>
 
                 <div class="crm-preview" id="au-preview">
-                    <div><div class="num" id="pv-people">-</div><div class="cap">Customers in this audience</div></div>
+                    <div><div class="num" id="pv-people">-</div><div class="cap">Guests in this audience</div></div>
                     <div><div class="num" id="pv-skip">-</div><div class="cap">Unsubscribed, bad address or no email</div></div>
                     <div><div class="num" id="pv-send">-</div><div class="cap">Emails that would really be sent</div></div>
                 </div>

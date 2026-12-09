@@ -27,6 +27,26 @@ $(document).ready(function() {
             this.setupOccasionCombo();
             this.setupDietaryTags();
             this.setupAllergyTags();
+            this.setupBirthdayAsk();
+        },
+
+        // Release C4 (A2, E30): when the occasion is a birthday and the diner has no birthday saved,
+        // ask for its day and month (optional) and save it to his profile with the booking.
+        hasBirthday: true,
+        setupBirthdayAsk: function() {
+            const $day = $('#askBirthDay');
+            for (let d = 1; d <= 31; d++) $day.append(`<option value="${d}">${d}</option>`);
+            VENYO_API.get('/customer/profile', null, true).done((res) => {
+                const u = (res && res.data) || {};
+                this.hasBirthday = !!(u.birth_day && u.birth_month);
+                this.toggleBirthdayAsk();
+            });
+            $('#occasionDisplay').on('input change blur', () => this.toggleBirthdayAsk());
+        },
+
+        toggleBirthdayAsk: function() {
+            const isBirthday = /birthday/i.test($('#occasionDisplay').val() || '');
+            $('#birthdayAsk').toggle(isBirthday && !this.hasBirthday);
         },
 
         loadReservationData: function() {
@@ -165,6 +185,7 @@ $(document).ready(function() {
             $('#occasionDisplay').val(label).removeClass('error');
             $('#occasion').val(label.toLowerCase());
             this.hideCombo();
+            this.toggleBirthdayAsk();
         },
 
         setupDietaryTags: function() {
@@ -255,6 +276,18 @@ $(document).ready(function() {
                 return;
             }
 
+            // Release C4 (A2, E30): the optional birthday question.
+            let birthday = null;
+            if ($('#birthdayAsk').is(':visible')) {
+                const bm = $('#askBirthMonth').val();
+                const bd = $('#askBirthDay').val();
+                if ((bm && !bd) || (!bm && bd)) {
+                    VENYO_UI.showToast('Please choose both the day and the month of your birthday, or leave both empty.', 'warning');
+                    return;
+                }
+                if (bm && bd) birthday = { birth_day: parseInt(bd, 10), birth_month: parseInt(bm, 10) };
+            }
+
             const data = {
                 reservation_id: this.id,
                 occasion: occasion,
@@ -276,7 +309,13 @@ $(document).ready(function() {
                         sessionStorage.removeItem('pending_reservation_id');
                         // Set flag for toast on details page
                         sessionStorage.setItem('reservation_just_completed', 'true');
-                        window.location.href = `reservation-details.html?reservation_id=${this.id}`;
+                        const goToDetails = () => { window.location.href = `reservation-details.html?reservation_id=${this.id}`; };
+                        // Release C4: save the birthday too, then go on; a failed save never blocks the booking.
+                        if (birthday) {
+                            VENYO_API.put('/customer/profile/birthday', birthday, true).always(goToDetails);
+                        } else {
+                            goToDetails();
+                        }
                     }
                 })
                 .fail((xhr) => {

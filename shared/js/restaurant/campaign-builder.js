@@ -85,7 +85,7 @@ $(document).ready(function () {
             $('#a-people').text(num(d.people));
             $('#a-skip').text(num(d.not_reachable));
             $('#a-send').text(num(d.will_receive));
-            const names = { new: 'New', returning: 'Returning', regular: 'Regular', vip: 'VIP', inactive: 'Inactive' };
+            const names = { new: 'First-timer', returning: 'Returning', regular: 'Regular', vip: 'VIP', inactive: 'Inactive' };
             const max = Math.max(1, d.people);
             $('#a-breakdown').html(Object.keys(names).map(k => {
                 const v = (d.breakdown && d.breakdown[k]) || 0;

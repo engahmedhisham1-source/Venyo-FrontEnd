@@ -12,6 +12,7 @@ function startProfile() {
         return;
     }
 
+    VENYO_PROFILE.bindBirthdayReminder();
     VENYO_PROFILE.loadProfile();
     VENYO_PROFILE.loadDiningHistory();
     VENYO_PROFILE.checkEmailVerification();
@@ -40,6 +41,15 @@ function startProfile() {
 const VENYO_PROFILE = {
     hasCustomAvatar: false,
 
+    bindBirthdayReminder: function() {
+        $(document).on('click', '#birthdayReminderBtn', function () {
+            const $f = $('#birthMonth');
+            if (!$f.length) return;
+            $('html, body').animate({ scrollTop: $f.offset().top - 140 }, 300);
+            $f.trigger('focus');
+        });
+    },
+
     loadProfile: function() {
         VENYO_API.get('/customer/profile', null, true)
             .done(function(response) {
@@ -55,6 +65,8 @@ const VENYO_PROFILE = {
                     $('#phone').val(user.phone || '');
                     $('#birthDay').val(user.birth_day || '');
                     $('#birthMonth').val(user.birth_month || '');
+                    // Release C4 (A2, E30): remind the diner to add his birthday while it is missing.
+                    $('#birthdayReminder').css('display', (user.birth_day && user.birth_month) ? 'none' : 'flex');
                     
                     // Update header display
                     $('#profileName').text(user.name || 'User');
