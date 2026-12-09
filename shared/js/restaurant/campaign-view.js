@@ -83,7 +83,7 @@ $(document).ready(function () {
                         return `<div class="col"><span class="c">${v}</span><div class="b" style="height:${Math.max(4, Math.round(v / max * 90))}px"></div><span class="d">${esc(label)}</span></div>`;
                     }).join(''));
                 }
-                const names = { new: 'New', returning: 'Returning', regular: 'Regular', vip: 'VIP' };
+                const names = { new: 'First-timer', returning: 'Returning', regular: 'Regular', vip: 'VIP' };
                 const lab = res.data.by_label || {};
                 const total = Object.keys(lab).reduce((a, k) => a + lab[k], 0);
                 if (total) {

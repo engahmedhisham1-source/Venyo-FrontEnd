@@ -146,13 +146,18 @@ class ReservationController extends BaseController
             );
         }
 
-        // A no-show can only be marked once the reservation time has passed.
-        if ($newStatus === 'no_show') {
+        // A no-show, and (Release C4, E85) a completed visit, can only be marked once the reservation
+        // time has come: a visit counts for the guest's status, his deposit and Venyo's numbers only
+        // when it can have happened.
+        if ($newStatus === 'no_show' || $newStatus === 'completed') {
             $reservationAt = \Carbon\Carbon::parse(
-                $reservation->reservation_date->toDateString() . ' ' . $reservation->reservation_time
+                $reservation->reservation_date->toDateString() . ' ' . $reservation->reservation_time,
+                'Africa/Cairo'
             );
             if ($reservationAt->isFuture()) {
-                return $this->error('A no-show can only be marked after the reservation time has passed.', 422);
+                return $this->error($newStatus === 'no_show'
+                    ? 'A no-show can only be marked after the reservation time has passed.'
+                    : 'A reservation can only be marked completed once its time has come (' . $reservationAt->format('j M, g:i A') . ').', 422);
             }
         }
 

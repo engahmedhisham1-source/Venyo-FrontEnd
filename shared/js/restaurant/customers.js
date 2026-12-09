@@ -8,7 +8,7 @@ $(document).ready(function () {
 
     const esc = (v) => VENYO_UI.escapeHtml(v == null ? '' : String(v));
     const LABEL_TEXT = {
-        new: 'New', returning: 'Returning', regular: 'Regular', vip: 'VIP',
+        new: 'First-timer', returning: 'Returning', regular: 'Regular', vip: 'VIP',
         inactive: 'Inactive', high_spender: 'High Spender', birthday: 'Birthday'
     };
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -280,7 +280,7 @@ $(document).ready(function () {
             .done(function (res) {
                 if (res.success) {
                     closeModal('add-modal');
-                    VENYO_UI.showToast('Customer added.', 'success');
+                    VENYO_UI.showToast('Guest added.', 'success');
                     loadGuests(1); loadCounts();
                 }
             })

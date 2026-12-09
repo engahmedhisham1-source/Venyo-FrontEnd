@@ -124,6 +124,12 @@
 
             <!-- Account Details Tab -->
             <div id="account-tab" class="tab-content active">
+                <!-- Release C4 (A2, E30): shown only while the diner has no birthday saved -->
+                <div id="birthdayReminder" style="display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#F6EFFB;border:1px solid #E3D2F0;border-radius:14px;padding:14px 18px;margin-bottom:18px;color:#5f2265;">
+                    <i class="fas fa-birthday-cake" style="font-size:22px;"></i>
+                    <div style="flex:1;min-width:200px;"><strong>Add your birthday to get birthday offers.</strong><br><span style="color:#666;font-size:14px;">Restaurants you visit can send you a treat for your birthday. We only keep the day and month.</span></div>
+                    <button type="button" class="btn btn-sm" id="birthdayReminderBtn" style="background:#5f2265;color:#fff;border-radius:20px;padding:6px 16px;">Add my birthday</button>
+                </div>
                 <div class="form-section">
                     <h2 class="section-title">Account Information</h2>
 
