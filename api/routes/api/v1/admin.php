@@ -144,6 +144,11 @@ Route::middleware(['auth:sanctum', 'only.admin'])->group(function () {
     Route::get('payout-settings', [PayoutAdminController::class, 'settings']);
     Route::put('payout-settings', [PayoutAdminController::class, 'updateSettings']);
 
+    // Release C5: the ledger (B38, H1): every pre-order deposit and what Venyo owes each restaurant
+    Route::get('ledger', [\App\Http\Controllers\Api\V1\Admin\LedgerController::class, 'index']);
+    Route::get('ledger/summary', [\App\Http\Controllers\Api\V1\Admin\LedgerController::class, 'summary']);
+    Route::put('ledger/{id}/note', [\App\Http\Controllers\Api\V1\Admin\LedgerController::class, 'updateNote'])->whereNumber('id');
+
     Route::get('campaign-settings', [CampaignAdminController::class, 'settings']);
     Route::put('campaign-settings', [CampaignAdminController::class, 'updateSettings']);
     Route::get('credit-packages', [CampaignAdminController::class, 'packages']);

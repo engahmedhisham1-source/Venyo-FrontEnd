@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ledger | Venyo Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="../shared/css/admin/admin.css">
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h1>Venyo<span>.</span></h1><small>Admin Panel</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="index.html"><i class="fa fa-chart-pie"></i> Dashboard</a>
+                    <a href="analytics.html"><i class="fa fa-chart-line"></i> Analytics</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Users</div>
+                    <a href="users.html"><i class="fa fa-users"></i> Customers</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Restaurants</div>
+                    <a href="restaurant-management.html"><i class="fa fa-store"></i> Restaurant Management</a>
+                    <a href="reservations.html"><i class="fa fa-calendar-check"></i> Reservations</a>
+                    <a href="reviews.html"><i class="fa fa-star"></i> Reviews</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Marketing</div>
+                    <a href="marketing.html"><i class="fa fa-images"></i> Homepage Banners</a>
+                    <a href="promotions.html"><i class="fa fa-bullhorn"></i> Master Promotions</a>
+                    <a href="faqs.html"><i class="fa fa-circle-question"></i> FAQs</a>
+                    <a href="campaigns.html"><i class="fa fa-paper-plane"></i> Campaigns &amp; Credits</a>
+                    <a href="leads.html"><i class="fa fa-handshake"></i> Leads</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Billing</div>
+                    <a href="billing.html"><i class="fa fa-file-invoice-dollar"></i> Billing Management</a>
+                    <a href="plans.html"><i class="fa fa-tags"></i> Plans</a>
+                    <a href="payouts.html" class="active"><i class="fa fa-money-bill-transfer"></i> Payouts</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="lookups/areas.html"><i class="fa fa-map-marker-alt"></i> Areas</a>
+                    <a href="lookups/cuisines.html"><i class="fa fa-utensils"></i> Cuisines</a>
+                    <a href="lookups/restaurant-types.html"><i class="fa fa-building"></i> Restaurant Types</a>
+                    <a href="lookups/facilities.html"><i class="fa fa-wifi"></i> Facilities</a>
+                    <a href="settings.html"><i class="fa fa-sliders"></i> Settings</a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Other</div>
+                    <a href="contact-messages.html"><i class="fa fa-envelope"></i> Contact Messages</a>
+                    <a href="activity-log.html"><i class="fa fa-history"></i> Activity Log</a>
+                    <a href="profile.html"><i class="fa fa-user-circle"></i> My Profile</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="admin-avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <div class="name" id="admin-name">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div><button class="btn-logout" id="btn-logout"><i class="fa fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1 class="page-title">Payouts</h1>
+                <div class="header-actions"><button class="btn btn-secondary btn-sm" id="btn-refresh"><i class="fa fa-sync-alt"></i> <span>Refresh</span></button></div>
+            </header>
+
+            <div class="admin-content">
+                <style>
+                    .vx-sections { display:flex; gap:6px; margin-bottom:16px; border-bottom:2px solid #eee; }
+                    .vx-sections a { padding:10px 18px; font-weight:700; color:#8a7d8f; text-decoration:none; border-bottom:3px solid transparent; margin-bottom:-2px; }
+                    .vx-sections a.active { color:#5f2265; border-bottom-color:#5f2265; }
+                    .vx-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:18px; }
+                    .vx-box { background:#fff; border-radius:14px; padding:14px 16px; box-shadow:0 2px 10px rgba(0,0,0,.05); }
+                    .vx-box .v { font-size:24px; font-weight:800; color:#2d1030; }
+                    .vx-box .k { font-size:12px; color:#8a7d8f; }
+                    .vx-box .s { font-size:12px; color:#5f2265; margin-top:4px; }
+                    .vx-table { width:100%; border-collapse:collapse; font-size:13px; }
+                    .vx-table th { text-align:left; font-size:12px; color:#8a7d8f; padding:8px 10px; border-bottom:1px solid #eee; white-space:nowrap; }
+                    .vx-table td { padding:9px 10px; border-bottom:1px solid #f3eff5; vertical-align:top; }
+                    .vx-table tfoot td { font-weight:800; border-top:2px solid #eee; }
+                    .vx-card { margin-bottom:18px; }
+                    .vx-note { font-size:12px; color:#8a7d8f; line-height:1.6; margin-top:6px; }
+                    .vx-row { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+                    .vx-chip { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; }
+                    .t-owed, .t-scheduled { background:#fff4e5; color:#8a4b00; }
+                    .t-failed { background:#fde8e8; color:#b91c1c; }
+                    .t-coming { background:#eef2ff; color:#3730a3; }
+                    .t-on_hold { background:#f3f4f6; color:#4b5563; }
+                    .t-sent { background:#e7f6ec; color:#1c7c3a; }
+                    .t-nothing { background:#f3eff5; color:#5f2265; }
+                    .vx-note-btn { border:none; background:none; color:#5f2265; cursor:pointer; padding:0; text-align:left; }
+                </style>
+
+                <!-- Release C5: Payouts has two tabs, the weekly payouts and the ledger (B38, H1, B181) -->
+                <div class="vx-sections">
+                    <a href="payouts.html"><i class="fa fa-calendar-week"></i> Weekly payouts</a>
+                    <a href="ledger.html" class="active"><i class="fa fa-book"></i> Ledger</a>
+                </div>
+
+                <div class="vx-grid">
+                    <div class="vx-box"><div class="v" id="l-owed">-</div><div class="k">Venyo owes restaurants today</div><div class="s">Bookings done, not yet paid out</div></div>
+                    <div class="vx-box"><div class="v" id="l-coming">-</div><div class="k">Coming</div><div class="s">Bookings that have not happened yet</div></div>
+                    <div class="vx-box"><div class="v" id="l-hold">-</div><div class="k">On hold</div><div class="s">Deposit paid, booking cancelled</div></div>
+                    <div class="vx-box"><div class="v" id="l-sent">-</div><div class="k">Sent to restaurants</div><div class="s" id="l-asof">-</div></div>
+                </div>
+
+                <div class="data-card vx-card">
+                    <div class="data-card-header"><h3 class="data-card-title">What Venyo owes each restaurant today</h3></div>
+                    <div class="data-card-body"><div class="table-responsive">
+                        <table class="vx-table"><thead><tr><th>Restaurant</th><th>Owes today</th><th>Coming</th><th>On hold</th><th>Sent so far</th><th>Deposits</th></tr></thead><tbody id="s-body"><tr><td colspan="6">Loading...</td></tr></tbody></table>
+                        <p class="vx-note">"Owes today" is each restaurant's share of deposits whose booking is Completed or a No-show and that is not paid out yet (waiting for the payout day, in this payout day's list, or failed). It is what the weekly payouts will send.</p>
+                    </div></div>
+                </div>
+
+                <div class="data-card vx-card">
+                    <div class="data-card-header"><h3 class="data-card-title">Every deposit</h3>
+                        <div class="header-actions"><button class="btn btn-secondary btn-sm" id="btn-csv"><i class="fa fa-download"></i> Download (Excel CSV)</button></div></div>
+                    <div class="data-card-body">
+                        <div class="vx-row" style="margin-bottom:12px;">
+                            <div class="admin-form-group"><label>Restaurant</label><select id="f-rest" class="admin-form-control"><option value="">All</option></select></div>
+                            <div class="admin-form-group"><label>Paid from</label><input id="f-from" type="date" class="admin-form-control"></div>
+                            <div class="admin-form-group"><label>Paid to</label><input id="f-to" type="date" class="admin-form-control"></div>
+                            <div class="admin-form-group"><label>Where the share is</label><select id="f-transfer" class="admin-form-control"><option value="">All</option></select></div>
+                            <div class="admin-form-group"><label>Order or booker</label><input id="f-search" type="text" class="admin-form-control" placeholder="ORD-... or name"></div>
+                            <div class="admin-form-group"><button class="btn btn-primary" id="btn-apply"><i class="fa fa-filter"></i> Show</button></div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="vx-table">
+                                <thead><tr><th>Paid on</th><th>Order</th><th>Booking</th><th>Restaurant</th><th>Booker</th><th>Pre-order total</th><th>Deposit</th><th>Venyo commission</th><th>Restaurant share</th><th>Where the share is</th><th>Transfer date</th><th>Note</th></tr></thead>
+                                <tbody id="d-body"><tr><td colspan="12">Loading...</td></tr></tbody>
+                                <tfoot id="d-foot"></tfoot>
+                            </table>
+                        </div>
+                        <p class="vx-note">Cairo time. Not shown yet: the Paymob fee of each payment (the website does not save it today) and the staff share (not decided yet).</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../shared/js/admin/config.js"></script>
+    <script src="../shared/js/admin/api.js"></script>
+    <script src="../shared/js/admin/auth.js"></script>
+    <script src="../shared/js/admin/ui.js"></script>
+    <script>
+        // Release C5: the ledger (B38, H1).
+        $(document).ready(function () {
+            if (!ADMIN_AUTH.requireAuth()) return;
+            ADMIN_UI.setActiveNav('payouts.html');
+            const admin = ADMIN_AUTH.getUser();
+            if (admin) { $('#admin-name').text(admin.name || 'Admin'); $('#admin-avatar').text((admin.name || 'A').charAt(0).toUpperCase()); }
+            $('#btn-logout').on('click', () => ADMIN_AUTH.logout());
+
+            const esc = (v) => $('<div>').text(v == null ? '' : String(v)).html();
+            const egp = (n) => 'EGP ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const day = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-';
+            let rows = [];
+            let restaurantsFilled = false;
+
+            function loadSummary() {
+                ADMIN_API.get('/ledger/summary').done(function (res) {
+                    const d = res.data;
+                    $('#l-owed').text(egp(d.owed_now));
+                    $('#l-coming').text(egp(d.coming));
+                    $('#l-hold').text(egp(d.on_hold));
+                    $('#l-sent').text(egp(d.sent));
+                    $('#l-asof').text('As of ' + day(d.as_of));
+                    $('#s-body').html(d.restaurants.length ? d.restaurants.map(r => `<tr>
+                        <td><strong>${esc(r.restaurant)}</strong>${r.owed_now > 0 ? `<div class="vx-note" style="margin:2px 0 0;">Today Venyo owes ${esc(r.restaurant)}: ${egp(r.owed_now)}</div>` : ''}</td>
+                        <td><strong>${egp(r.owed_now)}</strong></td><td>${egp(r.coming)}</td><td>${egp(r.on_hold)}</td><td>${egp(r.sent)}</td><td>${r.deposits}</td></tr>`).join('')
+                        : '<tr><td colspan="6">No paid deposits yet.</td></tr>');
+                    if (!restaurantsFilled) {
+                        d.restaurants.filter(r => r.restaurant_id).sort((a, b) => String(a.restaurant).localeCompare(String(b.restaurant)))
+                            .forEach(r => $('#f-rest').append(`<option value="${r.restaurant_id}">${esc(r.restaurant)}</option>`));
+                        restaurantsFilled = true;
+                    }
+                }).fail(xhr => ADMIN_UI.handleError(xhr, 'Could not load the ledger summary'));
+            }
+
+            function filters() {
+                const f = {};
+                if ($('#f-rest').val()) f.restaurant_id = $('#f-rest').val();
+                if ($('#f-from').val()) f.from = $('#f-from').val();
+                if ($('#f-to').val()) f.to = $('#f-to').val();
+                if ($('#f-transfer').val()) f.transfer = $('#f-transfer').val();
+                if ($('#f-search').val().trim()) f.search = $('#f-search').val().trim();
+                return f;
+            }
+
+            function loadRows() {
+                $('#d-body').html('<tr><td colspan="12">Loading...</td></tr>');
+                ADMIN_API.get('/ledger', filters()).done(function (res) {
+                    const d = res.data;
+                    rows = d.rows;
+                    if ($('#f-transfer option').length === 1) {
+                        Object.entries(d.transfer_names).forEach(([k, v]) => $('#f-transfer').append(`<option value="${k}">${esc(v)}</option>`));
+                    }
+                    $('#d-body').html(rows.length ? rows.map(r => `<tr>
+                        <td>${day(r.paid_at)}</td>
+                        <td>${esc(r.order_number)}<div class="vx-note" style="margin:0;">Booking #${esc(r.reservation_id)}</div></td>
+                        <td>${esc(r.booking_date || '-')}<div class="vx-note" style="margin:0;">${esc(r.booking_status || '')}</div></td>
+                        <td>${esc(r.restaurant)}</td>
+                        <td>${esc(r.booker)}<div class="vx-note" style="margin:0;">${esc(r.booker_email || '')}</div></td>
+                        <td>${egp(r.total)}</td>
+                        <td>${egp(r.deposit)}<div class="vx-note" style="margin:0;">${r.deposit_percent != null ? esc(r.deposit_percent) + '%' : ''}${r.deposit_status ? ', ' + esc(r.deposit_status) : ''}</div></td>
+                        <td>${egp(r.venyo_commission)}</td>
+                        <td><strong>${egp(r.restaurant_share)}</strong></td>
+                        <td><span class="vx-chip t-${esc(r.transfer)}">${esc(r.transfer_name)}</span>${r.transfer_detail ? `<div class="vx-note" style="margin:2px 0 0;">${esc(r.transfer_detail)}</div>` : ''}</td>
+                        <td>${r.transfer_date ? day(r.transfer_date) : '-'}</td>
+                        <td><button class="vx-note-btn" data-id="${r.id}">${r.note ? esc(r.note) : '<i class="fa fa-pen"></i> Add'}</button></td>
+                    </tr>`).join('') : '<tr><td colspan="12">No deposits match.</td></tr>');
+                    const t = d.totals;
+                    $('#d-foot').html(rows.length ? `<tr><td colspan="5">${t.deposits} deposit(s)${d.truncated ? ' (first 5,000 only: narrow the dates)' : ''}</td>
+                        <td>${egp(t.total)}</td><td>${egp(t.deposit)}</td><td>${egp(t.venyo_commission)}</td><td>${egp(t.restaurant_share)}</td>
+                        <td colspan="3">Owed today in this list: ${egp(t.owed_now)}</td></tr>` : '');
+                }).fail(xhr => { $('#d-body').html('<tr><td colspan="12">Could not load.</td></tr>'); ADMIN_UI.handleError(xhr, 'Could not load the ledger'); });
+            }
+
+            $('#d-body').on('click', '.vx-note-btn', function () {
+                const id = $(this).data('id');
+                const row = rows.find(r => String(r.id) === String(id)) || {};
+                Swal.fire({
+                    title: 'Note for ' + (row.order_number || 'this deposit'),
+                    input: 'textarea', inputValue: row.note || '', inputAttributes: { maxlength: 500 },
+                    showCancelButton: true, confirmButtonText: 'Save', confirmButtonColor: '#5f2265'
+                }).then(r => {
+                    if (!r.isConfirmed) return;
+                    ADMIN_API.put('/ledger/' + id + '/note', { note: r.value || '' })
+                        .done(() => { ADMIN_UI.showToast('Note saved', 'success'); loadRows(); })
+                        .fail(xhr => ADMIN_UI.handleError(xhr, 'Could not save the note'));
+                });
+            });
+
+            $('#btn-csv').on('click', function () {
+                if (!rows.length) { ADMIN_UI.showToast('Nothing to download', 'warning'); return; }
+                const cols = [['paid_at', 'Paid on'], ['order_number', 'Order'], ['reservation_id', 'Booking'], ['booking_date', 'Booking date'],
+                    ['booking_status', 'Booking status'], ['restaurant', 'Restaurant'], ['booker', 'Booker'], ['booker_email', 'Booker email'],
+                    ['total', 'Pre-order total'], ['deposit', 'Deposit'], ['deposit_percent', 'Deposit %'], ['deposit_status', 'Diner status'],
+                    ['venyo_commission', 'Venyo commission'], ['restaurant_share', 'Restaurant share'], ['pay_at_restaurant', 'Paid at restaurant'],
+                    ['transfer_name', 'Where the share is'], ['transfer_date', 'Transfer date'], ['note', 'Note']];
+                const cell = (v) => { const t = v == null ? '' : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+                const lines = [cols.map(c => cell(c[1])).join(',')].concat(rows.map(r => cols.map(c => cell(r[c[0]])).join(',')));
+                const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'venyo-ledger-' + new Date().toISOString().slice(0, 10) + '.csv';
+                document.body.appendChild(a); a.click(); a.remove();
+            });
+
+            $('#btn-apply').on('click', loadRows);
+            $('#f-search').on('keydown', e => { if (e.key === 'Enter') loadRows(); });
+            $('#btn-refresh').on('click', () => { loadSummary(); loadRows(); });
+            loadSummary();
+            loadRows();
+        });
+    </script>
+</body>
+
+</html>
