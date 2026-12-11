@@ -106,7 +106,16 @@
                     .vx-warn { background:#fff4e5; border:1px solid #ffd8a8; color:#8a4b00; border-radius:12px; padding:12px 16px; margin-bottom:14px; line-height:1.6; }
                     .vx-ok { color:#1c7c3a; font-weight:700; } .vx-bad { color:#b91c1c; font-weight:700; }
                     .vx-row { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+                    .vx-sections { display:flex; gap:6px; margin-bottom:16px; border-bottom:2px solid #eee; }
+                    .vx-sections a { padding:10px 18px; font-weight:700; color:#8a7d8f; text-decoration:none; border-bottom:3px solid transparent; margin-bottom:-2px; }
+                    .vx-sections a.active { color:#5f2265; border-bottom-color:#5f2265; }
                 </style>
+
+                <!-- Release C5: Payouts has two tabs, the weekly payouts and the ledger (B38, H1, B181) -->
+                <div class="vx-sections">
+                    <a href="payouts.html" class="active"><i class="fa fa-calendar-week"></i> Weekly payouts</a>
+                    <a href="ledger.html"><i class="fa fa-book"></i> Ledger <span class="badge" style="background:#d4af37;color:#1D1428;">NEW</span></a>
+                </div>
 
                 <div class="vx-grid">
                     <div class="vx-box"><div class="v" id="p-total">-</div><div class="k" id="p-total-k">Due this payout day</div><div class="s" id="p-lines">-</div></div>

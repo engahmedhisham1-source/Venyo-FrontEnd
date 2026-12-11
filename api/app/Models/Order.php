@@ -25,6 +25,7 @@ class Order extends Model
         'refund_policy_accepted',
         'payout_id',
         'deposit_status',
+        'admin_note', // Release C5: Boss's note on the ledger line
     ];
 
     protected $casts = [
@@ -94,6 +95,18 @@ class Order extends Model
     public function reservation(): BelongsTo
     {
         return $this->belongsTo(Reservation::class);
+    }
+
+    /** Release C5 (ledger): the weekly payout line that paid this order (payout_id; 0 means nothing to pay). */
+    public function weeklyPayout(): BelongsTo
+    {
+        return $this->belongsTo(Payout::class, 'payout_id');
+    }
+
+    /** Release C5 (ledger): the old one-order payout, from before weekly payouts (Release C1). */
+    public function legacyPayout(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Payout::class, 'order_id')->latestOfMany(); // weekly lines have no order_id
     }
 
     public function items(): HasMany
