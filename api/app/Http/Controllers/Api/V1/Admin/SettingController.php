@@ -24,6 +24,8 @@ class SettingController extends BaseController
             // Release C2 (B112): branch discounts, edited on the admin Plans page.
             'branch_discount_2_percent' => Setting::branchDiscountPercent(2),
             'branch_discount_3_percent' => Setting::branchDiscountPercent(3),
+            // Release D1: Venyo Rewards numbers (B160, B169, B173)
+            'rewards' => app(\App\Services\LoyaltyService::class)->numbers(),
             'commission_percent'       => Setting::commissionPercent(),
             'min_deposit_percent'      => Setting::minDepositPercent(),
             'free_period_enabled'      => (bool) config('preorder.free_period_enabled', false),
@@ -103,6 +105,40 @@ class SettingController extends BaseController
             Setting::setValue(Setting::COMMISSION_PERCENT_KEY, $newCommission);
             if ($oldCommission != $newCommission) {
                 $changes[] = "Venyo commission changed from {$oldCommission}% to {$newCommission}%";
+            }
+        }
+
+        // Release D1: Venyo Rewards numbers. Field => [setting key, lowest, highest, name].
+        $rewardFields = [
+            'points_per_booking' => ['points_per_booking', 0, 100000, 'Points per completed booking'],
+            'points_per_preorder_booking' => ['points_per_preorder_booking', 0, 100000, 'Points per completed booking with a pre-order'],
+            'egp_per_1000_points' => ['points_egp_per_1000', 0, 10000, 'EGP value of 1,000 points'],
+            'explorer_voucher_egp' => ['explorer_voucher_egp', 0, 100000, 'Explorer voucher (EGP)'],
+            'explorer_at' => ['badge_explorer_bookings', 1, 1000, 'Explorer badge at (completed bookings)'],
+            'gold_at' => ['badge_gold_bookings', 1, 1000, 'Gold badge at (completed bookings)'],
+            'platinum_at' => ['badge_platinum_bookings', 1, 1000, 'Platinum badge at (completed bookings)'],
+        ];
+        $incoming = (array) $request->input('rewards', []);
+        if ($incoming) {
+            $current = app(\App\Services\LoyaltyService::class)->numbers();
+            $after = $current;
+            foreach ($rewardFields as $field => [$key, $min, $max, $label]) {
+                if (!array_key_exists($field, $incoming) || $incoming[$field] === '' || $incoming[$field] === null) {
+                    continue;
+                }
+                if (!is_numeric($incoming[$field]) || $incoming[$field] < $min || $incoming[$field] > $max) {
+                    return $this->error("{$label}: please enter a number from {$min} to {$max}.", 422);
+                }
+                $after[$field] = (float) $incoming[$field];
+            }
+            if (!($after['explorer_at'] < $after['gold_at'] && $after['gold_at'] < $after['platinum_at'])) {
+                return $this->error('The badges must go up: Explorer, then Gold, then Platinum.', 422);
+            }
+            foreach ($rewardFields as $field => [$key, $min, $max, $label]) {
+                if ((float) $after[$field] != (float) $current[$field]) {
+                    Setting::setValue($key, $after[$field] + 0);
+                    $changes[] = "{$label} changed from {$current[$field]} to {$after[$field]}";
+                }
             }
         }
 

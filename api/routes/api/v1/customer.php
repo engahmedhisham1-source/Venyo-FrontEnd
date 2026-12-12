@@ -131,6 +131,14 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Profile
+    // Release D1: Venyo Rewards (points, badge, Explorer voucher) for the "My Status & Badges" page and the pre-order page
+    Route::get('/rewards', function (\Illuminate\Http\Request $request) {
+        return response()->json([
+            'success' => true,
+            'data' => app(\App\Services\LoyaltyService::class)->summaryFor($request->user()),
+        ]);
+    });
+
     Route::prefix('profile')->group(function () {
         Route::get('/', [ProfileController::class, 'show']);
         Route::put('/', [ProfileController::class, 'update']);

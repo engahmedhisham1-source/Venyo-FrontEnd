@@ -24,6 +24,9 @@ class OrderResource extends JsonResource
             'venyo_commission' => (float) ($this->venyo_commission ?? 0),
             // Release C2: the diner's status that set this order's deposit (First-timer, Returning, Regular, VIP).
             'deposit_status' => $this->deposit_status,
+            // Release D1: Venyo Rewards the diner used on this deposit (paid by Venyo, out of its commission)
+            'rewards_discount' => round((float) ($this->points_discount ?? 0) + (float) ($this->voucher_discount ?? 0), 2),
+            'points_used' => (int) ($this->points_used ?? 0),
             'deposit_status_name' => \App\Models\Setting::STATUS_NAMES[$this->deposit_status ?? ''] ?? null,
             'restaurant_share' => (float) ($this->restaurant_share ?? 0),
             'paid_at' => $this->paid_at?->toIso8601String(),

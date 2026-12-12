@@ -215,6 +215,28 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Release D1: Venyo Rewards (B160, B169, B173) -->
+                <div class="data-card settings-wrap" style="margin-top:24px;">
+                    <div class="data-card-header">
+                        <h3><i class="fa fa-medal"></i> Venyo Rewards <span class="badge" style="background:#d4af37;color:#1D1428;">NEW</span></h3>
+                    </div>
+                    <div class="data-card-body">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+                            <div class="admin-form-group"><label for="rw-booking">Points per completed booking</label><input id="rw-booking" data-k="points_per_booking" type="number" min="0" step="1" class="admin-form-control rw"></div>
+                            <div class="admin-form-group"><label for="rw-preorder">Points per completed booking with a pre-order (in total)</label><input id="rw-preorder" data-k="points_per_preorder_booking" type="number" min="0" step="1" class="admin-form-control rw"></div>
+                            <div class="admin-form-group"><label for="rw-value">EGP value of 1,000 points</label><input id="rw-value" data-k="egp_per_1000_points" type="number" min="0" step="1" class="admin-form-control rw"></div>
+                            <div class="admin-form-group"><label for="rw-voucher">Explorer voucher (EGP, once per diner)</label><input id="rw-voucher" data-k="explorer_voucher_egp" type="number" min="0" step="1" class="admin-form-control rw"></div>
+                            <div class="admin-form-group"><label for="rw-ex">Explorer badge at (completed bookings)</label><input id="rw-ex" data-k="explorer_at" type="number" min="1" step="1" class="admin-form-control rw"></div>
+                            <div class="admin-form-group"><label for="rw-gold">Gold badge at</label><input id="rw-gold" data-k="gold_at" type="number" min="1" step="1" class="admin-form-control rw"></div>
+                            <div class="admin-form-group"><label for="rw-plat">Platinum badge at</label><input id="rw-plat" data-k="platinum_at" type="number" min="1" step="1" class="admin-form-control rw"></div>
+                        </div>
+                        <p class="setting-hint">Badges count completed bookings at any restaurant in the last 12 months. Points and the voucher are taken only off a pre-order deposit, never more than Venyo's commission on that order, so the restaurant's share never changes. A change applies to new bookings and new pre-orders.</p>
+                        <div class="settings-actions">
+                            <button class="btn btn-primary" id="btn-save-rewards"><i class="fa fa-save"></i> Save Venyo Rewards</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
@@ -332,6 +354,22 @@
                         ADMIN_UI.showToast('Saved: deposits ' + STATUSES.map(s => fmt(saved[s]) + '%').join(' / ') + ', commission ' + fmt(savedCommission) + '%', 'success');
                     })
                     .fail((err) => ADMIN_UI.handleError(err, 'Failed to save settings'))
+                    .always(() => ADMIN_UI.setLoading($btn, false));
+            });
+
+            // Release D1: Venyo Rewards numbers
+            ADMIN_API.get('/settings').done((res) => {
+                const rw = (res.data || {}).rewards || {};
+                $('.rw').each(function () { const k = $(this).data('k'); if (rw[k] !== undefined) $(this).val(rw[k]); });
+            });
+            $('#btn-save-rewards').on('click', function () {
+                const rewards = {};
+                $('.rw').each(function () { rewards[$(this).data('k')] = $(this).val(); });
+                const $btn = $(this);
+                ADMIN_UI.setLoading($btn, true);
+                ADMIN_API.put('/settings', { rewards: rewards })
+                    .done(() => ADMIN_UI.showToast('Venyo Rewards saved', 'success'))
+                    .fail((err) => ADMIN_UI.handleError(err, 'Failed to save Venyo Rewards'))
                     .always(() => ADMIN_UI.setLoading($btn, false));
             });
 

@@ -36,15 +36,20 @@ class ReservationController extends BaseController
         $crm = app(\App\Services\CrmService::class);
         $campaigns = app(\App\Services\CampaignService::class);
         $badges = [];
+        $venyoBadges = [];
+        $loyalty = app(\App\Services\LoyaltyService::class);
 
-        $reservations->getCollection()->transform(function ($reservation) use ($restaurant, $crm, $campaigns, &$badges) {
+        $reservations->getCollection()->transform(function ($reservation) use ($restaurant, $crm, $campaigns, $loyalty, &$badges, &$venyoBadges) {
             // Release B: gold badge for Regular and VIP diners of this restaurant
             if ($reservation->user_id && !array_key_exists($reservation->user_id, $badges)) {
                 $badges[$reservation->user_id] = $crm->loyaltyBadge($restaurant, (int) $reservation->user_id);
+                // Release D1: the diner's Venyo badge (Explorer, Gold, Platinum), shown to every host
+                $venyoBadges[$reservation->user_id] = $loyalty->badgeOf((int) $reservation->user_id)['badge'];
             }
 
             return [
                 'badge' => $reservation->user_id ? $badges[$reservation->user_id] : null,
+                'venyo_badge' => $reservation->user_id ? $venyoBadges[$reservation->user_id] : null,
                 // Release B: the campaign tag (null for a normal booking)
                 'campaign' => $reservation->campaign_id ? $campaigns->tagFor($reservation->campaign) : null,
                 'id' => $reservation->hashed_id,
@@ -100,6 +105,10 @@ class ReservationController extends BaseController
             : null;
         $data['badge'] = $reservation->user_id
             ? app(\App\Services\CrmService::class)->loyaltyBadge($restaurant, (int) $reservation->user_id)
+            : null;
+        // Release D1: the diner's Venyo badge (Explorer, Gold, Platinum)
+        $data['venyo_badge'] = $reservation->user_id
+            ? app(\App\Services\LoyaltyService::class)->badgeOf((int) $reservation->user_id)['badge']
             : null;
 
         return $this->success($data, 'Reservation details retrieved successfully');
@@ -196,6 +205,9 @@ class ReservationController extends BaseController
                     'error' => $e->getMessage(),
                 ]);
             }
+
+            // Release D1: Venyo Rewards points for the diner, and his Explorer voucher when he reaches it.
+            app(\App\Services\LoyaltyService::class)->rewardCompletedBooking($reservation->fresh());
 
             // Release C: no payout here any more. A completed booking's deposit share is paid in the
             // weekly payout (every Thursday; see WeeklyPayoutService).
