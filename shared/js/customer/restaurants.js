@@ -185,6 +185,7 @@ const VENYO_RESTAURANTS = {
                         </div>
                         <div class="card-body">
                             <a href="restaurant-details.html?slug=${res.slug}" class="card-title">${res.name_en}</a>
+                            ${res.badge_friendly ? '<div style="margin:2px 0 4px;"><span title="Venyo badge holders get a welcome here on their first visit" style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#F6EFFB;color:#5f2265;border:1px solid #E3D2F0;"><i class="fas fa-medal"></i> Badge-friendly</span></div>' : ''}
                             <div class="card-location"><i class="fa fa-map-marker"></i><span>${res.area?.name_en || 'All Cities'} - ${res.sub_area?.name_en || 'All Areas'}</span></div>
                             <div class="card-badges"><span class="tag-badge type">${res.type?.name_en || 'Casual'}</span>${(res.cuisines && res.cuisines.length > 0) ? res.cuisines.map(c => `<span class="tag-badge cuisine">${c.name_en}</span>`).join('') : `<span class="tag-badge cuisine">${res.cuisine?.name_en || 'International'}</span>`}</div>
                             <div class="card-footer">

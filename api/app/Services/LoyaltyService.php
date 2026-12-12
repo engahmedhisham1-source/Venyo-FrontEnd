@@ -238,6 +238,73 @@ class LoyaltyService
         });
     }
 
+    /* ---------------------------------------------------------------------------------------------
+     * Release D2: the restaurant's ladder (Loyalty Final V3 A1-A5) and the badge perks (C2).
+     * The restaurant pays these treats, in food or on the bill; Venyo only reminds the host.
+     * ------------------------------------------------------------------------------------------- */
+
+    /** The default ladder: visit number => treat. The restaurant can change the words or switch it off. */
+    public const DEFAULT_TREATS = [
+        2 => 'A free dessert',
+        3 => "10% off this visit's bill (he becomes a Regular)",
+        5 => 'A welcome treat (he becomes a VIP)',
+    ];
+
+    public const BADGE_PERKS = [
+        'explorer' => 'Explorer badge, first visit here: a welcome dessert',
+        'gold' => 'Gold badge, first visit here: a welcome drink and the best available table',
+        'platinum' => 'Platinum badge: treat him as a VIP from his first visit (instant booking and a gesture on arrival)',
+    ];
+
+    /** The restaurant's ladder: ['enabled' => bool, 'treats' => [2 => text, 3 => text, 5 => text]]. */
+    public function ladderOf(\App\Models\Restaurant $restaurant): array
+    {
+        $saved = is_array($restaurant->ladder_treats) ? $restaurant->ladder_treats : [];
+        $treats = [];
+        foreach (self::DEFAULT_TREATS as $visit => $default) {
+            $treats[$visit] = array_key_exists((string) $visit, $saved['treats'] ?? [])
+                ? trim((string) $saved['treats'][(string) $visit])
+                : $default;
+        }
+
+        return ['enabled' => (bool) ($saved['enabled'] ?? true), 'treats' => $treats];
+    }
+
+    /**
+     * What the host should give on this booking: the ladder treat of this visit (2nd, 3rd or 5th visit at this
+     * restaurant) and, at a Badge-friendly restaurant, the badge perk of a badge holder's first visit.
+     */
+    public function treatsForBooking(\App\Models\Restaurant $restaurant, Reservation $reservation): array
+    {
+        $out = ['visit_number' => null, 'treat' => null, 'badge_perk' => null];
+        if (!$reservation->user_id || in_array($reservation->status, ['canceled', 'cancelled', 'rejected', 'no_show'], true)) {
+            return $out;
+        }
+        $visits = app(CrmService::class)->visitsOfUser($restaurant, (int) $reservation->user_id);
+        // A completed booking is already counted in his visits; an open one is the next visit.
+        $visitNumber = $reservation->status === 'completed' ? $visits : $visits + 1;
+        $out['visit_number'] = $visitNumber;
+
+        $ladder = $this->ladderOf($restaurant);
+        if ($ladder['enabled'] && !empty($ladder['treats'][$visitNumber])) {
+            $out['treat'] = $this->ordinal($visitNumber) . ' visit: ' . $ladder['treats'][$visitNumber];
+        }
+
+        if ($restaurant->badge_friendly && $visitNumber === 1) {
+            $badge = $this->badgeOf((int) $reservation->user_id)['badge'];
+            if ($badge) {
+                $out['badge_perk'] = self::BADGE_PERKS[$badge];
+            }
+        }
+
+        return $out;
+    }
+
+    private function ordinal(int $n): string
+    {
+        return $n . (in_array($n % 100, [11, 12, 13], true) ? 'th' : (['th', 'st', 'nd', 'rd'][$n % 10] ?? 'th'));
+    }
+
     /** Everything the diner's "My Status & Badges" page shows. */
     public function summaryFor(User $user): array
     {

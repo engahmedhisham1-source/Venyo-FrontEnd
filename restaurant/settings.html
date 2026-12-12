@@ -355,6 +355,31 @@
                             </div>
                         </form>
                     </div>
+
+                    <!-- Release D2: the guest ladder treats and Badge-friendly (Loyalty Final V3 A and C2) -->
+                    <div class="settings-section wow fadeInUp" id="section-ladder">
+                        <h3 class="section-title"><i class="fa fa-gift"></i> Your guest ladder <span style="background:#d4af37;color:#1D1428;font-size:11px;padding:2px 8px;border-radius:10px;">NEW</span></h3>
+                        <p class="toggle-desc" style="margin-bottom:12px;">Your guests climb a ladder at your restaurant. On these visits your host sees "Treat due" on the booking, so the guest is surprised and comes back. You give the treat (in food or on the bill), once, on the visit where he reaches that step. Leave a box empty to give nothing on that visit.</p>
+                        <div class="toggle-row">
+                            <div class="toggle-info"><span class="toggle-label">Remind my host of the treats</span><span class="toggle-desc">Switch off to stop the "Treat due" reminders.</span></div>
+                            <label class="toggle-switch"><input type="checkbox" id="ladder_enabled" checked><span class="toggle-slider"></span></label>
+                        </div>
+                        <div class="form-group"><label for="treat_2">2nd visit</label><input type="text" id="treat_2" class="form-control" maxlength="120"></div>
+                        <div class="form-group"><label for="treat_3">3rd visit (he becomes a Regular)</label><input type="text" id="treat_3" class="form-control" maxlength="120"></div>
+                        <div class="form-group"><label for="treat_5">5th visit (he becomes a VIP; from then on: hidden tables, instant booking, first alert, smaller deposit)</label><input type="text" id="treat_5" class="form-control" maxlength="120"></div>
+                        <hr>
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <span class="toggle-label">Badge-friendly restaurant</span>
+                                <span class="toggle-desc" id="bf-desc">Venyo badge holders get a small welcome on their first visit at your restaurant. In return you get the "Badge-friendly" mark and a higher place in Venyo search.</span>
+                            </div>
+                            <label class="toggle-switch"><input type="checkbox" id="badge_friendly"><span class="toggle-slider"></span></label>
+                        </div>
+                        <ul id="bf-perks" style="font-size:13px;color:#555;margin:6px 0 12px 18px;"></ul>
+                        <div class="settings-actions">
+                            <button type="button" class="btn-save-settings" id="btn-save-ladder"><i class="fa fa-save"></i> Save ladder and badges</button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Security Tab -->
@@ -496,6 +521,31 @@
     <!-- Select2 JS -->
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="../shared/js/restaurant/settings.js"></script>
+    <script>
+        // Release D2: the guest ladder treats and Badge-friendly
+        $(function () {
+            const esc = (v) => $('<div>').text(v == null ? '' : String(v)).html();
+            function fill(d) {
+                const l = d.ladder || { enabled: true, treats: {} };
+                $('#ladder_enabled').prop('checked', !!l.enabled);
+                [2, 3, 5].forEach(v => $('#treat_' + v).val((l.treats || {})[v] || '').attr('placeholder', (d.default_treats || {})[v] || ''));
+                $('#badge_friendly').prop('checked', !!d.badge_friendly);
+                $('#bf-perks').html(Object.values(d.badge_perks || {}).map(p => '<li>' + esc(p) + '</li>').join(''));
+            }
+            VENYO_API.get('/restaurant/crm/loyalty', null, true).done(res => { if (res.success) fill(res.data); });
+            $('#btn-save-ladder').on('click', function () {
+                const $b = $(this).prop('disabled', true);
+                VENYO_API.put('/restaurant/crm/loyalty', {
+                    enabled: $('#ladder_enabled').is(':checked'),
+                    treats: { 2: $('#treat_2').val(), 3: $('#treat_3').val(), 5: $('#treat_5').val() },
+                    badge_friendly: $('#badge_friendly').is(':checked')
+                }, true)
+                    .done(res => { if (res.success) { fill(res.data); VENYO_UI.showToast('Saved', 'success'); } })
+                    .fail(xhr => VENYO_UI.showToast((xhr.responseJSON && xhr.responseJSON.message) || 'Could not save', 'danger'))
+                    .always(() => $b.prop('disabled', false));
+            });
+        });
+    </script>
 
     <!-- Pusher -->
     <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>

@@ -47,9 +47,14 @@ class ReservationController extends BaseController
                 $venyoBadges[$reservation->user_id] = $loyalty->badgeOf((int) $reservation->user_id)['badge'];
             }
 
+            // Release D2: the ladder treat due on this visit and the badge perk of a first visit
+            $treats = $loyalty->treatsForBooking($restaurant, $reservation);
+
             return [
                 'badge' => $reservation->user_id ? $badges[$reservation->user_id] : null,
                 'venyo_badge' => $reservation->user_id ? $venyoBadges[$reservation->user_id] : null,
+                'treat_due' => $treats['treat'],
+                'badge_perk' => $treats['badge_perk'],
                 // Release B: the campaign tag (null for a normal booking)
                 'campaign' => $reservation->campaign_id ? $campaigns->tagFor($reservation->campaign) : null,
                 'id' => $reservation->hashed_id,
@@ -110,6 +115,11 @@ class ReservationController extends BaseController
         $data['venyo_badge'] = $reservation->user_id
             ? app(\App\Services\LoyaltyService::class)->badgeOf((int) $reservation->user_id)['badge']
             : null;
+        // Release D2: the ladder treat due on this visit and the badge perk of a first visit
+        $treats = app(\App\Services\LoyaltyService::class)->treatsForBooking($restaurant, $reservation);
+        $data['treat_due'] = $treats['treat'];
+        $data['badge_perk'] = $treats['badge_perk'];
+        $data['visit_number'] = $treats['visit_number'];
 
         return $this->success($data, 'Reservation details retrieved successfully');
     }

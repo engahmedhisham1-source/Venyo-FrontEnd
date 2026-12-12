@@ -30,6 +30,9 @@ class Restaurant extends Model
     protected $fillable = [
         'owner_id',
         'branch_number', // Release C2 (B112): 1 = main or only restaurant, 2 = 2nd branch, 3 = 3rd or later
+        'ladder_treats', // Release D2: the restaurant's own treats for the 2nd, 3rd and 5th visit
+        'badge_friendly', // Release D2: gives the Venyo badge perks (Loyalty Final V3 C2)
+        'badge_friendly_at',
         'name_en',
         'name_ar',
         'slug',
@@ -75,6 +78,9 @@ class Restaurant extends Model
     ];
 
     protected $casts = [
+        'ladder_treats' => 'array',
+        'badge_friendly' => 'boolean',
+        'badge_friendly_at' => 'datetime',
         'is_active' => 'boolean',
         'is_reservable' => 'boolean',
         'auto_accept' => 'boolean',
@@ -373,8 +379,11 @@ class Restaurant extends Model
             WHERE rp.restaurant_id = restaurants.id
               AND rp.status = 'active'
               AND rp.start_date <= ?
-              AND rp.end_date >= ?), " . PromotionTemplate::FREE_RANK . ")";
+              AND rp.end_date >= ?), CASE WHEN restaurants.badge_friendly = 1 THEN " . self::BADGE_FRIENDLY_RANK . " ELSE " . PromotionTemplate::FREE_RANK . " END)";
     }
+
+    /** Release D2 (B170): Badge-friendly restaurants come after Featured and before the other free restaurants. */
+    public const BADGE_FRIENDLY_RANK = 4;
 
     /** Release C2: adds the column "boost_rank" to a restaurant query. */
     public function scopeWithBoostRank($query)
@@ -394,10 +403,12 @@ class Restaurant extends Model
         $rank = $this->getAttribute('boost_rank');
         if ($rank === null) {
             $today = now()->toDateString();
-            $rank = (int) \Illuminate\Support\Facades\DB::selectOne(
-                'SELECT ' . str_replace('restaurants.id', '?', static::boostRankSql()) . ' AS r',
-                [$this->id, $today, $today]
-            )->r;
+            // Release D2: read from the restaurants table, because the rank also looks at badge_friendly.
+            $row = \Illuminate\Support\Facades\DB::selectOne(
+                'SELECT ' . static::boostRankSql() . ' AS r FROM restaurants WHERE restaurants.id = ?',
+                [$today, $today, $this->id]
+            );
+            $rank = (int) ($row->r ?? PromotionTemplate::FREE_RANK);
         }
 
         return PromotionTemplate::levelForRank((int) $rank);
