@@ -281,6 +281,8 @@ class ReservationController extends BaseController
             'items.*.quantity' => 'required|integer|min:1',
             'items.*.special_instructions' => 'nullable|string|max:255',
             'refund_policy_accepted' => 'required|accepted',
+            'use_points' => 'nullable|boolean',  // Release D1: Venyo Rewards
+            'use_voucher' => 'nullable|boolean',
         ], [
             'refund_policy_accepted.required' => 'You must accept the no-refund policy.',
             'refund_policy_accepted.accepted' => 'You must accept the no-refund policy.',
@@ -338,6 +340,33 @@ class ReservationController extends BaseController
         // Create all items under this order
         foreach ($itemsData as $data) {
             $order->items()->create($data);
+        }
+
+        // Release D1 (B169, B173): the diner may take his Explorer voucher and his points off the deposit.
+        // Never more than Venyo's commission on this order; the restaurant's share stays the same.
+        // They are taken from his account only when the deposit is paid (LoyaltyService::takeRewards).
+        $loyalty = app(\App\Services\LoyaltyService::class);
+        if (!$isFreePeriod && ($request->boolean('use_points') || $request->boolean('use_voucher'))) {
+            $quote = $loyalty->quote($order, (int) $request->user()->id, $request->boolean('use_voucher'), $request->boolean('use_points'));
+            $loyalty->applyToOrder($order, $quote);
+        }
+
+        // Release D1: rewards covered the whole deposit, so there is nothing to pay online.
+        if (!$isFreePeriod && (float) $order->online_amount <= 0) {
+            $order->update(['payment_status' => 'paid', 'paid_at' => now()]);
+            $loyalty->takeRewards($order->fresh());
+            if ($reservation->restaurant && $reservation->restaurant->owner) {
+                $reservation->restaurant->owner->notifyNow(new \App\Notifications\PreOrderPaid($reservation));
+            }
+
+            return $this->success([
+                'order_id' => $order->hashed_id,
+                'total' => $total,
+                'online_amount' => 0,
+                'remaining_amount' => $order->remaining_amount,
+                'rewards_discount' => round((float) $order->points_discount + (float) $order->voucher_discount, 2),
+                'covered_by_rewards' => true,
+            ], 'Pre-order confirmed. Your Venyo Rewards covered the deposit.');
         }
 
         // FREE PERIOD: Skip payment gateway, confirm order directly

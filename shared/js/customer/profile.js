@@ -19,7 +19,7 @@ function startProfile() {
 
     // Restore tab from URL hash or default to 'account'
     const hash = window.location.hash.replace('#', '');
-    const validTabs = ['account', 'security', 'dining-history', 'favourites'];
+    const validTabs = ['account', 'security', 'dining-history', 'favourites', 'rewards'];
     if (hash && validTabs.includes(hash)) {
         switchTab(hash);
     }
@@ -40,6 +40,46 @@ function startProfile() {
 
 const VENYO_PROFILE = {
     hasCustomAvatar: false,
+
+    // Release D1: Venyo Rewards: points, badge and the Explorer voucher.
+    loadRewards: function() {
+        const esc = (v) => $('<div>').text(v == null ? '' : String(v)).html();
+        const egp = (n) => 'EGP ' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        VENYO_API.get('/customer/rewards', null, true).done(function (res) {
+            const d = res.data || {};
+            const r = d.rules || {};
+            const badgeHtml = d.badge
+                ? `<span class="vr-badge vr-${esc(d.badge)}"><i class="fas fa-medal"></i> ${esc(d.badge_name)}</span>`
+                : `<span class="vr-badge vr-none">No badge yet</span>`;
+            const target = { explorer: r.explorer_at, gold: r.gold_at, platinum: r.platinum_at }[d.next_badge] || 0;
+            const pct = target ? Math.min(100, Math.round(100 * d.completed_last_12_months / target)) : 100;
+            const nextLine = d.next_badge
+                ? `${d.bookings_to_next} more completed booking${d.bookings_to_next === 1 ? '' : 's'} to <strong>${esc(d.next_badge_name)}</strong>`
+                : 'You hold the highest badge. Thank you!';
+            let voucherHtml = '<div class="vr-k">Reach the Explorer badge (' + esc(r.explorer_at) + ' completed bookings) to get a ' + egp(r.explorer_voucher_egp) + ' voucher off a pre-order deposit.</div>';
+            if (d.voucher && d.voucher.status === 'available') {
+                voucherHtml = `<div class="vr-big">${egp(d.voucher.amount)}</div><div class="vr-k">Explorer voucher, ready to use off your next pre-order deposit (on a pre-order where Venyo's share covers it).</div>`;
+            } else if (d.voucher) {
+                voucherHtml = `<div class="vr-k">Your ${egp(d.voucher.amount)} Explorer voucher has been used. Thank you!</div>`;
+            }
+            const hist = (d.history || []).map(h => `<tr><td>${esc(new Date(h.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}</td><td>${esc(h.description || '')}</td><td style="text-align:right;font-weight:700;color:${h.points >= 0 ? '#1c7c3a' : '#b91c1c'};">${h.points >= 0 ? '+' : ''}${esc(h.points)}</td></tr>`).join('');
+            $('#vr-body').html(`
+                <div class="vr-grid">
+                    <div class="vr-card"><div class="vr-k">Your Venyo badge</div><div style="margin:10px 0;">${badgeHtml}</div>
+                        <div class="vr-k">${esc(d.completed_last_12_months)} completed booking(s) in the last 12 months. ${nextLine}</div>
+                        <div class="vr-bar"><div style="width:${pct}%"></div></div>
+                        <div class="vr-k" style="margin-top:8px;">Explorer at ${esc(r.explorer_at)}, Gold at ${esc(r.gold_at)}, Platinum at ${esc(r.platinum_at)} completed bookings. Every Venyo host sees your badge.</div></div>
+                    <div class="vr-card"><div class="vr-k">Your points</div><div class="vr-big">${Number(d.points || 0).toLocaleString('en-US')}</div>
+                        <div class="vr-k">Worth ${egp(d.points_value_egp)} off a pre-order deposit. You earn ${esc(r.points_per_booking)} points for each completed booking, ${esc(r.points_per_preorder_booking)} when it had a pre-order. 1,000 points = ${egp(r.egp_per_1000_points)}. Points can cover up to ${esc(r.commission_percent)}% of a pre-order's value.</div></div>
+                    <div class="vr-card"><div class="vr-k">Your voucher</div>${voucherHtml}</div>
+                </div>
+                <h3 style="font-size:16px;margin:8px 0;">Points history</h3>
+                ${hist ? `<table class="vr-hist">${hist}</table>` : '<p class="text-muted">No points yet. Your first completed booking earns ' + esc(r.points_per_booking) + ' points.</p>'}
+            `);
+        }).fail(function () {
+            $('#vr-body').html('<p class="text-muted">Could not load your rewards. Please try again.</p>');
+        });
+    },
 
     bindBirthdayReminder: function() {
         $(document).on('click', '#birthdayReminderBtn', function () {
@@ -968,6 +1008,8 @@ window.switchTab = function(tabName) {
         VENYO_PROFILE.loadDiningHistory();
     } else if (tabName === 'favourites') {
         VENYO_PROFILE.loadFavourites();
+    } else if (tabName === 'rewards') {
+        VENYO_PROFILE.loadRewards();
     }
 };
 

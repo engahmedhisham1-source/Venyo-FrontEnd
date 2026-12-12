@@ -87,7 +87,7 @@ $(document).ready(function () {
                 <tr data-id="${res.id}">
                     <td>
                         <div class="guest-info">
-                            <span class="guest-name">${res.user?.name || 'Guest'}${res.badge ? ` <span title="${res.badge === 'vip' ? 'VIP: 5 or more visits' : 'Regular: 3 or 4 visits'} at your restaurant" style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:linear-gradient(135deg,#f6e08a,#d4af37);color:#4a3500;vertical-align:middle;"><i class="fa fa-star"></i> ${res.badge === 'vip' ? 'VIP' : 'Regular'}</span>` : ''}</span>
+                            <span class="guest-name">${res.user?.name || 'Guest'}${res.badge ? ` <span title="${res.badge === 'vip' ? 'VIP: 5 or more visits' : 'Regular: 3 or 4 visits'} at your restaurant" style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:linear-gradient(135deg,#f6e08a,#d4af37);color:#4a3500;vertical-align:middle;"><i class="fa fa-star"></i> ${res.badge === 'vip' ? 'VIP' : 'Regular'}</span>` : ''}${venyoBadgeChip(res.venyo_badge)}</span>
                             <span class="guest-email">${res.user?.phone || ''}</span>
                             ${res.campaign ? `<span title="${escHtml(res.campaign.campaign || '')} (${escHtml(res.campaign.period || '')}). Give this offer only when this tag shows." style="display:inline-block;margin-top:4px;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(95,34,101,.1);color:#5f2265;"><i class="fa fa-tag"></i> Offer: ${escHtml(res.campaign.offer || '')}</span>` : ''}
                         </div>
@@ -324,6 +324,18 @@ $(document).ready(function () {
             });
     }
 
+    // Release D1: the diner's Venyo badge, shown to every host (Explorer silver, Gold gold, Platinum purple).
+    function venyoBadgeChip(badge) {
+        if (!badge) return '';
+        const styles = {
+            explorer: 'background:linear-gradient(135deg,#f4f4f6,#c9ccd3,#f4f4f6);color:#3a3d44;',
+            gold: 'background:linear-gradient(135deg,#B8922A,#F3DE8A,#C9A227);color:#1D1428;',
+            platinum: 'background:linear-gradient(135deg,#4E1877,#8A4BC0);color:#fff;'
+        };
+        const names = { explorer: 'Explorer', gold: 'Gold', platinum: 'Platinum' };
+        return ` <span title="Venyo ${names[badge] || badge} badge" style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle;${styles[badge] || ''}"><i class="fa fa-medal"></i> ${names[badge] || badge}</span>`;
+    }
+
     function escHtml(str) {
         return String(str == null ? '' : str)
             .replace(/&/g, '&amp;')
@@ -525,6 +537,7 @@ $(document).ready(function () {
                         <span class="value">${res.occasion || 'General Dining'}</span>
                     </div>
                     ${res.badge ? `<div class="info-row"><span class="label">Guest level:</span><span class="value"><strong style="color:#8a6410;"><i class="fa fa-star"></i> ${res.badge === 'vip' ? 'VIP (5 or more visits)' : 'Regular (3 or 4 visits)'}</strong></span></div>` : ''}
+                    ${res.venyo_badge ? `<div class="info-row"><span class="label">Venyo badge:</span><span class="value">${venyoBadgeChip(res.venyo_badge)} <span style="color:#666;font-size:12px;">(completed Venyo bookings at any restaurant, last 12 months)</span></span></div>` : ''}
                     ${res.campaign ? `<div class="info-row"><span class="label">Campaign offer:</span><span class="value"><strong style="color:#5f2265;"><i class="fa fa-tag"></i> ${escHtml(res.campaign.offer || '')}</strong><br><small>Campaign: ${escHtml(res.campaign.campaign || '')} &middot; ${escHtml(res.campaign.period || '')}<br>${(res.campaign.terms || []).map(escHtml).join(' &middot; ')}</small></span></div>` : ''}
                     <div class="info-row">
                         <span class="label">Status:</span>

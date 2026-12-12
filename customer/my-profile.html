@@ -120,6 +120,10 @@
                     <i class="fas fa-heart"></i>
                     Favourites
                 </button>
+                <button class="tab-btn" onclick="switchTab('rewards')">
+                    <i class="fas fa-medal"></i>
+                    My Status &amp; Badges
+                </button>
             </div>
 
             <!-- Account Details Tab -->
@@ -306,6 +310,29 @@
                             </a>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Release D1: Venyo Rewards (Loyalty Final V3 E3) -->
+            <div id="rewards-tab" class="tab-content">
+                <style>
+                    .vr-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-bottom:18px; }
+                    .vr-card { background:#fff; border:1px solid #eee; border-radius:16px; padding:18px; }
+                    .vr-big { font-size:30px; font-weight:800; color:#2d1030; }
+                    .vr-k { color:#8a7d8f; font-size:13px; }
+                    .vr-badge { display:inline-block; padding:6px 16px; border-radius:999px; font-weight:800; font-size:15px; }
+                    .vr-explorer { background:linear-gradient(135deg,#f4f4f6,#c9ccd3,#f4f4f6); color:#3a3d44; }
+                    .vr-gold { background:linear-gradient(135deg,#B8922A,#F3DE8A,#C9A227,#EED58A); color:#1D1428; }
+                    .vr-platinum { background:linear-gradient(135deg,#4E1877,#8A4BC0); color:#fff; }
+                    .vr-none { background:#f3eff5; color:#5f2265; }
+                    .vr-bar { height:8px; background:#f0e9f4; border-radius:8px; overflow:hidden; margin-top:10px; }
+                    .vr-bar > div { height:100%; background:#5f2265; }
+                    .vr-hist { width:100%; font-size:14px; }
+                    .vr-hist td { padding:8px 4px; border-bottom:1px solid #f3eff5; }
+                </style>
+                <div class="form-section">
+                    <h2 class="section-title"><i class="fas fa-medal" style="margin-right:10px;color:#5f2265;"></i>My Status &amp; Badges</h2>
+                    <div id="vr-body"><div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x" style="color:#5f2265;"></i></div></div>
                 </div>
             </div>
 

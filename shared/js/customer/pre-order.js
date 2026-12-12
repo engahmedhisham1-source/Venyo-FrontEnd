@@ -29,11 +29,63 @@ $(document).ready(function() {
                 VENYO_UI.ensureAlertStyles();
             }
             this.loadPreorderConfig(); // Check if free period is active
+            this.loadRewards(); // Release D1: Venyo Rewards (points and Explorer voucher)
             this.handlePaymentStatus();
             this.setupEventListeners();
             this.showPreviousOrdersSkeletons();
             this.loadReservation();
             this.syncSidebarUI(); // Sync initial state with DOM
+        },
+
+        // Release D1: the diner's points and Explorer voucher, offered in the payment box.
+        commissionPercent: 10,
+        rewards: null,
+        loadRewards: function() {
+            if (typeof VENYO_AUTH === 'undefined' || !VENYO_AUTH.isLoggedIn()) return;
+            VENYO_API.get('/customer/rewards', null, true).done((res) => { this.rewards = (res && res.data) || null; });
+        },
+
+        // What the diner can take off this deposit: never more than Venyo's commission on the order
+        // (the server works it out again and has the final word).
+        rewardsQuote: function(total, online, useVoucher, usePoints) {
+            const r = this.rewards;
+            const out = { voucherOk: false, voucherAmount: 0, points: 0, pointsValue: 0, discount: 0 };
+            if (!r) return out;
+            const cap = Math.min(total * this.commissionPercent / 100, online);
+            let left = cap;
+            const v = r.voucher && r.voucher.status === 'available' ? parseFloat(r.voucher.amount) : 0;
+            out.voucherOk = v > 0 && v <= cap;
+            if (useVoucher && out.voucherOk) { out.voucherAmount = v; left -= v; }
+            const perPoint = ((r.rules && r.rules.egp_per_1000_points) || 100) / 1000;
+            if (usePoints && left > 0 && perPoint > 0) {
+                out.points = Math.min(r.points || 0, Math.floor(left / perPoint + 1e-9));
+                out.pointsValue = Math.round(out.points * perPoint * 100) / 100;
+            }
+            out.discount = Math.round((out.voucherAmount + out.pointsValue) * 100) / 100;
+            return out;
+        },
+
+        rewardsBlockHtml: function(total, online) {
+            const r = this.rewards;
+            if (!r) return '';
+            const q = this.rewardsQuote(total, online, true, true);
+            const hasVoucher = r.voucher && r.voucher.status === 'available';
+            const rows = [];
+            if (hasVoucher && q.voucherOk) {
+                rows.push(`<label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="useVoucher" class="vr-use" checked style="accent-color:#5f2265;"> Use my Explorer voucher (EGP ${parseFloat(r.voucher.amount).toFixed(0)})</label>`);
+            } else if (hasVoucher) {
+                rows.push(`<div style="font-size:12px;color:#666;">Your EGP ${parseFloat(r.voucher.amount).toFixed(0)} Explorer voucher works on a bigger pre-order (Venyo's share of this order is too small).</div>`);
+            }
+            if ((r.points || 0) > 0) {
+                rows.push(`<label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="usePoints" class="vr-use" style="accent-color:#5f2265;"> Use my points (you have ${Number(r.points).toLocaleString('en-US')})</label>`);
+            }
+            if (!rows.length) return '';
+            return `<div class="payment-breakdown" style="margin-top:10px;">
+                <div class="breakdown-header"><i class="fas fa-medal me-2"></i>Venyo Rewards</div>
+                ${rows.join('')}
+                <div class="breakdown-row" id="rewardsLine" style="display:none;"><span>Rewards</span><span class="amount" id="rewardsAmount"></span></div>
+                <div style="font-size:12px;color:#666;">Rewards can cover up to ${this.commissionPercent}% of the pre-order value.</div>
+            </div>`;
         },
 
         escapeHtml: function(str) {
@@ -70,6 +122,8 @@ $(document).ready(function() {
                         this.depositPercent = percent;
                     }
                     this.depositStatusName = response.data.deposit_status_name || '';
+                    const commission = parseFloat(response.data.commission_percent);
+                    if (!isNaN(commission)) this.commissionPercent = commission;
 
                     if (response.data.free_period_enabled) {
                         this.isFreePeriod = true;
@@ -986,6 +1040,7 @@ $(document).ready(function() {
                                 <span class="amount">EGP ${remainingAmount}</span>
                             </div>
                         </div>
+                        ${this.rewardsBlockHtml(total, online)}
                         ${this.cartInstructionsSummaryHtml()}
                         
                         <div class="terms-policy-container">
@@ -1009,22 +1064,39 @@ $(document).ready(function() {
                     confirmButton: 'swal-btn-advanced',
                     cancelButton: 'swal-btn-advanced swal-btn-cancel'
                 },
+                didOpen: () => {
+                    // Release D1: the "Pay now" amount follows the rewards the diner ticks.
+                    const refresh = () => {
+                        const q = this.rewardsQuote(total, online, $('#useVoucher').is(':checked'), $('#usePoints').is(':checked'));
+                        const pay = Math.max(0, online - q.discount);
+                        $('.swal2-popup .online-row .amount').text('EGP ' + pay.toFixed(2));
+                        if (q.discount > 0) {
+                            $('#rewardsLine').show();
+                            $('#rewardsAmount').text('- EGP ' + q.discount.toFixed(2) + (q.points ? ' (' + q.points.toLocaleString('en-US') + ' points)' : ''));
+                        } else {
+                            $('#rewardsLine').hide();
+                        }
+                    };
+                    $(document).off('change.vr').on('change.vr', '.vr-use', refresh);
+                    refresh();
+                },
                 preConfirm: () => {
                     const checkbox = document.getElementById('termsCheckbox');
                     if (!checkbox.checked) {
                         Swal.showValidationMessage('Please agree to the Terms & Conditions to continue.');
                         return false;
                     }
-                    return true;
+                    return { useVoucher: $('#useVoucher').is(':checked'), usePoints: $('#usePoints').is(':checked') };
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    this.initiatePayment();
+                    this.initiatePayment(result.value || {});
                 }
             });
         },
 
-        initiatePayment: function() {
+        initiatePayment: function(rewardsChoice) {
+            rewardsChoice = rewardsChoice || {};
             const data = { 
                 items: this.cart.map(i => {
                     const note = (i.special_instructions || '').trim().slice(0, 255);
@@ -1037,6 +1109,9 @@ $(document).ready(function() {
                 }),
                 refund_policy_accepted: true
             };
+            // Release D1: Venyo Rewards chosen in the payment box
+            if (rewardsChoice.usePoints) data.use_points = true;
+            if (rewardsChoice.useVoucher) data.use_voucher = true;
             
             this.showPaymentHandshakeLoader('Securely Placing Your Order...');
             
@@ -1078,6 +1153,25 @@ $(document).ready(function() {
                             return;
                         }
                         
+                        // Release D1: the rewards covered the whole deposit, nothing to pay online
+                        if (response.data.covered_by_rewards) {
+                            this.cart = [];
+                            this.updateCartUI();
+                            Swal.fire({
+                                title: '<div class="swal-title-advanced">Pre-Order Confirmed</div>',
+                                html: `<div class="swal-content-advanced text-center">
+                                        <div class="va-status-orb is-success"><i class="fas fa-check"></i></div>
+                                        <h4>Your Venyo Rewards covered the deposit</h4>
+                                        <p>EGP ${parseFloat(response.data.rewards_discount || 0).toFixed(2)} from your rewards. Pay EGP ${parseFloat(response.data.remaining_amount || 0).toFixed(2)} at the restaurant.</p>
+                                    </div>`,
+                                width: '480px',
+                                confirmButtonText: 'Great, thanks',
+                                confirmButtonColor: '#5f2265',
+                                customClass: { popup: 'venyo-customer-modal swal-popup-advanced success-glow', confirmButton: 'swal-btn-advanced' }
+                            }).then(() => window.location.reload());
+                            return;
+                        }
+
                         // NORMAL FLOW: Open payment iframe
                         const iframeUrl = response.data.iframe_url;
                         const orderId = response.data.order_id;

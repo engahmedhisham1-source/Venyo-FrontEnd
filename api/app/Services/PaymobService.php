@@ -675,6 +675,9 @@ class PaymobService
             'paid_at' => now(),
         ]);
 
+        // Release D1: take the Venyo Rewards the diner used on this deposit (once).
+        app(\App\Services\LoyaltyService::class)->takeRewards($order);
+
         // Notify restaurant owner about paid pre-order
         $reservation = $order->reservation;
         if ($reservation && $reservation->restaurant && $reservation->restaurant->owner) {
