@@ -87,8 +87,8 @@ class RestaurantController extends BaseController
     /**
      * Release C2 (B165, B170, B174): the search order.
      *  relevance   Premier, Promoted, Featured, then free restaurants; inside each level higher rating
-     *              first, then more reviews. ("Badge-friendly" restaurants, B170, will slot in after
-     *              Featured when badges are built.)
+     *              first, then more reviews. (Release D2: "Badge-friendly" restaurants, B170, slot in after
+     *              Featured, before the other free restaurants.)
      *  most_booked completed bookings in the last 90 days
      *  top_rated   rating, then number of reviews
      *  newest      newest restaurants first

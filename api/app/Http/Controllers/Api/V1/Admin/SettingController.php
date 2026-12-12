@@ -129,6 +129,10 @@ class SettingController extends BaseController
                 if (!is_numeric($incoming[$field]) || $incoming[$field] < $min || $incoming[$field] > $max) {
                     return $this->error("{$label}: please enter a number from {$min} to {$max}.", 422);
                 }
+                // Release D2b (D1 test W5): points and badge levels are whole numbers.
+                if ($field !== 'egp_per_1000_points' && $field !== 'explorer_voucher_egp' && floor((float) $incoming[$field]) != (float) $incoming[$field]) {
+                    return $this->error("{$label}: please enter a whole number.", 422);
+                }
                 $after[$field] = (float) $incoming[$field];
             }
             if (!($after['explorer_at'] < $after['gold_at'] && $after['gold_at'] < $after['platinum_at'])) {

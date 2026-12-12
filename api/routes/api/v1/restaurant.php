@@ -124,6 +124,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('tab-counts', [CrmController::class, 'tabCounts']);
         Route::get('settings', [CrmController::class, 'settings']);
         Route::put('settings', [CrmController::class, 'updateSettings']);
+        // Release D2: guest ladder treats and Badge-friendly (Loyalty Final V3 A and C2)
+        Route::get('loyalty', [\App\Http\Controllers\Api\V1\Restaurant\LoyaltySettingsController::class, 'show']);
+        Route::put('loyalty', [\App\Http\Controllers\Api\V1\Restaurant\LoyaltySettingsController::class, 'update']);
         Route::get('import/template', [CrmController::class, 'importTemplate']);
         Route::post('import', [CrmController::class, 'import'])->middleware('throttle:10,1');
         Route::get('audiences', [CrmController::class, 'audiences']);

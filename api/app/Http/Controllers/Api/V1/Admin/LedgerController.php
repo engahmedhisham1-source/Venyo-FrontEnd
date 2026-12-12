@@ -190,6 +190,8 @@ class LedgerController extends BaseController
             'deposit_percent' => $total > 0 ? round($online / $total * 100, 2) : null,
             'deposit_status' => $o->deposit_status ? (Setting::STATUS_NAMES[$o->deposit_status] ?? $o->deposit_status) : null,
             'venyo_commission' => round((float) $o->venyo_commission, 2),
+            // Release D2b (D1 test W2): Venyo Rewards Venyo paid on this deposit (points + voucher)
+            'rewards' => round((float) ($o->points_discount ?? 0) + (float) ($o->voucher_discount ?? 0), 2),
             'restaurant_share' => round((float) $o->restaurant_share, 2),
             'pay_at_restaurant' => round((float) $o->remaining_amount, 2),
             'payment_status' => $o->payment_status,
@@ -253,6 +255,7 @@ class LedgerController extends BaseController
             'total' => $sum('total'),
             'deposit' => $sum('deposit'),
             'venyo_commission' => $sum('venyo_commission'),
+            'rewards' => $sum('rewards'),
             'restaurant_share' => $sum('restaurant_share'),
             'owed_now' => $owed,
         ];

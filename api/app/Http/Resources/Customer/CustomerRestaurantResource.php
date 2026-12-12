@@ -104,6 +104,8 @@ class CustomerRestaurantResource extends JsonResource
             // Release C2 (B174): the paid level shown as a mark on the card: premier, promoted, featured or null.
             'boost_level' => $boostLevel = $this->resource->boostLevel(),
             'boost_mark' => $boostLevel ? \App\Models\PromotionTemplate::LEVELS[$boostLevel]['mark'] : null,
+            // Release D2: gives the Venyo badge perks (Loyalty Final V3 C2); its mark on the card
+            'badge_friendly' => (bool) $this->badge_friendly,
             'is_favorite' => isset($this->favorites_exists) ? (bool) $this->favorites_exists : false,
             'slots' => $this->relationLoaded('slots') ? $this->slots->map(fn($slot) => [
                 'id' => $slot->hashed_id,

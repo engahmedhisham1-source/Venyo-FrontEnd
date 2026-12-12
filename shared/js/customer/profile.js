@@ -44,7 +44,7 @@ const VENYO_PROFILE = {
     // Release D1: Venyo Rewards: points, badge and the Explorer voucher.
     loadRewards: function() {
         const esc = (v) => $('<div>').text(v == null ? '' : String(v)).html();
-        const egp = (n) => 'EGP ' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        const egp = (n) => { const v = Number(n || 0); return 'EGP ' + v.toLocaleString('en-US', Number.isInteger(v) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
         VENYO_API.get('/customer/rewards', null, true).done(function (res) {
             const d = res.data || {};
             const r = d.rules || {};
@@ -56,7 +56,7 @@ const VENYO_PROFILE = {
             const nextLine = d.next_badge
                 ? `${d.bookings_to_next} more completed booking${d.bookings_to_next === 1 ? '' : 's'} to <strong>${esc(d.next_badge_name)}</strong>`
                 : 'You hold the highest badge. Thank you!';
-            let voucherHtml = '<div class="vr-k">Reach the Explorer badge (' + esc(r.explorer_at) + ' completed bookings) to get a ' + egp(r.explorer_voucher_egp) + ' voucher off a pre-order deposit.</div>';
+            let voucherHtml = '<div class="vr-k">Reach the Explorer badge (' + esc(r.explorer_at) + ' completed bookings) to get an ' + egp(r.explorer_voucher_egp) + ' voucher off a pre-order deposit.</div>';
             if (d.voucher && d.voucher.status === 'available') {
                 voucherHtml = `<div class="vr-big">${egp(d.voucher.amount)}</div><div class="vr-k">Explorer voucher, ready to use off your next pre-order deposit (on a pre-order where Venyo's share covers it).</div>`;
             } else if (d.voucher) {
@@ -73,12 +73,58 @@ const VENYO_PROFILE = {
                         <div class="vr-k">Worth ${egp(d.points_value_egp)} off a pre-order deposit. You earn ${esc(r.points_per_booking)} points for each completed booking, ${esc(r.points_per_preorder_booking)} when it had a pre-order. 1,000 points = ${egp(r.egp_per_1000_points)}. Points can cover up to ${esc(r.commission_percent)}% of a pre-order's value.</div></div>
                     <div class="vr-card"><div class="vr-k">Your voucher</div>${voucherHtml}</div>
                 </div>
+                ${d.badge ? `<div style="margin:-4px 0 16px;"><button type="button" class="btn btn-sm" id="vr-share" style="background:#5f2265;color:#fff;border-radius:20px;padding:7px 18px;"><i class="fas fa-share-alt"></i> Share my badge card</button> <span class="vr-k">For your Instagram or WhatsApp status.</span></div>` : ''}
                 <h3 style="font-size:16px;margin:8px 0;">Points history</h3>
                 ${hist ? `<table class="vr-hist">${hist}</table>` : '<p class="text-muted">No points yet. Your first completed booking earns ' + esc(r.points_per_booking) + ' points.</p>'}
             `);
+            $('#vr-share').off('click').on('click', () => VENYO_PROFILE.shareBadgeCard(d));
         }).fail(function () {
             $('#vr-body').html('<p class="text-muted">Could not load your rewards. Please try again.</p>');
         });
+    },
+
+    // Release D2 (Loyalty Final V3 B4): a story-sized badge card (1080 x 1920) to share or save.
+    shareBadgeCard: function(d) {
+        const c = document.createElement('canvas');
+        c.width = 1080; c.height = 1920;
+        const x = c.getContext('2d');
+        const colors = { explorer: ['#3a3d44', '#c9ccd3', '#f4f4f6'], gold: ['#7a5a12', '#C9A227', '#F3DE8A'], platinum: ['#2a0b44', '#4E1877', '#8A4BC0'] }[d.badge] || ['#2a0b44', '#4E1877', '#8A4BC0'];
+        const g = x.createLinearGradient(0, 0, 1080, 1920);
+        g.addColorStop(0, colors[0]); g.addColorStop(0.5, colors[1]); g.addColorStop(1, colors[2]);
+        x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+        const ink = d.badge === 'platinum' ? '#ffffff' : '#1D1428';
+        x.textAlign = 'center';
+        x.fillStyle = ink;
+        x.font = '700 64px Arial, sans-serif';
+        x.fillText('VENYO', 540, 260);
+        x.beginPath(); x.arc(540, 820, 250, 0, Math.PI * 2);
+        x.fillStyle = 'rgba(255,255,255,0.22)'; x.fill();
+        x.lineWidth = 10; x.strokeStyle = ink; x.stroke();
+        x.fillStyle = ink;
+        x.font = '800 120px Arial, sans-serif';
+        x.fillText(d.badge_name || '', 540, 860);
+        const first = (($('#firstName').val() || '') + '').trim();
+        x.font = '600 60px Arial, sans-serif';
+        x.fillText(first ? first + ' is a' : 'I am a', 540, 1240);
+        x.font = '800 90px Arial, sans-serif';
+        x.fillText('Venyo ' + (d.badge_name || ''), 540, 1350);
+        x.font = '500 46px Arial, sans-serif';
+        x.fillText((d.completed_last_12_months || 0) + ' dining experiences booked on Venyo', 540, 1460);
+        x.font = '500 40px Arial, sans-serif';
+        x.fillText('venyo.site', 540, 1780);
+        c.toBlob((blob) => {
+            if (!blob) return;
+            const file = new File([blob], 'venyo-' + d.badge + '-badge.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                navigator.share({ files: [file], title: 'Venyo ' + d.badge_name }).catch(() => {});
+            } else {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = file.name;
+                document.body.appendChild(a); a.click(); a.remove();
+                VENYO_UI.showToast('Your badge card was saved. Share it on Instagram or WhatsApp.', 'success');
+            }
+        }, 'image/png');
     },
 
     bindBirthdayReminder: function() {
