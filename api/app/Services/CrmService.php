@@ -575,6 +575,9 @@ class CrmService
             if (!preg_match('/^\+?\d{8,15}$/', $phone)) {
                 return [null, 'Phone is not valid'];
             }
+            // Release C6: mobile numbers are written one way (01012345678 or +44...), so the same
+            // number typed differently is recognised; other numbers (a landline) stay as typed.
+            $phone = \App\Utils\Phone::normalize($phone) ?? $phone;
         } else {
             $phone = null;
         }
@@ -688,7 +691,13 @@ class CrmService
                     $q->orWhereRaw('LOWER(email) = ?', [$clean['email']]);
                 }
                 if ($clean['phone']) {
-                    $q->orWhere('phone', $clean['phone']);
+                    // Release C6: the same number written differently counts as the same person.
+                    $digits = preg_replace('/\D+/', '', $clean['phone']);
+                    if (str_starts_with($clean['phone'], '0')) {
+                        $digits = substr($digits, 1); // 01012345678 also matches +201012345678
+                    }
+                    $q->orWhere('phone', $clean['phone'])
+                        ->orWhereRaw("REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '') LIKE ?", ['%' . $digits]);
                 }
             })
             ->exists();

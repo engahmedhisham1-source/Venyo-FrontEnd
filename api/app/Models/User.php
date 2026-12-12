@@ -38,6 +38,32 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     /**
+     * Release C6: keep phone_normalized (the same number written one way, see App\Utils\Phone)
+     * in step with phone on every save, so "one phone number, one account" can be checked.
+     */
+    protected static function booted()
+    {
+        static::saving(function (User $user) {
+            if ($user->isDirty('phone') || !$user->exists) {
+                $user->phone_normalized = \App\Utils\Phone::normalize($user->phone);
+            }
+        });
+    }
+
+    /** Release C6: another account (not $exceptId) already using this phone number, if any. */
+    public static function phoneTakenBy(?string $phone, ?int $exceptId = null): ?User
+    {
+        $normal = \App\Utils\Phone::normalize($phone);
+        if ($normal === null) {
+            return null;
+        }
+
+        return static::where('phone_normalized', $normal)
+            ->when($exceptId, fn($q) => $q->where('id', '!=', $exceptId))
+            ->first();
+    }
+
+    /**
      * The attributes that should be hidden for serialization.
      *
      * @var array<int, string>
