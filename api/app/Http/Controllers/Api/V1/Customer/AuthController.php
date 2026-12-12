@@ -46,11 +46,21 @@ class AuthController extends BaseController
             return $this->error('Please enter a valid birthday.', 422);
         }
 
+        // Release C6 (Boss, 12 December): one phone number, one account.
+        $phone = \App\Utils\Phone::normalize($request->input('phone'));
+        if ($phone === null) {
+            return $this->error('Please enter a valid mobile number, for example 01012345678 (or with your country code, for example +44...).', 422);
+        }
+        if (User::phoneTakenBy($phone)) {
+            Log::channel('api')->info('Registration refused: phone already registered', ['phone_end' => substr($phone, -4)]);
+            return $this->error('This phone number is already registered with another Venyo account. Please log in with that account, or use "Forgot password" if you no longer remember it.', 422);
+        }
+
         try {
             $user = User::create([
                 'name' => $request->input('name'),
                 'email' => $request->input('email'),
-                'phone' => $request->input('phone'),
+                'phone' => $phone,
                 'birth_day' => $request->filled('birth_day') ? (int) $request->input('birth_day') : null,
                 'birth_month' => $request->filled('birth_month') ? (int) $request->input('birth_month') : null,
                 'password' => Hash::make($request->input('password')),

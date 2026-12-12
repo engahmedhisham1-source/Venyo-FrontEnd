@@ -55,9 +55,22 @@ class CrmController extends BaseController
         $q = $this->crm->applyConditions($this->crm->guestQuery($restaurant), $conditions, $restaurant);
 
         if ($request->filled('q')) {
-            $term = '%' . str_replace(['%', '_'], ['\\%', '\\_'], trim((string) $request->input('q'))) . '%';
-            $q->where(function ($w) use ($term) {
-                $w->where('g.name', 'like', $term)->orWhere('g.phone', 'like', $term);
+            // Release C6: search by name, e-mail or phone. A phone is matched on its digits, so
+            // "010 1234", "01012345678" and "+20 10 1234 5678" all find the same guest, whether the
+            // number is on his guest card or on his Venyo account.
+            $typed = trim((string) $request->input('q'));
+            $term = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $typed) . '%';
+            $digits = \App\Utils\Phone::searchDigits($typed);
+            $q->where(function ($w) use ($term, $digits) {
+                $w->where('g.name', 'like', $term)->orWhere('g.email', 'like', $term);
+                if ($digits !== null) {
+                    $w->orWhereRaw(
+                        "REGEXP_REPLACE(COALESCE(NULLIF(g.phone, ''), (SELECT u.phone FROM users u WHERE u.id = g.user_id), ''), '[^0-9]', '') LIKE ?",
+                        ['%' . $digits . '%']
+                    );
+                } else {
+                    $w->orWhere('g.phone', 'like', $term);
+                }
             });
         }
 

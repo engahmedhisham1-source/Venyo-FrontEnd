@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Customer;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Resources\UserResource;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -51,8 +52,17 @@ class ProfileController extends BaseController
             return $this->error('Please enter a valid birthday.', 422);
         }
 
+        // Release C6 (Boss, 12 December): one phone number, one account.
+        $phone = \App\Utils\Phone::normalize($request->input('phone'));
+        if ($phone === null) {
+            return $this->error('Please enter a valid mobile number, for example 01012345678 (or with your country code, for example +44...).', 422);
+        }
+        if (User::phoneTakenBy($phone, (int) $user->id)) {
+            return $this->error('This phone number is already registered with another Venyo account.', 422);
+        }
+
         // Email cannot be changed by user
-        $user->update($request->only('name', 'phone'));
+        $user->update(['name' => $request->input('name'), 'phone' => $phone]);
 
         // Birthday is only touched when the page sends it (sending empty values clears it).
         if ($request->has('birth_day') || $request->has('birth_month')) {
