@@ -323,12 +323,17 @@ const VENYO_PROFILE = {
             })
             .fail(function(xhr) {
                 if (xhr.status === 422) {
-                    const errors = xhr.responseJSON.errors;
+                    // Release C6b: some refusals (phone already registered, not a valid mobile, birthday) have a
+                    // message but no field list; mark the phone field for the phone ones.
+                    const errors = (xhr.responseJSON && xhr.responseJSON.errors) || {};
                     Object.keys(errors).forEach(key => {
                         let field = $(`#${key}`);
                         if (key === 'name') field = $('#firstName, #lastName');
                         field.addClass('is-invalid shake');
                     });
+                    if (!Object.keys(errors).length && /phone|mobile/i.test((xhr.responseJSON && xhr.responseJSON.message) || '')) {
+                        $('#phone').addClass('is-invalid shake');
+                    }
                 }
                 handleApiError(xhr);
             })
@@ -655,7 +660,7 @@ const VENYO_PROFILE = {
             })
             .fail(function(xhr) {
                 if (xhr.status === 422) {
-                    const errors = xhr.responseJSON.errors;
+                    const errors = (xhr.responseJSON && xhr.responseJSON.errors) || {};
                     Object.keys(errors).forEach(key => {
                         const fieldId = key === 'current_password' ? 'currentPassword' : 
                                       (key === 'password' ? 'newPassword' : key);

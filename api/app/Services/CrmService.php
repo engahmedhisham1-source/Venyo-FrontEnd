@@ -691,13 +691,31 @@ class CrmService
                     $q->orWhereRaw('LOWER(email) = ?', [$clean['email']]);
                 }
                 if ($clean['phone']) {
-                    // Release C6: the same number written differently counts as the same person.
+                    // Release C6b: the same number written differently counts as the same person; the WHOLE
+                    // number is compared (01012345678 = +201012345678 = 00201012345678), so a landline never
+                    // matches a different mobile that ends with the same digits.
                     $digits = preg_replace('/\D+/', '', $clean['phone']);
-                    if (str_starts_with($clean['phone'], '0')) {
-                        $digits = substr($digits, 1); // 01012345678 also matches +201012345678
+                    $forms = [$digits];
+                    if (str_starts_with($digits, '0') && !str_starts_with($digits, '00')) {
+                        $forms[] = '20' . substr($digits, 1);   // 01012345678 -> 201012345678
+                        $forms[] = '0020' . substr($digits, 1); // -> 00201012345678
+                    } else {
+                        $forms[] = '00' . $digits;              // +447700900123 -> 00447700900123
                     }
                     $q->orWhere('phone', $clean['phone'])
-                        ->orWhereRaw("REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '') LIKE ?", ['%' . $digits]);
+                        ->orWhereRaw(
+                            "REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '') IN (" . implode(',', array_fill(0, count($forms), '?')) . ')',
+                            $forms
+                        );
+
+                    // Release C6b: also a guest whose number is only on his Venyo account.
+                    $normal = \App\Utils\Phone::normalize($clean['phone']);
+                    $accountIds = $normal
+                        ? \App\Models\User::where('phone_normalized', $normal)->pluck('id')->all()
+                        : [];
+                    if ($accountIds) {
+                        $q->orWhereIn('user_id', $accountIds);
+                    }
                 }
             })
             ->exists();
