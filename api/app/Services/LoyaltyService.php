@@ -142,7 +142,22 @@ class LoyaltyService
         $cap = min($cap, max(0.0, (float) $order->online_amount));
         $left = $cap;
 
+        // Release D2b (D1 test W1): points and a voucher already put on another of his pre-orders that is
+        // waiting for payment (made in the last 2 hours) are not offered again, so they cannot be used twice.
+        $held = Order::whereHas('reservation', fn($q) => $q->where('user_id', $userId))
+            ->where('id', '!=', $order->id)
+            ->where('payment_status', '!=', 'paid')
+            ->whereNull('rewards_taken_at')
+            ->where('created_at', '>=', now()->subHours(2))
+            ->where(fn($q) => $q->where('points_used', '>', 0)->orWhereNotNull('voucher_id'))
+            ->get(['points_used', 'voucher_id']);
+        $heldPoints = (int) $held->sum('points_used');
+        $heldVoucherIds = $held->pluck('voucher_id')->filter()->all();
+
         $voucher = $useVoucher ? $this->availableVoucher($userId) : null;
+        if ($voucher && in_array($voucher->id, $heldVoucherIds)) {
+            $voucher = null;
+        }
         $voucherDiscount = 0.0;
         if ($voucher && (float) $voucher->amount <= $left) {
             $voucherDiscount = (float) $voucher->amount;
@@ -156,7 +171,7 @@ class LoyaltyService
         if ($usePoints && $left > 0) {
             $perPoint = $this->numbers()['egp_per_1000_points'] / 1000;
             if ($perPoint > 0) {
-                $pointsUsed = (int) min($this->balance($userId), floor($left / $perPoint + 1e-9));
+                $pointsUsed = (int) min(max(0, $this->balance($userId) - $heldPoints), floor($left / $perPoint + 1e-9));
                 $pointsDiscount = round($pointsUsed * $perPoint, 2);
             }
         }

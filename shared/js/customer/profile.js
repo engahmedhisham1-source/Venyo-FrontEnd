@@ -44,7 +44,7 @@ const VENYO_PROFILE = {
     // Release D1: Venyo Rewards: points, badge and the Explorer voucher.
     loadRewards: function() {
         const esc = (v) => $('<div>').text(v == null ? '' : String(v)).html();
-        const egp = (n) => 'EGP ' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        const egp = (n) => { const v = Number(n || 0); return 'EGP ' + v.toLocaleString('en-US', Number.isInteger(v) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
         VENYO_API.get('/customer/rewards', null, true).done(function (res) {
             const d = res.data || {};
             const r = d.rules || {};
@@ -56,7 +56,7 @@ const VENYO_PROFILE = {
             const nextLine = d.next_badge
                 ? `${d.bookings_to_next} more completed booking${d.bookings_to_next === 1 ? '' : 's'} to <strong>${esc(d.next_badge_name)}</strong>`
                 : 'You hold the highest badge. Thank you!';
-            let voucherHtml = '<div class="vr-k">Reach the Explorer badge (' + esc(r.explorer_at) + ' completed bookings) to get a ' + egp(r.explorer_voucher_egp) + ' voucher off a pre-order deposit.</div>';
+            let voucherHtml = '<div class="vr-k">Reach the Explorer badge (' + esc(r.explorer_at) + ' completed bookings) to get an ' + egp(r.explorer_voucher_egp) + ' voucher off a pre-order deposit.</div>';
             if (d.voucher && d.voucher.status === 'available') {
                 voucherHtml = `<div class="vr-big">${egp(d.voucher.amount)}</div><div class="vr-k">Explorer voucher, ready to use off your next pre-order deposit (on a pre-order where Venyo's share covers it).</div>`;
             } else if (d.voucher) {

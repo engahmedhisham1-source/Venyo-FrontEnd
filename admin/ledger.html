@@ -153,8 +153,8 @@
                         </div>
                         <div class="table-responsive">
                             <table class="vx-table">
-                                <thead><tr><th>Paid on</th><th>Order</th><th>Booking</th><th>Restaurant</th><th>Booker</th><th>Pre-order total</th><th>Deposit</th><th>Venyo commission</th><th>Restaurant share</th><th>Where the share is</th><th>Transfer date</th><th>Note</th></tr></thead>
-                                <tbody id="d-body"><tr><td colspan="12">Loading...</td></tr></tbody>
+                                <thead><tr><th>Paid on</th><th>Order</th><th>Booking</th><th>Restaurant</th><th>Booker</th><th>Pre-order total</th><th>Deposit</th><th>Venyo commission</th><th>Rewards paid by Venyo</th><th>Restaurant share</th><th>Where the share is</th><th>Transfer date</th><th>Note</th></tr></thead>
+                                <tbody id="d-body"><tr><td colspan="13">Loading...</td></tr></tbody>
                                 <tfoot id="d-foot"></tfoot>
                             </table>
                         </div>
@@ -218,7 +218,7 @@
             }
 
             function loadRows() {
-                $('#d-body').html('<tr><td colspan="12">Loading...</td></tr>');
+                $('#d-body').html('<tr><td colspan="13">Loading...</td></tr>');
                 ADMIN_API.get('/ledger', filters()).done(function (res) {
                     const d = res.data;
                     rows = d.rows;
@@ -234,16 +234,17 @@
                         <td>${egp(r.total)}</td>
                         <td>${egp(r.deposit)}<div class="vx-note" style="margin:0;">${r.deposit_percent != null ? esc(r.deposit_percent) + '%' : ''}${r.deposit_status ? ', ' + esc(r.deposit_status) : ''}</div></td>
                         <td>${egp(r.venyo_commission)}</td>
+                        <td>${r.rewards > 0 ? egp(r.rewards) : '-'}</td>
                         <td><strong>${egp(r.restaurant_share)}</strong></td>
                         <td><span class="vx-chip t-${esc(r.transfer)}">${esc(r.transfer_name)}</span>${r.transfer_detail ? `<div class="vx-note" style="margin:2px 0 0;">${esc(r.transfer_detail)}</div>` : ''}</td>
                         <td>${r.transfer_date ? day(r.transfer_date) : '-'}</td>
                         <td><button class="vx-note-btn" data-id="${r.id}">${r.note ? esc(r.note) : '<i class="fa fa-pen"></i> Add'}</button></td>
-                    </tr>`).join('') : '<tr><td colspan="12">No deposits match.</td></tr>');
+                    </tr>`).join('') : '<tr><td colspan="13">No deposits match.</td></tr>');
                     const t = d.totals;
                     $('#d-foot').html(rows.length ? `<tr><td colspan="5">${t.deposits} deposit(s)${d.truncated ? ' (first 5,000 only: narrow the dates)' : ''}</td>
-                        <td>${egp(t.total)}</td><td>${egp(t.deposit)}</td><td>${egp(t.venyo_commission)}</td><td>${egp(t.restaurant_share)}</td>
+                        <td>${egp(t.total)}</td><td>${egp(t.deposit)}</td><td>${egp(t.venyo_commission)}</td><td>${egp(t.rewards)}</td><td>${egp(t.restaurant_share)}</td>
                         <td colspan="3">Owed today in this list: ${egp(t.owed_now)}</td></tr>` : '');
-                }).fail(xhr => { $('#d-body').html('<tr><td colspan="12">Could not load.</td></tr>'); ADMIN_UI.handleError(xhr, 'Could not load the ledger'); });
+                }).fail(xhr => { $('#d-body').html('<tr><td colspan="13">Could not load.</td></tr>'); ADMIN_UI.handleError(xhr, 'Could not load the ledger'); });
             }
 
             $('#d-body').on('click', '.vx-note-btn', function () {
@@ -266,7 +267,7 @@
                 const cols = [['paid_at', 'Paid on'], ['order_number', 'Order'], ['reservation_id', 'Booking'], ['booking_date', 'Booking date'],
                     ['booking_status', 'Booking status'], ['restaurant', 'Restaurant'], ['booker', 'Booker'], ['booker_email', 'Booker email'],
                     ['total', 'Pre-order total'], ['deposit', 'Deposit'], ['deposit_percent', 'Deposit %'], ['deposit_status', 'Diner status'],
-                    ['venyo_commission', 'Venyo commission'], ['restaurant_share', 'Restaurant share'], ['pay_at_restaurant', 'Paid at restaurant'],
+                    ['venyo_commission', 'Venyo commission'], ['rewards', 'Rewards paid by Venyo'], ['restaurant_share', 'Restaurant share'], ['pay_at_restaurant', 'Paid at restaurant'],
                     ['transfer_name', 'Where the share is'], ['transfer_date', 'Transfer date'], ['note', 'Note']];
                 const cell = (v) => { const t = v == null ? '' : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
                 const lines = [cols.map(c => cell(c[1])).join(',')].concat(rows.map(r => cols.map(c => cell(r[c[0]])).join(',')));
