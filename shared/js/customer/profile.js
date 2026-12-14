@@ -101,12 +101,20 @@ const VENYO_PROFILE = {
         x.fillStyle = 'rgba(255,255,255,0.22)'; x.fill();
         x.lineWidth = 10; x.strokeStyle = ink; x.stroke();
         x.fillStyle = ink;
-        x.font = '800 120px Arial, sans-serif';
+        // Release D4: shrink the badge name until it fits inside the circle (about 440 px wide).
+        const fitFont = (text, weight, size, maxWidth) => {
+            x.font = weight + ' ' + size + 'px Arial, sans-serif';
+            while (size > 30 && x.measureText(text).width > maxWidth) {
+                size -= 4;
+                x.font = weight + ' ' + size + 'px Arial, sans-serif';
+            }
+        };
+        fitFont(d.badge_name || '', '800', 120, 440);
         x.fillText(d.badge_name || '', 540, 860);
         const first = (($('#firstName').val() || '') + '').trim();
         x.font = '600 60px Arial, sans-serif';
         x.fillText(first ? first + ' is a' : 'I am a', 540, 1240);
-        x.font = '800 90px Arial, sans-serif';
+        fitFont('Venyo ' + (d.badge_name || ''), '800', 90, 960);
         x.fillText('Venyo ' + (d.badge_name || ''), 540, 1350);
         x.font = '500 46px Arial, sans-serif';
         x.fillText((d.completed_last_12_months || 0) + ' dining experiences booked on Venyo', 540, 1460);

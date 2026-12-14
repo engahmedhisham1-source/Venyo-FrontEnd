@@ -368,6 +368,13 @@ class Restaurant extends Model
      */
     public static function boostRankSql(): string
     {
+        // Release D4: Badge-friendly counts in the search order only while the restaurant has a current
+        // subscription (the same rule as CRM; Subscription::isCurrent). The time is written by us, not by a user.
+        $now = now()->format('Y-m-d H:i:s');
+        $badgeFriendlyNow = "restaurants.badge_friendly = 1 AND EXISTS (SELECT 1 FROM subscriptions s
+            WHERE s.restaurant_id = restaurants.id AND s.status = 'active'
+              AND s.starts_at <= '{$now}' AND s.expires_at >= '{$now}')";
+
         $cases = [];
         foreach (PromotionTemplate::LEVELS as $level => $info) {
             $cases[] = "WHEN '{$level}' THEN {$info['rank']}";
@@ -379,11 +386,33 @@ class Restaurant extends Model
             WHERE rp.restaurant_id = restaurants.id
               AND rp.status = 'active'
               AND rp.start_date <= ?
-              AND rp.end_date >= ?), CASE WHEN restaurants.badge_friendly = 1 THEN " . self::BADGE_FRIENDLY_RANK . " ELSE " . PromotionTemplate::FREE_RANK . " END)";
+              AND rp.end_date >= ?), CASE WHEN {$badgeFriendlyNow} THEN " . self::BADGE_FRIENDLY_RANK . " ELSE " . PromotionTemplate::FREE_RANK . " END)";
     }
 
     /** Release D2 (B170): Badge-friendly restaurants come after Featured and before the other free restaurants. */
     public const BADGE_FRIENDLY_RANK = 4;
+
+    /** Release D4: true while the restaurant has a current (paid, running) subscription. One query, kept for the request. */
+    public function hasCurrentSubscription(): bool
+    {
+        if ($this->currentSubscriptionCache === null) {
+            $this->currentSubscriptionCache = $this->subscriptions()
+                ->where('status', 'active')
+                ->where('starts_at', '<=', now())
+                ->where('expires_at', '>=', now())
+                ->exists();
+        }
+        return $this->currentSubscriptionCache;
+    }
+
+    /** Release D4: kept per request so hasCurrentSubscription() asks the database only once. */
+    protected ?bool $currentSubscriptionCache = null;
+
+    /** Release D4: Badge-friendly is shown and gives perks only with a current subscription. */
+    public function isBadgeFriendlyNow(): bool
+    {
+        return (bool) $this->badge_friendly && $this->hasCurrentSubscription();
+    }
 
     /** Release C2: adds the column "boost_rank" to a restaurant query. */
     public function scopeWithBoostRank($query)

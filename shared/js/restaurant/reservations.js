@@ -200,7 +200,7 @@ $(document).ready(function () {
             accepted: { title: 'Accept this reservation?', text: 'Do you want to accept this reservation?' },
             rejected: { title: 'Reject this reservation?', text: 'Do you want to reject this reservation?' },
             completed: { title: 'Mark as completed?', text: 'Confirm that this guest came and the reservation is finished.' },
-            canceled: { title: 'Mark as cancelled by the guest?', text: 'Use this only if the guest told you he is not coming. The booking is saved as cancelled by the guest, and we e-mail him so he knows.' },
+            canceled: { title: 'Mark as cancelled by the guest?', text: 'Use this only if the guest told you they are not coming. The booking is saved as cancelled by the guest, and we e-mail the guest so they know.' },
             no_show: { title: 'Mark as no-show?', text: 'Confirm that this guest did not come.' }
         };
         const label = actionLabels[action] || { title: 'Are you sure?', text: 'Do you want to continue?' };
@@ -339,7 +339,7 @@ $(document).ready(function () {
             platinum: 'background:linear-gradient(135deg,#4E1877,#8A4BC0);color:#fff;'
         };
         const names = { explorer: 'Explorer', gold: 'Gold', platinum: 'Platinum' };
-        return ` <span title="Venyo ${names[badge] || badge} badge" style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle;${styles[badge] || ''}"><i class="fa fa-medal"></i> ${names[badge] || badge}</span>`;
+        return ` <span title="Venyo ${names[badge] || badge} badge" style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle;${styles[badge] || ''}"><i class="fa fa-trophy"></i> ${names[badge] || badge}</span>`;
     }
 
     // Release D2: a reminder to the host that a treat is due on this visit (ladder or badge perk).
@@ -551,7 +551,7 @@ $(document).ready(function () {
                     </div>
                     ${res.badge ? `<div class="info-row"><span class="label">Guest level:</span><span class="value"><strong style="color:#8a6410;"><i class="fa fa-star"></i> ${res.badge === 'vip' ? 'VIP (5 or more visits)' : 'Regular (3 or 4 visits)'}</strong></span></div>` : ''}
                     ${res.treat_due ? `<div class="info-row"><span class="label">Treat due:</span><span class="value"><strong style="color:#1c7c3a;"><i class="fa fa-gift"></i> ${escHtml(res.treat_due)}</strong></span></div>` : ''}
-                    ${res.badge_perk ? `<div class="info-row"><span class="label">Badge perk:</span><span class="value"><strong style="color:#5f2265;"><i class="fa fa-medal"></i> ${escHtml(res.badge_perk)}</strong></span></div>` : ''}
+                    ${res.badge_perk ? `<div class="info-row"><span class="label">Badge perk:</span><span class="value"><strong style="color:#5f2265;"><i class="fa fa-trophy"></i> ${escHtml(res.badge_perk)}</strong></span></div>` : ''}
                     ${res.venyo_badge ? `<div class="info-row"><span class="label">Venyo badge:</span><span class="value">${venyoBadgeChip(res.venyo_badge)} <span style="color:#666;font-size:12px;">(completed Venyo bookings at any restaurant, last 12 months)</span></span></div>` : ''}
                     ${res.campaign ? `<div class="info-row"><span class="label">Campaign offer:</span><span class="value"><strong style="color:#5f2265;"><i class="fa fa-tag"></i> ${escHtml(res.campaign.offer || '')}</strong><br><small>Campaign: ${escHtml(res.campaign.campaign || '')} &middot; ${escHtml(res.campaign.period || '')}<br>${(res.campaign.terms || []).map(escHtml).join(' &middot; ')}</small></span></div>` : ''}
                     <div class="info-row">

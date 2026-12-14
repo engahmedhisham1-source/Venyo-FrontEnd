@@ -261,14 +261,14 @@ class LoyaltyService
     /** The default ladder: visit number => treat. The restaurant can change the words or switch it off. */
     public const DEFAULT_TREATS = [
         2 => 'A free dessert',
-        3 => "10% off this visit's bill (he becomes a Regular)",
-        5 => 'A welcome treat (he becomes a VIP)',
+        3 => "10% off this visit's bill (the guest becomes a Regular)",
+        5 => 'A welcome treat (the guest becomes a VIP)',
     ];
 
     public const BADGE_PERKS = [
         'explorer' => 'Explorer badge, first visit here: a welcome dessert',
         'gold' => 'Gold badge, first visit here: a welcome drink and the best available table',
-        'platinum' => 'Platinum badge: treat him as a VIP from his first visit (instant booking and a gesture on arrival)',
+        'platinum' => 'Platinum badge: treat the guest as a VIP from the first visit (instant booking and a gesture on arrival)',
     ];
 
     /** The restaurant's ladder: ['enabled' => bool, 'treats' => [2 => text, 3 => text, 5 => text]]. */
@@ -295,6 +295,10 @@ class LoyaltyService
         if (!$reservation->user_id || in_array($reservation->status, ['canceled', 'cancelled', 'rejected', 'no_show'], true)) {
             return $out;
         }
+        // Release D4: the guest ladder and the badge perks are part of CRM, so they need a current subscription.
+        if (!$restaurant->hasCurrentSubscription()) {
+            return $out;
+        }
         $visits = app(CrmService::class)->visitsOfUser($restaurant, (int) $reservation->user_id);
         // A completed booking is already counted in his visits; an open one is the next visit.
         $visitNumber = $reservation->status === 'completed' ? $visits : $visits + 1;
@@ -305,7 +309,7 @@ class LoyaltyService
             $out['treat'] = $this->ordinal($visitNumber) . ' visit: ' . $ladder['treats'][$visitNumber];
         }
 
-        if ($restaurant->badge_friendly && $visitNumber === 1) {
+        if ($restaurant->isBadgeFriendlyNow() && $visitNumber === 1) {
             $badge = $this->badgeOf((int) $reservation->user_id)['badge'];
             if ($badge) {
                 $out['badge_perk'] = self::BADGE_PERKS[$badge];
