@@ -113,12 +113,16 @@ $(document).ready(function () {
     /**
      * True when the reservation date + time is already in the past (browser clock).
      */
-    function isPastReservationTime(res) {
+    function isPastReservationTime(res, minutesAfter) {
         const day = String(res.reservation_date || '').substring(0, 10);
         const time = String(res.reservation_time || '').substring(0, 5);
         const when = new Date(`${day}T${time}:00`);
-        return !isNaN(when.getTime()) && when.getTime() <= Date.now();
+        const extra = (minutesAfter || 0) * 60000;
+        return !isNaN(when.getTime()) && when.getTime() + extra <= Date.now();
     }
+
+    // Release D3: "Guest cancelled" appears only 1.5 hours after the booking time (the engine enforces it too).
+    const GUEST_CANCEL_AFTER_MINUTES = 90;
 
     /**
      * Render action buttons based on current status
@@ -137,7 +141,9 @@ $(document).ready(function () {
                 actions.push(`<button class="action-btn complete" data-action="completed" data-id="${res.id}" title="Mark Complete"><i class="fa fa-check-circle"></i></button>`);
                 actions.push(`<button class="action-btn noshow" data-action="no_show" data-id="${res.id}" title="Mark No-show"><i class="fa fa-user-times"></i></button>`);
             }
-            actions.push(`<button class="action-btn cancel" data-action="canceled" data-id="${res.id}" title="Cancel"><i class="fa fa-ban"></i></button>`);
+            if (isPastReservationTime(res, GUEST_CANCEL_AFTER_MINUTES)) {
+                actions.push(`<button class="action-btn cancel" data-action="canceled" data-id="${res.id}" title="Guest cancelled"><i class="fa fa-ban"></i></button>`);
+            }
         }
 
         if (!actions.length) {
@@ -194,7 +200,7 @@ $(document).ready(function () {
             accepted: { title: 'Accept this reservation?', text: 'Do you want to accept this reservation?' },
             rejected: { title: 'Reject this reservation?', text: 'Do you want to reject this reservation?' },
             completed: { title: 'Mark as completed?', text: 'Confirm that this guest came and the reservation is finished.' },
-            canceled: { title: 'Cancel this reservation?', text: 'Do you want to cancel this reservation?' },
+            canceled: { title: 'Mark as cancelled by the guest?', text: 'Use this only if the guest told you he is not coming. The booking is saved as cancelled by the guest, and we e-mail him so he knows.' },
             no_show: { title: 'Mark as no-show?', text: 'Confirm that this guest did not come.' }
         };
         const label = actionLabels[action] || { title: 'Are you sure?', text: 'Do you want to continue?' };
@@ -577,7 +583,8 @@ $(document).ready(function () {
                     <div class="close-res-actions">
                         ${isPastReservationTime(res) ? `<button type="button" class="close-res-btn complete" data-action="completed" data-id="${res.id}"><i class="fa fa-check-circle"></i> Complete</button>
                         <button type="button" class="close-res-btn noshow" data-action="no_show" data-id="${res.id}"><i class="fa fa-user-times"></i> No-show</button>` : `<span style="color:#666;align-self:center;">Complete and No-show appear when the reservation time comes.</span>`}
-                        <button type="button" class="close-res-btn cancel" data-action="canceled" data-id="${res.id}"><i class="fa fa-ban"></i> Cancel</button>
+                        ${!isPastReservationTime(res, GUEST_CANCEL_AFTER_MINUTES) ? `<span style="color:#666;align-self:center;">"Guest cancelled" appears 1.5 hours after the reservation time.</span>` : ''}
+                        ${isPastReservationTime(res, GUEST_CANCEL_AFTER_MINUTES) ? `<button type="button" class="close-res-btn cancel" data-action="canceled" data-id="${res.id}"><i class="fa fa-ban"></i> Guest cancelled</button>` : ''}
                     </div>
                 </div>` : ''}
 

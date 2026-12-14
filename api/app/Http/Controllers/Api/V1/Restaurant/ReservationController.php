@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Validator;
 
 class ReservationController extends BaseController
 {
+    /** Release D3: "Guest cancelled" can be marked only this many minutes after the booking time. */
+    public const GUEST_CANCEL_AFTER_MINUTES = 90;
+
     public function index(Request $request): JsonResponse
     {
         $restaurant = $request->user()->restaurant;
@@ -168,11 +171,27 @@ class ReservationController extends BaseController
         // A no-show, and (Release C4, E85) a completed visit, can only be marked once the reservation
         // time has come: a visit counts for the guest's status, his deposit and Venyo's numbers only
         // when it can have happened.
+        $reservationAt = \Carbon\Carbon::parse(
+            $reservation->reservation_date->toDateString() . ' ' . $reservation->reservation_time,
+            'Africa/Cairo'
+        );
+
+        // Release D3 (Boss, B127 and 12 December): the restaurant never cancels a booking. The host's
+        // "Guest cancelled" button records that the GUEST cancelled (he told the host he is not coming),
+        // and it works only 1.5 hours after the booking time. Before that only the diner himself can
+        // cancel, so a paid pre-order can never be dropped by the restaurant before the guest's time.
+        if ($newStatus === 'canceled') {
+            $allowedAt = $reservationAt->copy()->addMinutes(self::GUEST_CANCEL_AFTER_MINUTES);
+            if ($allowedAt->isFuture()) {
+                return $this->error(
+                    'You can mark this booking as cancelled by the guest only 1.5 hours after its time (from '
+                    . $allowedAt->format('j M, g:i A') . '). Before that, only the guest can cancel it.',
+                    422
+                );
+            }
+        }
+
         if ($newStatus === 'no_show' || $newStatus === 'completed') {
-            $reservationAt = \Carbon\Carbon::parse(
-                $reservation->reservation_date->toDateString() . ' ' . $reservation->reservation_time,
-                'Africa/Cairo'
-            );
             if ($reservationAt->isFuture()) {
                 return $this->error($newStatus === 'no_show'
                     ? 'A no-show can only be marked after the reservation time has passed.'
@@ -189,7 +208,7 @@ class ReservationController extends BaseController
             $extra['acceptance_type'] = 'manual'; // accepted by hand by the restaurant
         }
         if ($newStatus === 'canceled') {
-            $extra['canceled_by'] = 'restaurant';
+            $extra['canceled_by'] = 'diner'; // Release D3: the host records the guest's own cancellation
         }
 
         // SAFETY (Release 1): re-check the status under a lock and change it in
@@ -226,8 +245,14 @@ class ReservationController extends BaseController
         // Notify Customer. No email for "no_show" (the diner did not come) and none for
         // "completed": the status email template has no "completed" wording and used to
         // send a wrong "your request expired" email when the restaurant pressed Complete.
-        if (in_array($newStatus, ['accepted', 'rejected', 'canceled'], true)) {
+        if (in_array($newStatus, ['accepted', 'rejected'], true)) {
             $reservation->user->notify(new \App\Notifications\ReservationStatusUpdated($reservation));
+        }
+
+        // Release D3: the guest is told that his booking was marked cancelled at his request, so he can
+        // contact Venyo if that is wrong.
+        if ($newStatus === 'canceled' && $reservation->user) {
+            $reservation->user->notify(new \App\Notifications\GuestCancellationRecorded($reservation));
         }
 
         // Email the restaurant its own copy of the decision — staff often accept
