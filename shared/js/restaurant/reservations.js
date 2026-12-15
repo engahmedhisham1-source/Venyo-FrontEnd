@@ -136,11 +136,12 @@ $(document).ready(function () {
         }
         
         if (res.status === 'accepted') {
-            // Complete and No-show: only offered once the reservation time has come (the engine enforces it too; Release C4, E85)
+            // Complete: only offered once the reservation time has come (the engine enforces it too; Release C4, E85)
             if (isPastReservationTime(res)) {
                 actions.push(`<button class="action-btn complete" data-action="completed" data-id="${res.id}" title="Mark Complete"><i class="fa fa-check-circle"></i></button>`);
-                actions.push(`<button class="action-btn noshow" data-action="no_show" data-id="${res.id}" title="Mark No-show"><i class="fa fa-user-times"></i></button>`);
             }
+            // Decision B191: No-show is allowed at any time while accepted (before or after the reservation time)
+            actions.push(`<button class="action-btn noshow" data-action="no_show" data-id="${res.id}" title="Mark No-show"><i class="fa fa-user-times"></i></button>`);
             if (isPastReservationTime(res, GUEST_CANCEL_AFTER_MINUTES)) {
                 actions.push(`<button class="action-btn cancel" data-action="canceled" data-id="${res.id}" title="Guest cancelled"><i class="fa fa-ban"></i></button>`);
             }
@@ -581,8 +582,8 @@ $(document).ready(function () {
                     <h4><i class="fa fa-flag-checkered"></i> Close this reservation</h4>
                     <p style="margin-bottom:12px;color:#666;">What happened with this booking? Closing it keeps your numbers correct and gives the guest credit for the visit.</p>
                     <div class="close-res-actions">
-                        ${isPastReservationTime(res) ? `<button type="button" class="close-res-btn complete" data-action="completed" data-id="${res.id}"><i class="fa fa-check-circle"></i> Complete</button>
-                        <button type="button" class="close-res-btn noshow" data-action="no_show" data-id="${res.id}"><i class="fa fa-user-times"></i> No-show</button>` : `<span style="color:#666;align-self:center;">Complete and No-show appear when the reservation time comes.</span>`}
+                        ${isPastReservationTime(res) ? `<button type="button" class="close-res-btn complete" data-action="completed" data-id="${res.id}"><i class="fa fa-check-circle"></i> Complete</button>` : `<span style="color:#666;align-self:center;">Complete appears when the reservation time comes.</span>`}
+                        <button type="button" class="close-res-btn noshow" data-action="no_show" data-id="${res.id}"><i class="fa fa-user-times"></i> No-show</button>
                         ${!isPastReservationTime(res, GUEST_CANCEL_AFTER_MINUTES) ? `<span style="color:#666;align-self:center;">"Guest cancelled" appears 1.5 hours after the reservation time.</span>` : ''}
                         ${isPastReservationTime(res, GUEST_CANCEL_AFTER_MINUTES) ? `<button type="button" class="close-res-btn cancel" data-action="canceled" data-id="${res.id}"><i class="fa fa-ban"></i> Guest cancelled</button>` : ''}
                     </div>
