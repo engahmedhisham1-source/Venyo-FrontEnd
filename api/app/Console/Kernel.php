@@ -3,6 +3,9 @@
 namespace App\Console;
 
 use App\Jobs\AutoCancelPendingReservationsJob;
+use App\Jobs\AutoCompleteReservationsJob;
+use App\Jobs\SendClosingRemindersJob;
+use App\Jobs\SendNextDayOpenBookingsReminderJob;
 use App\Jobs\SendReservationStatusRemindersJob;
 use App\Jobs\SendRestaurantReportsJob;
 use App\Jobs\CleanupExpiredLocksJob;
@@ -54,11 +57,28 @@ class Kernel extends ConsoleKernel
             ->name('auto-cancel-reservations')
             ->withoutOverlapping();
 
-        // Release 3 (H11): ask the restaurant to close accepted reservations,
-        // 1 hour and 3 hours after the reservation time.
+        // Release E1: 1.5-hour reminder to close accepted bookings (dashboard only).
         $schedule->job(new SendReservationStatusRemindersJob())
             ->everyMinute()
             ->name('reservation-status-reminders')
+            ->withoutOverlapping();
+
+        // Release E1: closing-hour grouped reminder for that business day's open bookings.
+        $schedule->job(new SendClosingRemindersJob())
+            ->everyMinute()
+            ->name('closing-reminders')
+            ->withoutOverlapping();
+
+        // Release E1: 4:00 PM next-day grouped reminder for yesterday's open bookings.
+        $schedule->job(new SendNextDayOpenBookingsReminderJob())
+            ->everyMinute()
+            ->name('next-day-open-bookings-reminder')
+            ->withoutOverlapping();
+
+        // Release E1: auto-complete accepted bookings 48 hours after their time.
+        $schedule->job(new AutoCompleteReservationsJob())
+            ->everyMinute()
+            ->name('auto-complete-reservations')
             ->withoutOverlapping();
 
         // Release 3 (H11): daily and weekly reports, sent at each restaurant's own closing time.

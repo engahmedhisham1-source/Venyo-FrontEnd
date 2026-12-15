@@ -75,6 +75,12 @@ class Restaurant extends Model
         'crm_paused_at',
         'crm_flags_reviewed_at',
         'crm_defaults_seeded_at',
+        // Release E1: Operations Director contact and consent
+        'ops_director_name',
+        'ops_director_phone',
+        'ops_director_consent',
+        'ops_director_consent_at',
+        'ops_director_consent_text',
     ];
 
     protected $casts = [
@@ -95,6 +101,8 @@ class Restaurant extends Model
         'crm_paused_at' => 'datetime',
         'crm_flags_reviewed_at' => 'datetime',
         'crm_defaults_seeded_at' => 'datetime',
+        'ops_director_consent' => 'boolean',
+        'ops_director_consent_at' => 'datetime',
     ];
 
     /**

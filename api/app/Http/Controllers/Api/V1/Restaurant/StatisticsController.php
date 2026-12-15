@@ -17,10 +17,16 @@ class StatisticsController extends BaseController
 
         $today = now()->toDateString();
 
+        // Release E1: past-time accepted bookings that the host still must close.
+        $openBookingsCount = $restaurant->reservations()
+            ->openPast(now('Africa/Cairo'))
+            ->count();
+
         // Release 2 (exact numbers): only really-submitted reservations are counted
         // (unfinished "hold" bookings are ignored), and guests are counted only for
         // reservations that are confirmed or completed (not canceled, rejected, no-show).
         $stats = [
+            'open_bookings_count' => $openBookingsCount,
             'overview' => [
                 'total_reservations' => $restaurant->reservations()->submitted()->count(),
                 'completed_reservations' => $restaurant->reservations()->where('status', 'completed')->count(),

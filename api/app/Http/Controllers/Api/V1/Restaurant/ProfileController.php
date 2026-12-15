@@ -11,6 +11,9 @@ use Illuminate\Support\Str;
 
 class ProfileController extends BaseController
 {
+    /** Release E1: default consent text saved when the host ticks consent. */
+    public const OPS_DIRECTOR_CONSENT_TEXT = 'I agree that Venyo may contact the Operations Director about open bookings and closing reminders.';
+
     public function show(Request $request): JsonResponse
     {
         $owner = $request->user();
@@ -37,6 +40,14 @@ class ProfileController extends BaseController
         $data['restaurant_type_id'] = $restaurant->restaurant_type_id;
         $data['cuisine_ids'] = $restaurant->cuisines->pluck('id')->toArray();
         $data['completeness'] = $restaurant->getProfileCompleteness();
+        // Release E1: Operations Director contact and consent (settings only)
+        $data['ops_director_name'] = $restaurant->ops_director_name;
+        $data['ops_director_phone'] = $restaurant->ops_director_phone;
+        $data['ops_director_consent'] = (bool) $restaurant->ops_director_consent;
+        $data['ops_director_consent_at'] = $restaurant->ops_director_consent_at
+            ? $restaurant->ops_director_consent_at->toIso8601String()
+            : null;
+        $data['ops_director_consent_text'] = $restaurant->ops_director_consent_text;
 
         return $this->success($data, 'Restaurant profile retrieved successfully');
     }
@@ -72,10 +83,26 @@ class ProfileController extends BaseController
             'bank_name' => 'nullable|string|max:255',
             'account_number' => 'nullable|string|max:50',
             'iban' => 'nullable|string|max:50',
+            // Release E1: Operations Director contact and consent
+            'ops_director_name' => 'nullable|string|max:120',
+            'ops_director_phone' => 'nullable|string|max:40',
+            'ops_director_consent' => 'nullable|boolean',
+            'ops_director_consent_text' => 'nullable|string|max:500',
         ]);
 
         if ($validator->fails()) {
             return $this->validationError($validator->errors());
+        }
+
+        // Release E1: an Operations Director phone number needs consent.
+        $opsPhone = trim((string) $request->input('ops_director_phone', ''));
+        $opsConsent = $request->has('ops_director_consent')
+            ? $request->boolean('ops_director_consent')
+            : (bool) ($restaurant->ops_director_consent ?? false);
+        if ($opsPhone !== '' && !$opsConsent) {
+            return $this->validationError([
+                'ops_director_consent' => ['Consent is required when an Operations Director phone number is provided.'],
+            ]);
         }
 
         // Activation Guard: Check for active subscription AND profile completeness if trying to activate
@@ -141,6 +168,28 @@ class ProfileController extends BaseController
             'account_number',
             'iban'
         ]));
+
+        // Release E1: save Operations Director contact and consent details.
+        if ($request->has('ops_director_name')) {
+            $restaurant->ops_director_name = $request->input('ops_director_name');
+        }
+        if ($request->has('ops_director_phone')) {
+            $restaurant->ops_director_phone = $request->input('ops_director_phone');
+        }
+        if ($request->has('ops_director_consent') || $request->has('ops_director_phone')
+            || $request->has('ops_director_name') || $request->has('ops_director_consent_text')) {
+            if ($opsConsent) {
+                $restaurant->ops_director_consent = true;
+                $restaurant->ops_director_consent_at = now('Africa/Cairo');
+                $restaurant->ops_director_consent_text = $request->filled('ops_director_consent_text')
+                    ? $request->input('ops_director_consent_text')
+                    : self::OPS_DIRECTOR_CONSENT_TEXT;
+            } else {
+                $restaurant->ops_director_consent = false;
+                $restaurant->ops_director_consent_at = null;
+                $restaurant->ops_director_consent_text = null;
+            }
+        }
 
         $restaurant->save();
 

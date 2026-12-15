@@ -32,6 +32,10 @@ class ReservationController extends BaseController
             ->when($request->input('date'), function ($query, $date) {
                 $query->where('reservation_date', $date);
             })
+            // Release E1: 1-tap open bookings list (past-time accepted only).
+            ->when($request->boolean('open_only'), function ($query) {
+                $query->openPast(now('Africa/Cairo'));
+            })
             ->orderBy('reservation_date', 'desc')
             ->orderBy('reservation_time', 'desc')
             ->paginate($request->get('limit', 15));
@@ -40,14 +44,19 @@ class ReservationController extends BaseController
         $campaigns = app(\App\Services\CampaignService::class);
         $badges = [];
         $venyoBadges = [];
+        $reliabilities = [];
         $loyalty = app(\App\Services\LoyaltyService::class);
 
-        $reservations->getCollection()->transform(function ($reservation) use ($restaurant, $crm, $campaigns, $loyalty, &$badges, &$venyoBadges) {
+        $reservations->getCollection()->transform(function ($reservation) use ($restaurant, $crm, $campaigns, $loyalty, &$badges, &$venyoBadges, &$reliabilities) {
             // Release B: gold badge for Regular and VIP diners of this restaurant
             if ($reservation->user_id && !array_key_exists($reservation->user_id, $badges)) {
                 $badges[$reservation->user_id] = $crm->loyaltyBadge($restaurant, (int) $reservation->user_id);
                 // Release D1: the diner's Venyo badge (Explorer, Gold, Platinum), shown to every host
                 $venyoBadges[$reservation->user_id] = $loyalty->badgeOf((int) $reservation->user_id)['badge'];
+            }
+            // Release E1: Venyo-wide diner reliability (host-only; never on diner endpoints)
+            if ($reservation->user_id && !array_key_exists($reservation->user_id, $reliabilities)) {
+                $reliabilities[$reservation->user_id] = Reservation::reliabilityFor((int) $reservation->user_id);
             }
 
             // Release D2: the ladder treat due on this visit and the badge perk of a first visit
@@ -65,6 +74,12 @@ class ReservationController extends BaseController
                 'reservation_time' => $reservation->reservation_time,
                 'guests_count' => $reservation->guests_count,
                 'status' => $reservation->status,
+                'auto_completed_at' => optional($reservation->auto_completed_at)->toIso8601String(),
+                'status_corrected_at' => optional($reservation->status_corrected_at)->toIso8601String(),
+                'correction_deadline' => $reservation->auto_completed_at
+                    ? $reservation->auto_completed_at->copy()->addDays(7)->toIso8601String()
+                    : null,
+                'diner_reliability' => $reservation->user_id ? $reliabilities[$reservation->user_id] : null,
                 'occasion' => $reservation->occasion,
                 'has_preorder' => ((int) $reservation->orders_count) > 0,
                 'orders_count' => (int) $reservation->orders_count,
@@ -123,6 +138,15 @@ class ReservationController extends BaseController
         $data['treat_due'] = $treats['treat'];
         $data['badge_perk'] = $treats['badge_perk'];
         $data['visit_number'] = $treats['visit_number'];
+        // Release E1: closing/correction fields and Venyo-wide diner reliability (host-only)
+        $data['auto_completed_at'] = $reservation->auto_completed_at ? $reservation->auto_completed_at->toIso8601String() : null;
+        $data['status_corrected_at'] = $reservation->status_corrected_at ? $reservation->status_corrected_at->toIso8601String() : null;
+        $data['correction_deadline'] = $reservation->auto_completed_at
+            ? $reservation->auto_completed_at->copy()->addDays(7)->toIso8601String()
+            : null;
+        $data['diner_reliability'] = $reservation->user_id
+            ? Reservation::reliabilityFor((int) $reservation->user_id)
+            : null;
 
         return $this->success($data, 'Reservation details retrieved successfully');
     }
@@ -161,6 +185,28 @@ class ReservationController extends BaseController
         ];
 
         $current = $reservation->status;
+        $isAutoCompletedCorrection = false;
+
+        // Release E1: 7-day correction window for auto-completed bookings only.
+        // Manually completed bookings stay locked, and so does anything after 7 days.
+        if ($current === 'completed' && in_array($newStatus, ['no_show', 'canceled'], true)) {
+            if (!$reservation->auto_completed_at) {
+                return $this->error(
+                    "Cannot mark reservation as {$newStatus} while it is completed.",
+                    422
+                );
+            }
+            $correctionDeadline = $reservation->auto_completed_at->copy()->addDays(7);
+            if (now('Africa/Cairo')->gt($correctionDeadline)) {
+                return $this->error(
+                    'The 7-day correction window for this auto-completed booking has ended.',
+                    422
+                );
+            }
+            $allowedFrom[$newStatus] = ['completed'];
+            $isAutoCompletedCorrection = true;
+        }
+
         if (!isset($allowedFrom[$newStatus]) || !in_array($current, $allowedFrom[$newStatus], true)) {
             return $this->error(
                 "Cannot mark reservation as {$newStatus} while it is {$current}.",
@@ -207,6 +253,10 @@ class ReservationController extends BaseController
         if ($newStatus === 'canceled') {
             $extra['canceled_by'] = 'diner'; // Release D3: the host records the guest's own cancellation
         }
+        if ($isAutoCompletedCorrection) {
+            $extra['completed_at'] = null;
+            $extra['status_corrected_at'] = now('Africa/Cairo');
+        }
 
         // SAFETY (Release 1): re-check the status under a lock and change it in
         // one step, so this click can never collide with the automatic cancel
@@ -220,6 +270,11 @@ class ReservationController extends BaseController
 
         // Keep stored notification payloads in sync so Accept/Reject hide after action.
         $this->syncReservationCreatedNotificationStatus($request->user(), $reservation, $newStatus);
+
+        if ($isAutoCompletedCorrection) {
+            // Release E1: the booking is no longer a completed visit; remove unspent points.
+            app(\App\Services\LoyaltyService::class)->reverseCompletedBooking($reservation->fresh());
+        }
 
         if ($newStatus === 'completed') {
             // Release A (CRM): the diner becomes a guest of this restaurant (never blocks the status change).

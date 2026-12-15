@@ -42,6 +42,10 @@ class Reservation extends Model
         'status_reminder_2_sent_at',
         'campaign_id',
         'campaign_recipient_id',
+        'auto_completed_at',
+        'status_corrected_at',
+        'closing_reminder_sent_at',
+        'next_day_reminder_sent_at',
     ];
 
     protected $casts = [
@@ -55,6 +59,10 @@ class Reservation extends Model
         'review_request_sent_at' => 'datetime',
         'status_reminder_1_sent_at' => 'datetime',
         'status_reminder_2_sent_at' => 'datetime',
+        'auto_completed_at' => 'datetime',
+        'status_corrected_at' => 'datetime',
+        'closing_reminder_sent_at' => 'datetime',
+        'next_day_reminder_sent_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
@@ -103,6 +111,57 @@ class Reservation extends Model
     public function scopeSubmitted($query)
     {
         return $query->whereNotNull('requested_at');
+    }
+
+    /** Release E1: the booking date and time in the restaurant's wall clock (Africa/Cairo). */
+    public function bookingDateTime(): \Carbon\Carbon
+    {
+        return \Carbon\Carbon::parse(
+            $this->reservation_date->format('Y-m-d') . ' ' . $this->reservation_time,
+            'Africa/Cairo'
+        );
+    }
+
+    /** Release E1: past-time accepted bookings (the open bookings the host must close). */
+    public function scopeOpenPast($query, ?\Carbon\Carbon $now = null)
+    {
+        $now = $now ?: now('Africa/Cairo');
+
+        return $query->where('status', 'accepted')
+            ->whereRaw("CONCAT(reservation_date, ' ', reservation_time) <= ?", [$now->format('Y-m-d H:i:s')]);
+    }
+
+    /**
+     * Release E1: diner reliability across ALL Venyo reservations for this user.
+     * Only completed, diner-canceled and no-show bookings count. System and
+     * restaurant cancellations are excluded. The percentage shows at 3+ bookings.
+     */
+    public static function reliabilityFor(int $userId): array
+    {
+        $rows = static::where('user_id', $userId)
+            ->where(function ($q) {
+                $q->where('status', 'completed')
+                    ->orWhere('status', 'no_show')
+                    ->orWhere(function ($sq) {
+                        $sq->where('status', 'canceled')->where('canceled_by', 'diner');
+                    });
+            })
+            ->get(['status', 'canceled_by']);
+
+        $completed = $rows->where('status', 'completed')->count();
+        $dinerCanceled = $rows->filter(fn ($r) => $r->status === 'canceled' && $r->canceled_by === 'diner')->count();
+        $noShow = $rows->where('status', 'no_show')->count();
+        $total = $completed + $dinerCanceled + $noShow;
+        $show = $total >= 3;
+
+        return [
+            'completed_count' => $completed,
+            'diner_canceled_count' => $dinerCanceled,
+            'no_show_count' => $noShow,
+            'total_finalized' => $total,
+            'show_percentage' => $show,
+            'reliability_percent' => $show ? (int) round(($completed / $total) * 100) : null,
+        ];
     }
 
     /** Release B: the campaign whose personal link this booking came from (the campaign tag). */

@@ -132,6 +132,63 @@ class LoyaltyService
     }
 
     /**
+     * Release E1: an auto-completed booking was corrected to no-show / guest cancelled.
+     * Remove any unspent positive points earned from that booking, never leaving a negative balance.
+     * Safe to call twice.
+     */
+    public function reverseCompletedBooking(Reservation $reservation): void
+    {
+        try {
+            $userId = (int) $reservation->user_id;
+            if (!$userId) {
+                return;
+            }
+
+            DB::transaction(function () use ($reservation, $userId) {
+                $earnedRows = DB::table('loyalty_points')
+                    ->where('reservation_id', $reservation->id)
+                    ->where('points', '>', 0)
+                    ->lockForUpdate()
+                    ->get();
+                if ($earnedRows->isEmpty()) {
+                    return;
+                }
+                if (DB::table('loyalty_points')->where('reservation_id', $reservation->id)->where('type', 'reversal')->exists()) {
+                    return;
+                }
+
+                $earned = (int) $earnedRows->sum('points');
+                $balance = (int) DB::table('loyalty_points')->where('user_id', $userId)->sum('points');
+                $removable = min($earned, max(0, $balance));
+                if ($removable <= 0) {
+                    return;
+                }
+
+                if ($removable >= $earned) {
+                    // All earned points are still unspent: remove the earning rows.
+                    DB::table('loyalty_points')
+                        ->where('reservation_id', $reservation->id)
+                        ->where('points', '>', 0)
+                        ->delete();
+                } else {
+                    // Some points were already spent: reverse only what is still unspent.
+                    DB::table('loyalty_points')->insert([
+                        'user_id' => $userId,
+                        'points' => -$removable,
+                        'type' => 'reversal',
+                        'reservation_id' => $reservation->id,
+                        'description' => 'Reversed points for a corrected booking',
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            });
+        } catch (\Throwable $e) {
+            Log::error('Reversing rewards for a corrected booking failed', ['reservation_id' => $reservation->id, 'error' => $e->getMessage()]);
+        }
+    }
+
+    /**
      * What the diner can take off this pre-order. Voucher first (only when all of it fits under Venyo's
      * commission on the order), then points, never more than Venyo's commission in total.
      * Points are used in whole points only.

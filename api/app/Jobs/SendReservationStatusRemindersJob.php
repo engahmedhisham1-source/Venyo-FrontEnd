@@ -13,15 +13,10 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Release 3 (H11): reminds the restaurant to close accepted reservations.
- *
- * Runs every minute. For every reservation still "accepted":
- *   - 1 hour after the reservation time  -> first reminder
- *   - 3 hours after the reservation time -> second reminder
- * Each reminder is sent once (status_reminder_1/2_sent_at). A reservation the
- * restaurant already closed (Complete / No-show / Cancel) is no longer "accepted",
- * so it never gets a reminder. If the scheduler was down, a reminder that is more
- * than 12 hours late is skipped (the 12 AM summary covers it).
+ * Release E1 (replaces the old 1h/3h reminders):
+ * 1.5 hours after the booking time, sends the first dashboard reminder for
+ * accepted bookings that are still open. Sent once (status_reminder_1_sent_at).
+ * Closing-hour and next-day reminders are separate jobs.
  */
 class SendReservationStatusRemindersJob implements ShouldQueue
 {
@@ -29,27 +24,30 @@ class SendReservationStatusRemindersJob implements ShouldQueue
 
     public int $tries = 1;
 
+    private const DELAY_MINUTES = 90;
+    private const MAX_LATE_MINUTES = 12 * 60;
+
     public function handle(): void
     {
-        $now = now();
+        $now = now('Africa/Cairo');
 
         $reservations = Reservation::where('status', 'accepted')
+            ->whereNull('status_reminder_1_sent_at')
             ->whereBetween('reservation_date', [
-                $now->copy()->subDay()->toDateString(),
+                $now->copy()->subDays(2)->toDateString(),
                 $now->toDateString(),
             ])
-            ->where(function ($q) {
-                $q->whereNull('status_reminder_1_sent_at')
-                    ->orWhereNull('status_reminder_2_sent_at');
-            })
             ->with(['user', 'restaurant.owner'])
             ->get();
 
         foreach ($reservations as $reservation) {
-            $at = Carbon::parse($reservation->reservation_date->format('Y-m-d') . ' ' . $reservation->reservation_time);
+            $at = Carbon::parse(
+                $reservation->reservation_date->format('Y-m-d') . ' ' . $reservation->reservation_time,
+                'Africa/Cairo'
+            );
             $minutesSince = $at->diffInMinutes($now, false);
 
-            if ($minutesSince < 60 || $minutesSince > 12 * 60) {
+            if ($minutesSince < self::DELAY_MINUTES || $minutesSince > self::MAX_LATE_MINUTES) {
                 continue;
             }
 
@@ -58,25 +56,9 @@ class SendReservationStatusRemindersJob implements ShouldQueue
                 continue;
             }
 
-            // Which reminder is due? The 3-hour one wins if both are due.
-            $stage = null;
-            if ($minutesSince >= 180 && !$reservation->status_reminder_2_sent_at) {
-                $stage = 2;
-            } elseif ($minutesSince < 180 && !$reservation->status_reminder_1_sent_at) {
-                $stage = 1;
-            }
-            if ($stage === null) {
-                continue;
-            }
-
             try {
-                $owner->notify(new OwnerReservationStatusDue($reservation, $stage === 1 ? 1 : 3));
-
-                $update = ['status_reminder_' . $stage . '_sent_at' => now()];
-                if ($stage === 2) {
-                    $update['status_reminder_1_sent_at'] = $reservation->status_reminder_1_sent_at ?? now();
-                }
-                $reservation->forceFill($update)->save();
+                $owner->notify(new OwnerReservationStatusDue($reservation, self::DELAY_MINUTES));
+                $reservation->forceFill(['status_reminder_1_sent_at' => now('Africa/Cairo')])->save();
             } catch (\Throwable $e) {
                 Log::channel('queue')->error('[SendReservationStatusRemindersJob] failed', [
                     'reservation_id' => $reservation->id,

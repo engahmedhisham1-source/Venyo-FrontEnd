@@ -36,8 +36,8 @@ class SendReviewRequestsJob implements ShouldQueue
         $traceId = LoggingService::getTraceId();
         $now = now();
 
-        // accepted OR completed: the restaurant may already have pressed Complete.
-        $reservations = Reservation::whereIn('status', ['accepted', 'completed'])
+        // Release E1 (B172): only completed bookings get a review request. Never no-show or canceled.
+        $reservations = Reservation::where('status', 'completed')
             ->whereNull('review_request_sent_at')
             ->whereBetween('reservation_date', [
                 $now->copy()->subDay()->toDateString(),
