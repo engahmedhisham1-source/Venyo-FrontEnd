@@ -135,13 +135,13 @@
                     <div class="data-card-header"><h3 class="data-card-title">What Venyo owes each restaurant today</h3></div>
                     <div class="data-card-body"><div class="table-responsive">
                         <table class="vx-table"><thead><tr><th>Restaurant</th><th>Owes today</th><th>Coming</th><th>On hold</th><th>Sent so far</th><th>Deposits</th></tr></thead><tbody id="s-body"><tr><td colspan="6">Loading...</td></tr></tbody></table>
-                        <p class="vx-note">"Owes today" is each restaurant's share of deposits whose booking is Completed or a No-show and that is not paid out yet (waiting for the payout day, in this payout day's list, or failed). It is what the weekly payouts will send.</p>
+                        <p class="vx-note">"Owes today" is each restaurant's share of deposits whose booking date and time (Cairo) has passed and that is not paid out yet (waiting for the payout day, in this payout day's list, or failed). Weekly payouts send what is owed, and failed lines are re-sent automatically by the retry job.</p>
                     </div></div>
                 </div>
 
                 <div class="data-card vx-card">
                     <div class="data-card-header"><h3 class="data-card-title">Every deposit</h3>
-                        <div class="header-actions"><button class="btn btn-secondary btn-sm" id="btn-csv"><i class="fa fa-download"></i> Download (Excel CSV)</button></div></div>
+                        <div class="header-actions"><button class="btn btn-secondary btn-sm" id="btn-csv"><i class="fa fa-download"></i> Download (Excel)</button></div></div>
                     <div class="data-card-body">
                         <div class="vx-row" style="margin-bottom:12px;">
                             <div class="admin-form-group"><label>Restaurant</label><select id="f-rest" class="admin-form-control"><option value="">All</option></select></div>
@@ -183,7 +183,21 @@
 
             const esc = (v) => $('<div>').text(v == null ? '' : String(v)).html();
             const egp = (n) => 'EGP ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            const day = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-';
+            const day = (iso) => {
+                if (!iso) return '-';
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return '-';
+                const datePart = d.toLocaleDateString('en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', year: 'numeric' });
+                const timePart = d.toLocaleTimeString('en-US', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true });
+                return datePart + ', ' + timePart;
+            };
+            const statusName = (s) => {
+                if (!s) return '';
+                const map = { completed: 'Completed', no_show: 'No-show', accepted: 'Accepted', pending: 'Pending', rejected: 'Rejected', canceled: 'Canceled', cancelled: 'Canceled' };
+                if (map[String(s).toLowerCase()]) return map[String(s).toLowerCase()];
+                const t = String(s).replace(/_/g, ' ').trim();
+                return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+            };
             let rows = [];
             let restaurantsFilled = false;
 
@@ -228,7 +242,7 @@
                     $('#d-body').html(rows.length ? rows.map(r => `<tr>
                         <td>${day(r.paid_at)}</td>
                         <td>${esc(r.order_number)}<div class="vx-note" style="margin:0;">Booking #${esc(r.reservation_id)}</div></td>
-                        <td>${esc(r.booking_date || '-')}<div class="vx-note" style="margin:0;">${esc(r.booking_status || '')}</div></td>
+                        <td>${esc(r.booking_date || '-')}<div class="vx-note" style="margin:0;">${esc(statusName(r.booking_status))}</div></td>
                         <td>${esc(r.restaurant)}</td>
                         <td>${esc(r.booker)}<div class="vx-note" style="margin:0;">${esc(r.booker_email || '')}</div></td>
                         <td>${egp(r.total)}</td>
@@ -264,17 +278,50 @@
 
             $('#btn-csv').on('click', function () {
                 if (!rows.length) { ADMIN_UI.showToast('Nothing to download', 'warning'); return; }
-                const cols = [['paid_at', 'Paid on'], ['order_number', 'Order'], ['reservation_id', 'Booking'], ['booking_date', 'Booking date'],
+                const cols = [['paid_at', 'Paid on', 'DateTime'], ['order_number', 'Order'], ['reservation_id', 'Booking'], ['booking_date', 'Booking date'],
                     ['booking_status', 'Booking status'], ['restaurant', 'Restaurant'], ['booker', 'Booker'], ['booker_email', 'Booker email'],
                     ['total', 'Pre-order total'], ['deposit', 'Deposit'], ['deposit_percent', 'Deposit %'], ['deposit_status', 'Diner status'],
                     ['venyo_commission', 'Venyo commission'], ['rewards', 'Rewards paid by Venyo'], ['restaurant_share', 'Restaurant share'], ['pay_at_restaurant', 'Paid at restaurant'],
-                    ['transfer_name', 'Where the share is'], ['transfer_date', 'Transfer date'], ['note', 'Note']];
-                const cell = (v) => { const t = v == null ? '' : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-                const lines = [cols.map(c => cell(c[1])).join(',')].concat(rows.map(r => cols.map(c => cell(r[c[0]])).join(',')));
-                const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+                    ['transfer_name', 'Where the share is'], ['transfer_date', 'Transfer date', 'DateTime'], ['note', 'Note']];
+                const xmlEsc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;').replace(/\r?\n/g, '&#10;');
+                // Real Excel date/time cells: local Cairo timestamp without offset.
+                const excelDateTime = (iso) => {
+                    if (!iso) return null;
+                    const d = new Date(iso);
+                    if (isNaN(d.getTime())) return null;
+                    const p = {};
+                    new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(d).forEach(x => { p[x.type] = x.value; });
+                    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}.000`;
+                };
+                const cellXml = (col, row) => {
+                    const value = row[col[0]];
+                    if (col[2] === 'DateTime') {
+                        const dt = excelDateTime(value);
+                        return dt ? `<Cell ss:StyleID="dt"><Data ss:Type="DateTime">${dt}</Data></Cell>` : '<Cell/>';
+                    }
+                    const text = col[0] === 'booking_status' ? statusName(value) : value;
+                    return `<Cell><Data ss:Type="String">${xmlEsc(text)}</Data></Cell>`;
+                };
+                const headerRow = `<Row>${cols.map(c => `<Cell ss:StyleID="head"><Data ss:Type="String">${xmlEsc(c[1])}</Data></Cell>`).join('')}</Row>`;
+                const bodyRows = rows.map(r => `<Row>${cols.map(c => cellXml(c, r)).join('')}</Row>`).join('');
+                const xml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:html="http://www.w3.org/TR/REC-html40">
+<Styles>
+ <Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Bottom"/></Style>
+ <Style ss:ID="head"><Font ss:Bold="1"/><Interior ss:Color="#EFE7F5" ss:Pattern="Solid"/></Style>
+ <Style ss:ID="dt"><NumberFormat ss:Format="dd mmm yyyy h:mm AM/PM"/></Style>
+</Styles>
+<Worksheet ss:Name="Ledger"><Table>${headerRow}${bodyRows}</Table></Worksheet>
+</Workbook>`;
+                const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8' });
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
-                a.download = 'venyo-ledger-' + new Date().toISOString().slice(0, 10) + '.csv';
+                a.download = 'venyo-ledger-' + new Date().toISOString().slice(0, 10) + '.xls';
                 document.body.appendChild(a); a.click(); a.remove();
             });
 

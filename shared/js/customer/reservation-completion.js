@@ -70,6 +70,7 @@ $(document).ready(function() {
             $('#resDate').text(new Date(res.reservation_date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }));
             $('#resTime').text(res.time_slot.start_time.substring(0, 5));
             $('#resGuests').text(`${res.guests_count} people`);
+            this.renderTreatNotice(res);
             if (res.restaurant.cover_photo_url) {
                 $('#resImage').attr('src', res.restaurant.cover_photo_url);
             }
@@ -80,6 +81,24 @@ $(document).ready(function() {
             } else {
                 $('#timerWrapper').hide();
             }
+        },
+
+        // Release D5 (G102): plain notice of the treat / badge perk waiting on this visit.
+        renderTreatNotice: function(res) {
+            const $box = $('#treatNotice');
+            const hidden = ['canceled', 'cancelled', 'rejected', 'no_show'];
+            const treat = res.treat_due || null;
+            const perk = res.badge_perk || null;
+            if (!$box.length || hidden.includes(res.status) || (!treat && !perk)) {
+                $box.hide().empty();
+                return;
+            }
+            const esc = (v) => $('<div>').text(v == null ? '' : String(v)).html();
+            let html = '';
+            if (treat) html += `<div style="margin-bottom:6px;"><strong><i class="fas fa-gift" style="color:#b8860b;"></i> Treat due on this visit:</strong> ${esc(treat)}</div>`;
+            if (perk) html += `<div style="margin-bottom:6px;"><strong><i class="fas fa-trophy" style="color:#5f2265;"></i> Badge perk:</strong> ${esc(perk)}</div>`;
+            html += '<div style="font-size:13px;color:#777;">Show this to your host when you arrive.</div>';
+            $box.html(html).show();
         },
 
         prefillUserData: function() {

@@ -4,6 +4,7 @@ namespace App\Http\Resources\Customer;
 
 use App\Http\Resources\OrderResource;
 use App\Http\Resources\ReviewResource;
+use App\Services\LoyaltyService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -28,6 +29,13 @@ class CustomerReservationResource extends JsonResource
 
         $preorderTotal = $orders->sum('total');
 
+        // Release D5 (G102): the same treat and Badge-friendly perk the host sees on this booking.
+        // LoyaltyService hides them for canceled/rejected/no-show bookings and without an active subscription.
+        $restaurant = $this->relationLoaded('restaurant') ? $this->restaurant : $this->restaurant;
+        $treats = $restaurant
+            ? app(LoyaltyService::class)->treatsForBooking($restaurant, $this->resource)
+            : ['visit_number' => null, 'treat' => null, 'badge_perk' => null];
+
         return [
             'id' => $this->hashed_id,
             'reservation_date' => $this->reservation_date->format('Y-m-d'),
@@ -41,6 +49,9 @@ class CustomerReservationResource extends JsonResource
             'dietary_preferences' => $this->dietary_preferences,
             'allergies' => $this->allergies,
             'status' => $this->status,
+            'treat_due' => $treats['treat'],
+            'badge_perk' => $treats['badge_perk'],
+            'visit_number' => $treats['visit_number'],
             'review' => $this->review ? new ReviewResource($this->review) : null,
             'has_review' => $this->review()->exists(),
             'locked_until' => $this->locked_until ? $this->locked_until->toIso8601String() : null,

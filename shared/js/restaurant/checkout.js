@@ -241,7 +241,7 @@ $(document).ready(function () {
      */
     function formatCurrency(amount) {
         return parseFloat(amount || 0).toLocaleString('en-EG', {
-            minimumFractionDigits: 0,
+            minimumFractionDigits: 2,
             maximumFractionDigits: 2
         });
     }
