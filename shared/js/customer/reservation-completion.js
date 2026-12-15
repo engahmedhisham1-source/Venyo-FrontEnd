@@ -324,6 +324,26 @@ $(document).ready(function() {
             VENYO_API.post('/customer/reservations', data, true)
                 .done((response) => {
                     if (response.success) {
+                        const res = response.data || {};
+                        // Release E2: an auto-accept booking with a pending table
+                        // deposit goes straight to secure payment; the Paymob
+                        // callback confirms the booking on success.
+                        if (res.table_deposit_payable) {
+                            sessionStorage.removeItem('pending_reservation_id');
+                            VENYO_UI.showToast('Please complete the table deposit payment to confirm your booking.', 'info');
+                            VENYO_API.post(`/customer/reservations/${this.id}/table-deposit/pay`, {}, true)
+                                .done((payment) => {
+                                    if (payment.success && payment.data && payment.data.iframe_url) {
+                                        window.location.href = payment.data.iframe_url;
+                                    } else {
+                                        window.location.href = `reservation-details.html?reservation_id=${this.id}`;
+                                    }
+                                })
+                                .fail(() => {
+                                    window.location.href = `reservation-details.html?reservation_id=${this.id}`;
+                                });
+                            return;
+                        }
                         // Clear the session ID after success
                         sessionStorage.removeItem('pending_reservation_id');
                         // Set flag for toast on details page

@@ -41,6 +41,8 @@ class CustomerRestaurantResource extends JsonResource
             'opening_time' => $this->opening_time,
             'closing_time' => $this->closing_time,
             'is_reservable' => $this->is_reservable,
+            // Release E2: per-guest table deposit amount (null = off); shown in the booking widget.
+            'table_deposit_amount' => $this->table_deposit_amount !== null ? (int) $this->table_deposit_amount : null,
             'seating_options' => $this->seating_options,
             'dress_code' => $this->dress_code,
             'rating' => (float) $this->rating,

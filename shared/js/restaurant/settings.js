@@ -161,6 +161,8 @@ $(document).ready(function () {
                     }
                     $('#dress_code').val(data.dress_code || '');
                     $('#seating_options').val(data.seating_options || 'both');
+                    // Release E2: per-guest table deposit amount (empty = off/null).
+                    $('#table_deposit_amount').val(data.table_deposit_amount === null || data.table_deposit_amount === undefined ? '' : String(data.table_deposit_amount));
 
                     // Facilities - ensure they are checked
                     if (data.facilities) {
@@ -321,6 +323,8 @@ $(document).ready(function () {
                 google_maps_link: $('#google_maps_link').val(),
                 dress_code: $('#dress_code').val(),
                 seating_options: $('#seating_options').val(),
+                // Release E2: empty dropdown sends null (off); otherwise send the integer amount.
+                table_deposit_amount: $('#table_deposit_amount').val() === '' ? null : parseInt($('#table_deposit_amount').val(), 10),
                 main_chef: $('#main_chef').val(),
                 bank_name: $('#bank_name').val(),
                 account_number: $('#account_number').val(),

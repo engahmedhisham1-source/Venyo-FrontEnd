@@ -37,6 +37,8 @@ class RestaurantResource extends JsonResource
             'closing_time' => $this->closing_time,
             'is_reservable' => $this->is_reservable,
             'auto_accept' => $this->auto_accept,
+            // Release E2: per-guest table deposit amount (null = off); used by the settings UI.
+            'table_deposit_amount' => $this->table_deposit_amount !== null ? (int) $this->table_deposit_amount : null,
             'seating_options' => $this->seating_options,
             'dress_code' => $this->dress_code,
             'rating' => (float) $this->rating,

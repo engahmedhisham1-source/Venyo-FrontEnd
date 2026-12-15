@@ -126,6 +126,20 @@ $(document).ready(function () {
                             ${capacityOptions(slot)}
                         </select>
                     </label>
+                    <div class="slot-deposit-toggle" style="display:flex; align-items:center; gap:8px;">
+                        <label class="toggle-switch" style="margin:0;">
+                            <input type="checkbox" class="slot-deposit-recurring" data-id="${slot.id}" ${slot.slot_table_deposit_required ? 'checked' : ''}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span style="font-size:11px; color:#8a7d8f;">Table Deposit (every day)</span>
+                    </div>
+                    <div class="slot-deposit-toggle" style="display:flex; align-items:center; gap:8px;">
+                        <label class="toggle-switch" style="margin:0;">
+                            <input type="checkbox" class="slot-deposit-date" data-id="${slot.id}" ${slot.table_deposit_required ? 'checked' : ''}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span style="font-size:11px; color:#8a7d8f;">Table Deposit (this date only)</span>
+                    </div>
                 </div>
 
                 <div class="slot-footer-actions" style="justify-content:flex-end;">
@@ -237,6 +251,28 @@ $(document).ready(function () {
                 })
                 .fail(function (xhr) {
                     VENYO_UI.showToast((xhr.responseJSON && xhr.responseJSON.message) || 'Failed to save', 'danger');
+                    loadSlots();
+                });
+        });
+
+        // Release E2: table deposit required — every day (slot default, no date)
+        // and for the selected date only (per-date exception override).
+        $(document).on('change', '.slot-deposit-recurring, .slot-deposit-date', function () {
+            const slotId = $(this).data('id');
+            const required = $(this).is(':checked');
+            const perDate = $(this).hasClass('slot-deposit-date');
+            const payload = { slot_id: slotId, table_deposit_required: required };
+            if (perDate) payload.date = selectedDate;
+
+            VENYO_API.post('/restaurant/slots/table-deposit-required', payload, true)
+                .done(function () {
+                    VENYO_UI.showToast(perDate
+                        ? ('Table deposit ' + (required ? 'required' : 'not required') + ' on ' + selectedDate)
+                        : ('Table deposit ' + (required ? 'required every day for this slot' : 'not required any more for this slot')), 'success');
+                    loadSlots();
+                })
+                .fail(function (xhr) {
+                    VENYO_UI.showToast((xhr.responseJSON && xhr.responseJSON.message) || 'Failed to update the table deposit setting', 'danger');
                     loadSlots();
                 });
         });

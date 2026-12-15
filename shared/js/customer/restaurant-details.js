@@ -2,6 +2,9 @@ const VENYO_RESTAURANT_DETAILS = {
     slug: null,
     restaurant: null,
     selectedSlotId: null,
+    // Release E2: the slot object the diner picked, so the deposit notice can
+    // use its effective table_deposit_required flag for the chosen date.
+    selectedSlot: null,
     heroSwiper: null,
     dishesSwiper: null,
     lightboxSwiper: null,
@@ -122,6 +125,11 @@ const VENYO_RESTAURANT_DETAILS = {
 
         $('#reserveBtn').on('click', () => {
             this.handleReservation();
+        });
+
+        // Release E2: the deposit total depends on the party size.
+        $('#partySize').on('change', () => {
+            this.updateTableDepositNotice();
         });
 
         // Smooth scroll for jump nav (in-page anchors only — "Menu" now
@@ -598,6 +606,8 @@ const VENYO_RESTAURANT_DETAILS = {
         if (!this.restaurant?.is_reservable) return;
 
         this.selectedSlotId = null;
+        this.selectedSlot = null;
+        this.updateTableDepositNotice();
         $('#reserveBtn').prop('disabled', true);
         
         const date = $('#reservationDate').val();
@@ -627,7 +637,7 @@ const VENYO_RESTAURANT_DETAILS = {
             `);
             
             if (slot.is_available) {
-                btn.on('click', () => { this.selectSlot(slot.id, btn); this.showOfferMatch(slot.raw_time); });
+                btn.on('click', () => { this.selectSlot(slot, btn); this.showOfferMatch(slot.raw_time); });
             }
             container.append(btn);
         });
@@ -640,11 +650,36 @@ const VENYO_RESTAURANT_DETAILS = {
         });
     },
 
-    selectSlot: function(id, btn) {
-        this.selectedSlotId = id;
+    selectSlot: function(slot, btn) {
+        this.selectedSlotId = slot.id;
+        this.selectedSlot = slot;
         $('#slotsGrid .btn').removeClass('btn-primary text-white').addClass('btn-outline-primary');
         $(btn).removeClass('btn-outline-primary').addClass('btn-primary text-white');
         $('#reserveBtn').prop('disabled', false);
+        this.updateTableDepositNotice();
+    },
+
+    // Release E2: table-deposit notice in the booking widget. Shown when the
+    // picked slot/date effectively requires a deposit (per-date exception
+    // overrides the slot default) and the restaurant set a per-guest amount.
+    // VIP diners (5+ completed visits) see the waiver instead of a charge.
+    updateTableDepositNotice: function() {
+        const $notice = $('#tableDepositNotice');
+        if (!$notice.length) return;
+        const perGuest = parseInt((this.restaurant || {}).table_deposit_amount, 10) || 0;
+        const slot = this.selectedSlot;
+        if (!slot || !slot.table_deposit_required || perGuest <= 0) {
+            $notice.hide().empty();
+            return;
+        }
+        if (slot.table_deposit_waived_vip) {
+            $notice.html('<i class="fas fa-crown me-1"></i> Table deposit waived - VIP perk');
+            $notice.show();
+            return;
+        }
+        const guests = parseInt($('#partySize').val(), 10) || 1;
+        $notice.html(`<i class="fas fa-wallet me-1"></i> Table deposit required: EGP ${perGuest} per guest x ${guests} = EGP ${perGuest * guests}`);
+        $notice.show();
     },
 
     handleReservation: function() {

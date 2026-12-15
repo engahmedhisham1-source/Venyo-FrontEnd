@@ -97,6 +97,12 @@ class ReservationService
         $restaurant = \App\Models\Restaurant::find($restaurantId);
         $capacity = $restaurant ? $restaurant->slotCapacity() : TimeSlot::MAX_BOOKINGS_PER_DAY;
 
+        // Release E2: a VIP diner (5+ completed visits at this restaurant) skips the table deposit.
+        $dinerIsVip = false;
+        if ($restaurant && $userId) {
+            $dinerIsVip = app(CrmService::class)->visitsOfUser($restaurant, $userId) >= CrmService::VIP_AT;
+        }
+
         // Hide slots later than one hour before closing (B4). Applies to existing
         // slots too, without waiting for the restaurant to regenerate.
         if ($restaurant) {
@@ -119,6 +125,10 @@ class ReservationService
                 'max_bookings' => $this->capacityOf($slot),
                 // Release B: kept for Regular and VIP diners of this restaurant on this date
                 'members_only' => $this->accessOf($slot, $date) === 'regulars',
+                // Release E2: effective table-deposit requirement for this date
+                // (per-date exception overrides the slot default), for the booking UI.
+                'table_deposit_required' => (bool) TableDepositService::getEffectiveTableDepositRequired($slot->id, $date, $restaurantId),
+                'table_deposit_waived_vip' => $dinerIsVip,
             ];
         }
 
