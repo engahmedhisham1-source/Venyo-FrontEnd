@@ -139,8 +139,17 @@ const VENYO_PROFILE = {
         $(document).on('click', '#birthdayReminderBtn', function () {
             const $f = $('#birthMonth');
             if (!$f.length) return;
-            $('html, body').animate({ scrollTop: $f.offset().top - 140 }, 300);
-            $f.trigger('focus');
+            const top = $f.offset().top - 140;
+            const el = $f[0];
+            // One smooth scroll only; preventScroll stops focus() from scrolling a second time.
+            if ('scrollBehavior' in document.documentElement.style) {
+                window.scrollTo({ top: top, behavior: 'smooth' });
+            } else {
+                $('html, body').stop().animate({ scrollTop: top }, 300);
+            }
+            if (el && el.focus) {
+                try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+            }
         });
     },
 

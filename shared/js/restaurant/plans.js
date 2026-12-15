@@ -10,6 +10,7 @@
  */
 $(document).ready(function () {
     const $plansContainer = $('#plans-grid');
+    const money = (v) => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     // Clear any stale storage on page load
     clearPaymentStorage();
@@ -150,10 +151,10 @@ $(document).ready(function () {
                         <div class="card-top">
                             <h4>${plan.name_en}</h4>
                             <div class="price-tag">
-                                <span class="amount">${plan.price}</span>
+                                <span class="amount">${money(plan.price)}</span>
                                 <span class="period">/ ${plan.duration_days} Days</span>
                             </div>
-                            ${(plan.list_price && plan.list_price > plan.price) ? `<div class="plan-discount-note" style="font-size:13px;color:#5f2265;margin-top:4px;"><s style="opacity:.6;">${plan.list_price} EGP</s> ${[plan.plan_discount_percent > 0 ? plan.plan_discount_percent + '% off this plan' : '', plan.branch_discount_percent > 0 ? plan.branch_discount_percent + '% branch discount' : ''].filter(Boolean).join(' + ')}</div>` : ''}
+                            ${(plan.list_price && plan.list_price > plan.price) ? `<div class="plan-discount-note" style="font-size:13px;color:#5f2265;margin-top:4px;"><s style="opacity:.6;">${money(plan.list_price)} EGP</s> ${[plan.plan_discount_percent > 0 ? plan.plan_discount_percent + '% off this plan' : '', plan.branch_discount_percent > 0 ? plan.branch_discount_percent + '% branch discount' : ''].filter(Boolean).join(' + ')}</div>` : ''}
                         </div>
                         <ul class="features-list">
                             ${featuresList}

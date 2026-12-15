@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\Validator;
  * from the Paymob Pay-in account to the Payouts account (B182).
  *
  * Where a restaurant's share is ("transfer"):
- *   owed       the booking is done (Completed or No-show) and the share waits for the next payout day
+ *   owed       the booking date & time (Africa/Cairo) has passed, it is Completed or No-show, and the
+ *              share waits for the next payout day
  *   scheduled  in the closed list of the coming payout day
  *   failed     the payout failed or was not sent (Venyo still owes it)
  *   coming     the booking has not happened yet (owed once it is Completed or a No-show)
@@ -236,6 +237,12 @@ class LedgerController extends BaseController
 
         $status = $o->reservation?->status;
         if (in_array($status, WeeklyPayoutService::PAYABLE_STATUSES, true)) {
+            // Release D5 (G101a): wait until the booking date and time in Cairo has passed,
+            // the same rule the weekly payout uses before it pays a Completed / No-show booking.
+            $bookingMoment = app(WeeklyPayoutService::class)->bookingMoment($o);
+            if ($bookingMoment && $bookingMoment->greaterThan(\Carbon\Carbon::now(WeeklyPayoutService::TZ))) {
+                return ['coming', null];
+            }
             return ['owed', null];
         }
         if (in_array($status, ['canceled', 'cancelled', 'rejected'], true)) {

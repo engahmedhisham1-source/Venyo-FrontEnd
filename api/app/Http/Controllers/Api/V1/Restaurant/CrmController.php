@@ -114,13 +114,13 @@ class CrmController extends BaseController
     /*  Guest profile (Screen 2)                                           */
     /* ------------------------------------------------------------------ */
 
-    public function show(Request $request, string $id): JsonResponse
+    public function show(Request $request, string $id, string $message = 'Operation successful', bool $reconcile = true): JsonResponse
     {
         $restaurant = $request->user()->restaurant;
         if (!$restaurant) {
             return $this->error('Restaurant profile not found', 404);
         }
-        $row = $this->findGuestRow($restaurant, $id);
+        $row = $this->findGuestRow($restaurant, $id, $reconcile);
         if (!$row) {
             return $this->error('Guest not found', 404);
         }
@@ -192,7 +192,7 @@ class CrmController extends BaseController
             'allergies_and_dietary' => $dietary,
             'visits'             => $visits,
             'notes'              => $notes,
-        ]);
+        ], $message);
     }
 
     /** The manager types the Total Spent he wants; we store the difference as an adjustment. */
@@ -229,7 +229,23 @@ class CrmController extends BaseController
     public function updateVisits(Request $request, string $id): JsonResponse
     {
         $restaurant = $request->user()->restaurant;
-        $row = $restaurant ? $this->findGuestRow($restaurant, $id) : null;
+        $dbId = is_numeric($id) ? (int) $id : RestaurantGuest::decodeId($id);
+        $raw = ($restaurant && $dbId)
+            ? RestaurantGuest::where('restaurant_id', $restaurant->id)->where('id', $dbId)->first()
+            : null;
+        $rawEmail = strtolower(trim((string) ($raw->email ?? '')));
+        $isUnlinkedDuplicate = $raw && empty($raw->user_id) && $rawEmail !== ''
+            && RestaurantGuest::where('restaurant_id', $restaurant->id)
+                ->whereNotNull('user_id')->where('id', '!=', $raw->id)
+                ->where(function ($q) use ($rawEmail) {
+                    $q->whereRaw('LOWER(email) = ?', [$rawEmail])
+                        ->orWhereHas('user', fn($u) => $u->whereRaw('LOWER(email) = ?', [$rawEmail]));
+                })->exists();
+        // Release D5 (G98b): keep an unlinked duplicate row visible to the manager's edit instead of
+        // letting reconcile hide it, so the safety below can protect the diner's earned status.
+        $row = $raw ? ($isUnlinkedDuplicate
+            ? $this->crm->guestQuery($restaurant)->where('g.id', $raw->id)->first()
+            : $this->findGuestRow($restaurant, $id)) : null;
         if (!$row) {
             return $this->error('Guest not found', 404);
         }
@@ -249,6 +265,44 @@ class CrmController extends BaseController
 
         $old = (int) $row->prior_visits;
         $new = $wanted - $throughVenyo;
+
+        // Release D5 (G98b): when the same diner has both a linked account row and an unlinked imported
+        // row with the same email at this restaurant, lowering the unlinked row must not lower his higher
+        // earned visits (his status label, deposit tier and host badge all come from visitsOfUser).
+        if (empty($row->user_id)) {
+            $email = strtolower(trim((string) ($row->email ?? '')));
+            if ($email !== '') {
+                $linked = RestaurantGuest::where('restaurant_id', $restaurant->id)
+                    ->whereNotNull('user_id')
+                    ->where('id', '!=', $row->id)
+                    ->where(function ($q) use ($email) {
+                        $q->whereRaw('LOWER(email) = ?', [$email])
+                            ->orWhereHas('user', fn($u) => $u->whereRaw('LOWER(email) = ?', [$email]));
+                    })
+                    ->first();
+
+                if ($linked) {
+                    $linkedUserId = (int) $linked->user_id;
+                    $oldEffective = $this->crm->visitsOfUser($restaurant, $linkedUserId);
+                    $venyoCompleted = (int) Reservation::where('restaurant_id', $restaurant->id)
+                        ->where('user_id', $linkedUserId)
+                        ->where('status', 'completed')
+                        ->count();
+                    $otherMaxPrior = (int) RestaurantGuest::where('restaurant_id', $restaurant->id)
+                        ->where('id', '!=', $row->id)
+                        ->where(function ($q) use ($linkedUserId, $email) {
+                            $q->where('user_id', $linkedUserId)
+                                ->orWhere(fn($w) => $w->whereNull('user_id')->whereRaw('LOWER(email) = ?', [$email]));
+                        })
+                        ->max('prior_visits');
+                    $newEffective = max($new, $otherMaxPrior) + $venyoCompleted;
+                    if ($newEffective < $oldEffective) {
+                        $new = max($new, $oldEffective - $venyoCompleted);
+                    }
+                }
+            }
+        }
+
         RestaurantGuest::where('id', $row->id)->update(['prior_visits' => $new]);
 
         \Illuminate\Support\Facades\Log::info('CRM_GUEST_VISITS_CHANGED', [
@@ -259,7 +313,7 @@ class CrmController extends BaseController
             'by_user_id' => $request->user()->id,
         ]);
 
-        return $this->show($request, $id);
+        return $this->show($request, $id, 'Visits updated', !$isUnlinkedDuplicate);
     }
 
     public function addNote(Request $request, string $id): JsonResponse
@@ -720,13 +774,15 @@ class CrmController extends BaseController
         return SavedAudience::where('restaurant_id', $restaurantId)->where('id', $dbId)->first();
     }
 
-    protected function findGuestRow($restaurant, string $id): ?object
+    protected function findGuestRow($restaurant, string $id, bool $reconcile = true): ?object
     {
         $dbId = is_numeric($id) ? (int) $id : RestaurantGuest::decodeId($id);
         if (!$dbId) {
             return null;
         }
-        $this->crm->reconcile($restaurant);
+        if ($reconcile) {
+            $this->crm->reconcile($restaurant);
+        }
 
         return $this->crm->guestQuery($restaurant)->where('g.id', $dbId)->first();
     }

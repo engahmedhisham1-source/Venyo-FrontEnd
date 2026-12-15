@@ -232,7 +232,9 @@ jQuery(function($) {
             venyo.menuHover();
             var s = skrollr.init({forceHeight: false});
         }
-        new WOW().init();
+        if (typeof WOW !== 'undefined') {
+            new WOW().init();
+        }
 
         // Close loader and active Nicescroll
         if ( $('#loader').length && $('#loader').data('manual') !== true ) {

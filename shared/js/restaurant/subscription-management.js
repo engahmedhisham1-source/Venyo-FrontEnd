@@ -5,6 +5,7 @@ $(document).ready(function () {
     let hasPendingOrUnpaid = false;
     let unpaidInvoice = null;
     let currentActivePlan = null; // Store current plan for renewal matching
+    const money = (v) => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     // Initialize - check pending state first, then load data
     initSidebarToggle();
@@ -70,7 +71,7 @@ $(document).ready(function () {
         
         // Build invoice info string if available
         const invoiceInfo = pendingInvoice 
-            ? `<strong>${pendingInvoice.invoice_number}</strong> (${parseFloat(pendingInvoice.amount).toLocaleString()} EGP)` 
+            ? `<strong>${pendingInvoice.invoice_number}</strong> (${money(pendingInvoice.amount)} EGP)` 
             : '';
         
         $('#current-plan').append(`
@@ -243,7 +244,7 @@ $(document).ready(function () {
             <div class="plan-meta">
                 <div class="meta-item">
                     <span class="meta-label">Total Investment</span>
-                    <span class="meta-value">${(subscription.amount_paid !== undefined && subscription.amount_paid !== null) ? subscription.amount_paid : ((subscription.invoices && subscription.invoices.length) ? subscription.invoices[subscription.invoices.length - 1].amount : plan.price)} EGP / ${plan.duration_days || '-'} Days</span>
+                    <span class="meta-value">${money((subscription.amount_paid !== undefined && subscription.amount_paid !== null) ? subscription.amount_paid : ((subscription.invoices && subscription.invoices.length) ? subscription.invoices[subscription.invoices.length - 1].amount : plan.price))} EGP / ${plan.duration_days || '-'} Days</span>
                 </div>
                 <div class="meta-item">
                     <span class="meta-label">Activated On</span>
@@ -382,10 +383,10 @@ $(document).ready(function () {
                     <div class="card-top">
                         <h4>${plan.name_en || plan.name}</h4>
                         <div class="price-tag">
-                            <span class="amount">${plan.price} EGP</span>
+                            <span class="amount">${money(plan.price)} EGP</span>
                             <span class="period">/ ${durationText}</span>
                         </div>
-                        ${(plan.list_price && plan.list_price > plan.price) ? `<div class="plan-discount-note" style="font-size:13px;color:#5f2265;margin-top:4px;"><s style="opacity:.6;">${plan.list_price} EGP</s> ${[plan.plan_discount_percent > 0 ? plan.plan_discount_percent + '% off this plan' : '', plan.branch_discount_percent > 0 ? plan.branch_discount_percent + '% branch discount' : ''].filter(Boolean).join(' + ')}</div>` : ''}
+                        ${(plan.list_price && plan.list_price > plan.price) ? `<div class="plan-discount-note" style="font-size:13px;color:#5f2265;margin-top:4px;"><s style="opacity:.6;">${money(plan.list_price)} EGP</s> ${[plan.plan_discount_percent > 0 ? plan.plan_discount_percent + '% off this plan' : '', plan.branch_discount_percent > 0 ? plan.branch_discount_percent + '% branch discount' : ''].filter(Boolean).join(' + ')}</div>` : ''}
                     </div>
                     <ul class="features-list">
                         ${featuresList || '<li><i class="fa fa-check-circle"></i> Standard business features</li>'}
@@ -487,7 +488,7 @@ $(document).ready(function () {
             $tbody.append(`
                 <tr>
                     <td><strong>${inv.invoice_number || '#' + inv.id}</strong></td>
-                    <td>${inv.amount} EGP</td>
+                    <td>${money(inv.amount)} EGP</td>
                     <td>${date}</td>
                     <td><span class="status-badge ${inv.status}">${inv.status}</span></td>
                 </tr>
@@ -554,7 +555,7 @@ $(document).ready(function () {
 
         Swal.fire({
             title: `Subscribe to ${plan.name_en || plan.name}?`,
-            text: `You will be charged ${plan.price} EGP for ${durationText}.`,
+            text: `You will be charged ${money(plan.price)} EGP for ${durationText}.`,
             icon: 'question',
             showCancelButton: true,
             confirmButtonColor: '#5f2265',
