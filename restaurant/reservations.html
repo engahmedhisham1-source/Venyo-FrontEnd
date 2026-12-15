@@ -129,6 +129,10 @@
                     <label>Date</label>
                     <input type="date" id="filter-date" class="filter-input">
                 </div>
+                <button class="btn-filter closing-filter-toggle" id="open-bookings-toggle" type="button"
+                    aria-pressed="false">
+                    <i class="fa fa-flag-checkered"></i> Open bookings
+                </button>
                 <button class="btn-filter" id="btn-apply-filters">
                     <i class="fa fa-filter"></i> Apply
                 </button>
@@ -155,7 +159,7 @@
                         </thead>
                         <tbody id="reservations-table-body">
                             <tr>
-                                <td colspan="7" class="loading-skeleton">Loading reservations...</td>
+                                <td colspan="8" class="loading-skeleton">Loading reservations...</td>
                             </tr>
                         </tbody>
                     </table>

@@ -19,6 +19,7 @@ $(document).ready(function () {
             .done(function (response) {
                 if (response.success) {
                     renderStats(response.data.overview);
+                    renderOpenBookingsCount(response.data.open_bookings_count);
                     renderTrendChart(response.data.daily_trends);
                     renderStatusChart(response.data.status_distribution);
                     renderVisitChart(response.data.visit_trends || []);
@@ -40,6 +41,12 @@ $(document).ready(function () {
         $('#stat-today-guests').text(overview.today_guests || 0);
         const rating = parseFloat(overview.avg_rating);
         $('#stat-rating').text(!isNaN(rating) && rating > 0 ? rating.toFixed(1) : '--');
+    }
+
+    function renderOpenBookingsCount(count) {
+        const openBookings = Number(count) || 0;
+        $('#stat-open-bookings').text(openBookings);
+        $('#open-bookings-card').toggleClass('has-open-bookings', openBookings > 0);
     }
 
     /**

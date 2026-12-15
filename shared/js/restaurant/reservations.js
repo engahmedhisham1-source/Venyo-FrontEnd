@@ -12,9 +12,14 @@ $(document).ready(function () {
     // Release 3: a link such as reservations.html?status=accepted (from the 12 AM report)
     // opens the list already filtered.
     const initialStatus = new URLSearchParams(window.location.search).get('status');
+    const initialOpenOnly = new URLSearchParams(window.location.search).get('open_only') === '1';
     if (initialStatus && /^[a-z_]+$/.test(initialStatus)) {
         currentFilters = { status: initialStatus };
         $('#filter-status').val(initialStatus);
+    }
+    if (initialOpenOnly) {
+        currentFilters = { open_only: true };
+        $('#open-bookings-toggle').addClass('active').attr('aria-pressed', 'true');
     }
 
     /**
@@ -47,7 +52,12 @@ $(document).ready(function () {
         VENYO_API.get('/restaurant/reservations', params, true)
             .done(function (response) {
                 if (response.success) {
-                    renderReservations(response.data.data || response.data);
+                    const reservations = response.data.data || response.data;
+                    if (currentFilters.open_only && !reservations.length && currentPage > 1) {
+                        loadReservations(currentPage - 1);
+                        return;
+                    }
+                    renderReservations(reservations);
                     VENYO_UI.renderPagination(response, '#pagination-container', (p) => loadReservations(p));
                 }
             })
@@ -89,6 +99,7 @@ $(document).ready(function () {
                         <div class="guest-info">
                             <span class="guest-name">${res.user?.name || 'Guest'}${res.badge ? ` <span title="${res.badge === 'vip' ? 'VIP: 5 or more visits' : 'Regular: 3 or 4 visits'} at your restaurant" style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:linear-gradient(135deg,#f6e08a,#d4af37);color:#4a3500;vertical-align:middle;"><i class="fa fa-star"></i> ${res.badge === 'vip' ? 'VIP' : 'Regular'}</span>` : ''}${venyoBadgeChip(res.venyo_badge)}${treatChip(res)}</span>
                             <span class="guest-email">${res.user?.phone || ''}</span>
+                            ${dinerReliabilityInfo(res.diner_reliability)}
                             ${res.campaign ? `<span title="${escHtml(res.campaign.campaign || '')} (${escHtml(res.campaign.period || '')}). Give this offer only when this tag shows." style="display:inline-block;margin-top:4px;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(95,34,101,.1);color:#5f2265;"><i class="fa fa-tag"></i> Offer: ${escHtml(res.campaign.offer || '')}</span>` : ''}
                         </div>
                     </td>
@@ -129,6 +140,26 @@ $(document).ready(function () {
      */
     function renderActions(res) {
         const actions = [];
+
+        if (currentFilters.open_only && res.status === 'accepted') {
+            return `
+                <div class="closing-actions">
+                    <button type="button" class="closing-action-btn complete" data-action="completed" data-id="${res.id}">Completed</button>
+                    <button type="button" class="closing-action-btn cancel" data-action="canceled" data-id="${res.id}">Guest cancelled</button>
+                    <button type="button" class="closing-action-btn noshow" data-action="no_show" data-id="${res.id}">No-show</button>
+                </div>
+            `;
+        }
+
+        if (res.status === 'completed' && isWithinCorrectionWindow(res)) {
+            return `
+                <div class="correction-actions">
+                    <span class="correction-window">Auto-completed · correct within 7 days</span>
+                    <button type="button" class="btn-filter mini correction-action-btn" data-action="canceled" data-id="${res.id}">Correct: Guest cancelled</button>
+                    <button type="button" class="btn-filter mini correction-action-btn" data-action="no_show" data-id="${res.id}">Correct: No-show</button>
+                </div>
+            `;
+        }
         
         if (res.status === 'pending') {
             actions.push(`<button class="action-btn accept" data-action="accepted" data-id="${res.id}" title="Accept"><i class="fa fa-check"></i></button>`);
@@ -154,6 +185,23 @@ $(document).ready(function () {
         return actions.join('');
     }
 
+    function dinerReliabilityInfo(reliability) {
+        if (!reliability) return '';
+        const completed = Number(reliability.completed_count) || 0;
+        const canceled = Number(reliability.diner_canceled_count) || 0;
+        const noShow = Number(reliability.no_show_count) || 0;
+        const percentage = reliability.show_percentage && reliability.reliability_percent !== null
+            ? ` · ${Number(reliability.reliability_percent)}% reliable`
+            : '';
+        return `<span class="diner-reliability">Venyo reliability${percentage} · ${completed} completed, ${canceled} guest-cancelled, ${noShow} no-show</span>`;
+    }
+
+    function isWithinCorrectionWindow(res) {
+        if (!res.auto_completed_at || !res.correction_deadline) return false;
+        const deadline = new Date(res.correction_deadline).getTime();
+        return !isNaN(deadline) && Date.now() <= deadline;
+    }
+
     /**
      * Render pagination controls
      */
@@ -168,6 +216,7 @@ $(document).ready(function () {
         $('#btn-apply-filters').on('click', function () {
             const $btn = $(this);
             VENYO_UI.setLoading($btn, true);
+            $('#open-bookings-toggle').removeClass('active').attr('aria-pressed', 'false');
             
             currentFilters = {
                 status: $('#filter-status').val(),
@@ -184,7 +233,17 @@ $(document).ready(function () {
             
             $('#filter-status').val('');
             $('#filter-date').val('');
+            $('#open-bookings-toggle').removeClass('active').attr('aria-pressed', 'false');
             currentFilters = {};
+            loadReservations(1);
+        });
+
+        $('#open-bookings-toggle').on('click', function () {
+            const opening = !currentFilters.open_only;
+            $('#filter-status').val('');
+            $('#filter-date').val('');
+            $(this).toggleClass('active', opening).attr('aria-pressed', String(opening));
+            currentFilters = opening ? { open_only: true } : {};
             loadReservations(1);
         });
     }
@@ -192,7 +251,7 @@ $(document).ready(function () {
     /**
      * Handle status update actions
      */
-    $(document).on('click', '.action-btn, .close-res-btn', function () {
+    $(document).on('click', '.action-btn, .close-res-btn:not(.correction-action-btn)', function () {
         const $btn = $(this);
         const id = $btn.data('id');
         const action = $btn.data('action');
@@ -222,6 +281,65 @@ $(document).ready(function () {
             }
         });
     });
+
+    $(document).on('click', '.closing-action-btn', function () {
+        const $btn = $(this);
+        if ($btn.prop('disabled')) return;
+        updateClosingReservationStatus($btn.data('id'), $btn.data('action'), $btn);
+    });
+
+    $(document).on('click', '.correction-action-btn', function () {
+        const $btn = $(this);
+        const action = $btn.data('action');
+        const description = action === 'canceled' ? 'Guest cancelled' : 'No-show';
+        Swal.fire({
+            title: `Correct auto-completed booking to ${description.toLowerCase()}?`,
+            text: 'This correction is allowed only within the 7-day window.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#5f2265',
+            confirmButtonText: 'Apply correction',
+            customClass: { popup: 'venyo-premium-modal' }
+        }).then(result => {
+            if (result.isConfirmed) {
+                VENYO_UI.setLoading($btn, true);
+                updateReservationStatus($btn.data('id'), action, $btn);
+            }
+        });
+    });
+
+    function updateClosingReservationStatus(id, status, $btn) {
+        const $row = $btn.closest('tr');
+        $btn.prop('disabled', true);
+        $row.addClass('closing-row-updating');
+        VENYO_API.put(`/restaurant/reservations/${id}/status`, { status: status }, true)
+            .done(function (response) {
+                if (!response.success) {
+                    $row.removeClass('closing-row-updating');
+                    $btn.prop('disabled', false);
+                    VENYO_UI.showToast(response.message || 'Failed to close reservation', 'danger');
+                    return;
+                }
+                VENYO_UI.showToast(`Reservation marked as ${String(status).replace('_', ' ')}`, 'success');
+                $row.removeClass('closing-row-updating').addClass('closing-row-complete');
+                window.setTimeout(function () {
+                    $row.remove();
+                    const $next = $('#reservations-table-body tr[data-id]').first();
+                    if ($next.length) {
+                        $next.attr('tabindex', '-1').trigger('focus');
+                        $next[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    } else {
+                        loadReservations(currentPage);
+                    }
+                }, 220);
+            })
+            .fail(function (xhr) {
+                $row.removeClass('closing-row-updating');
+                $btn.prop('disabled', false);
+                const msg = xhr.responseJSON?.message || 'Failed to update reservation';
+                VENYO_UI.showToast(msg, 'danger');
+            });
+    }
 
     /**
      * API call to update reservation status
@@ -554,6 +672,8 @@ $(document).ready(function () {
                     ${res.treat_due ? `<div class="info-row"><span class="label">Treat due:</span><span class="value"><strong style="color:#1c7c3a;"><i class="fa fa-gift"></i> ${escHtml(res.treat_due)}</strong></span></div>` : ''}
                     ${res.badge_perk ? `<div class="info-row"><span class="label">Badge perk:</span><span class="value"><strong style="color:#5f2265;"><i class="fa fa-trophy"></i> ${escHtml(res.badge_perk)}</strong></span></div>` : ''}
                     ${res.venyo_badge ? `<div class="info-row"><span class="label">Venyo badge:</span><span class="value">${venyoBadgeChip(res.venyo_badge)} <span style="color:#666;font-size:12px;">(completed Venyo bookings at any restaurant, last 12 months)</span></span></div>` : ''}
+                    ${res.diner_reliability ? `<div class="info-row"><span class="label">Diner reliability:</span><span class="value">${dinerReliabilityInfo(res.diner_reliability)}</span></div>` : ''}
+                    ${res.auto_completed_at ? `<div class="info-row"><span class="label">Auto-completed:</span><span class="value">${new Date(res.auto_completed_at).toLocaleString()}${res.correction_deadline ? ` · correction deadline ${new Date(res.correction_deadline).toLocaleString()}` : ''}</span></div>` : ''}
                     ${res.campaign ? `<div class="info-row"><span class="label">Campaign offer:</span><span class="value"><strong style="color:#5f2265;"><i class="fa fa-tag"></i> ${escHtml(res.campaign.offer || '')}</strong><br><small>Campaign: ${escHtml(res.campaign.campaign || '')} &middot; ${escHtml(res.campaign.period || '')}<br>${(res.campaign.terms || []).map(escHtml).join(' &middot; ')}</small></span></div>` : ''}
                     <div class="info-row">
                         <span class="label">Status:</span>
@@ -586,6 +706,16 @@ $(document).ready(function () {
                         <button type="button" class="close-res-btn noshow" data-action="no_show" data-id="${res.id}"><i class="fa fa-user-times"></i> No-show</button>
                         ${!isPastReservationTime(res, GUEST_CANCEL_AFTER_MINUTES) ? `<span style="color:#666;align-self:center;">"Guest cancelled" appears 1.5 hours after the reservation time.</span>` : ''}
                         ${isPastReservationTime(res, GUEST_CANCEL_AFTER_MINUTES) ? `<button type="button" class="close-res-btn cancel" data-action="canceled" data-id="${res.id}"><i class="fa fa-ban"></i> Guest cancelled</button>` : ''}
+                    </div>
+                </div>` : ''}
+
+                ${res.status === 'completed' && isWithinCorrectionWindow(res) ? `
+                <div class="details-section full-width">
+                    <h4><i class="fa fa-clock-o"></i> 7-day auto-complete correction</h4>
+                    <p style="margin-bottom:12px;color:#666;">This booking was auto-completed. Correct its status before ${new Date(res.correction_deadline).toLocaleString()}.</p>
+                    <div class="close-res-actions">
+                        <button type="button" class="correction-action-btn close-res-btn cancel" data-action="canceled" data-id="${res.id}"><i class="fa fa-ban"></i> Guest cancelled</button>
+                        <button type="button" class="correction-action-btn close-res-btn noshow" data-action="no_show" data-id="${res.id}"><i class="fa fa-user-times"></i> No-show</button>
                     </div>
                 </div>` : ''}
 

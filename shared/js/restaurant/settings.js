@@ -127,6 +127,12 @@ $(document).ready(function () {
                     $('#bank_name').val(data.bank_name || '');
                     $('#account_number').val(data.account_number || '');
                     $('#iban').val(data.iban || '');
+                    $('#ops_director_name').val(data.ops_director_name || '');
+                    $('#ops_director_phone').val(data.ops_director_phone || '');
+                    $('#ops_director_consent').prop('checked', !!data.ops_director_consent);
+                    if (data.ops_director_consent_text) {
+                        $('#ops-director-consent-copy').text(data.ops_director_consent_text);
+                    }
 
                     // Selects - Use trigger with extra param to set sub-area value
                     if (data.area_id) {
@@ -258,6 +264,36 @@ $(document).ready(function () {
     }
 
     function initFormHandlers() {
+        $('#ops-director-form').on('submit', function (e) {
+            e.preventDefault();
+
+            const phone = $('#ops_director_phone').val().trim();
+            const consent = $('#ops_director_consent').is(':checked');
+            if (phone && !consent) {
+                VENYO_UI.showToast('Consent is required when an Operations Director phone number is provided', 'warning');
+                return;
+            }
+
+            const $btn = $(this).find('button[type="submit"]');
+            VENYO_UI.setLoading($btn, true);
+            VENYO_API.put('/restaurant/profile', {
+                name_en: $('#name_en').val(),
+                name_ar: $('#name_ar').val(),
+                address: $('#address').val(),
+                ops_director_name: $('#ops_director_name').val().trim(),
+                ops_director_phone: phone,
+                ops_director_consent: consent,
+                ops_director_consent_text: consent ? $('#ops-director-consent-copy').text().trim() : null
+            }, true)
+                .done(() => VENYO_UI.showToast('Operations Director settings saved', 'success'))
+                .fail(xhr => {
+                    const message = xhr.responseJSON?.message || 'Failed to save Operations Director settings';
+                    const errors = xhr.responseJSON?.errors;
+                    VENYO_UI.showToast(errors ? `${message}: ${Object.values(errors).flat().join(' ')}` : message, 'danger');
+                })
+                .always(() => VENYO_UI.setLoading($btn, false));
+        });
+
         // Main Form (Combines Basic Info + Type + Cuisine + Facilities)
         $('#restaurant-form').on('submit', function (e) {
             e.preventDefault();

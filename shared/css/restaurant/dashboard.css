@@ -731,6 +731,34 @@
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
 }
 
+.open-bookings-card {
+    color: inherit;
+    text-decoration: none;
+}
+
+.open-bookings-card:hover,
+.open-bookings-card:focus {
+    color: inherit;
+    text-decoration: none;
+}
+
+.open-bookings-card .stat-icon {
+    background: linear-gradient(135deg, #8b4a91, #5f2265);
+}
+
+.open-bookings-card.has-open-bookings {
+    border: 2px solid #dc3545;
+}
+
+.open-bookings-card.has-open-bookings .stat-icon {
+    background: linear-gradient(135deg, #f06a75, #dc3545);
+}
+
+.open-bookings-card.has-open-bookings .stat-value,
+.open-bookings-card.has-open-bookings .stat-label {
+    color: #dc3545;
+}
+
 .stat-icon {
     width: 60px;
     height: 60px;
@@ -1225,6 +1253,90 @@
 .action-btn.cancel:hover { background: #f0ad4e; color: white; }
 .action-btn.noshow { background: rgba(220, 53, 69, 0.1); color: #dc3545; }
 .action-btn.noshow:hover { background: #dc3545; color: white; }
+
+.closing-filter-toggle.active {
+    background: #5f2265;
+    color: #fff;
+    border-color: #5f2265;
+}
+
+.closing-actions,
+.correction-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 190px;
+}
+
+.closing-action-btn {
+    border: 0;
+    border-radius: 7px;
+    padding: 7px 9px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.closing-action-btn:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+}
+
+.closing-action-btn.complete { background: #218838; }
+.closing-action-btn.cancel { background: #c82333; }
+.closing-action-btn.noshow { background: #6c3483; }
+.closing-action-btn:disabled { opacity: 0.6; cursor: wait; }
+
+.closing-row-updating {
+    opacity: 0.55;
+    transition: opacity 0.2s ease;
+}
+
+.closing-row-complete {
+    opacity: 0;
+    transform: translateX(12px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.diner-reliability {
+    display: block;
+    margin-top: 5px;
+    color: #555;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.correction-window {
+    flex-basis: 100%;
+    color: #856404;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.ops-director-consent {
+    margin: 12px 0;
+    padding: 12px 14px;
+    background: #f8f6f9;
+    border-radius: 8px;
+}
+
+.ops-director-consent label {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 0;
+    color: #444;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.ops-director-consent input {
+    flex: 0 0 auto;
+    margin-top: 4px;
+}
 
 /* Pagination */
 .pagination-container {

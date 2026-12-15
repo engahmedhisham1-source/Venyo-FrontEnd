@@ -380,6 +380,32 @@
                             <button type="button" class="btn-save-settings" id="btn-save-ladder"><i class="fa fa-save"></i> Save ladder and badges</button>
                         </div>
                     </div>
+
+                    <div class="settings-section wow fadeInUp" id="section-ops-director">
+                        <h3 class="section-title"><i class="fa fa-user-circle"></i> Operations Director</h3>
+                        <p class="text-muted small">Add a contact for open-booking and reservation-closing reminders. Consent is required when a phone number is provided.</p>
+                        <form id="ops-director-form">
+                            <div class="form-row">
+                                <div class="form-group-settings">
+                                    <label for="ops_director_name">Name</label>
+                                    <input type="text" id="ops_director_name" class="venyo-standard-input" maxlength="120">
+                                </div>
+                                <div class="form-group-settings">
+                                    <label for="ops_director_phone">Phone</label>
+                                    <input type="tel" id="ops_director_phone" class="venyo-standard-input" maxlength="40">
+                                </div>
+                            </div>
+                            <div class="ops-director-consent">
+                                <label for="ops_director_consent">
+                                    <input type="checkbox" id="ops_director_consent">
+                                    <span id="ops-director-consent-copy">I agree that Venyo may contact the Operations Director about open bookings and closing reminders.</span>
+                                </label>
+                            </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn-save-settings"><i class="fa fa-save"></i> Save Operations Director</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
 
                 <!-- Security Tab -->
