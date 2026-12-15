@@ -15,6 +15,7 @@ $(document).ready(function() {
         id: reservationId,
         reviewData: null,
         wantsReview: urlParams.get('review') === '1',
+        paymentStatus: urlParams.get('payment'),
 
         init: function() {
             if (typeof VENYO_UI !== 'undefined' && VENYO_UI.ensureAlertStyles) {
@@ -27,6 +28,7 @@ $(document).ready(function() {
             // screen; if there is no token this resolves immediately.
             VENYO_AUTH.signInFromEmailLink().always(() => {
                 this.loadReservation();
+                this.handlePaymentStatus();
             });
         },
 
@@ -96,6 +98,7 @@ $(document).ready(function() {
             $('#resTime').text(res.formatted_time);
             $('#resGuests').text(`${res.guests_count} People`);
             this.renderTreatNotice(res);
+            this.renderTableDeposit(res);
             
             if (res.restaurant.cover_photo_url) {
                 $('#resImage').attr('src', res.restaurant.cover_photo_url);
@@ -305,6 +308,126 @@ $(document).ready(function() {
                 $('#preorderSection').hide();
                 $('#orderedItemsSection').hide();
             }
+        },
+
+        // Release E2: Paymob returns here with ?payment=success|failed after a
+        // table-deposit payment (PaymentCallbackController). Mirror pre-order.js.
+        handlePaymentStatus: function() {
+            const payment = this.paymentStatus;
+            if (!payment || !['success', 'failed'].includes(payment)) {
+                return;
+            }
+
+            const removePaymentParam = () => {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('payment');
+                window.history.replaceState({}, document.title, url.toString());
+            };
+
+            if (payment === 'success') {
+                Swal.fire({
+                    title: '<div class="swal-title-advanced">Deposit Paid</div>',
+                    html: `
+                        <div class="swal-content-advanced text-center">
+                            <div class="va-status-orb is-success"><i class="fas fa-check"></i></div>
+                            <h4>Table deposit confirmed</h4>
+                            <p>Your table deposit was paid successfully. Your table is secured — we can't wait to host you!</p>
+                        </div>
+                    `,
+                    width: '480px',
+                    confirmButtonText: 'Great, thanks',
+                    confirmButtonColor: '#5f2265',
+                    customClass: {
+                        popup: 'venyo-customer-modal swal-popup-advanced success-glow',
+                        confirmButton: 'swal-btn-advanced'
+                    }
+                }).then(removePaymentParam);
+            } else {
+                Swal.fire({
+                    title: '<div class="swal-title-advanced">Payment Failed</div>',
+                    html: `
+                        <div class="swal-content-advanced text-center">
+                            <div class="va-status-orb is-danger"><i class="fas fa-times"></i></div>
+                            <h4>Deposit payment declined</h4>
+                            <p>We could not process your table deposit payment. If this booking shows a deposit due, you can try paying again from this page.</p>
+                        </div>
+                    `,
+                    width: '480px',
+                    confirmButtonText: 'Try again later',
+                    confirmButtonColor: '#5f2265',
+                    customClass: {
+                        popup: 'venyo-customer-modal swal-popup-advanced',
+                        confirmButton: 'swal-btn-advanced'
+                    }
+                }).then(removePaymentParam);
+            }
+        },
+
+        // Release E2 (G): table deposit box. Only rendered when the booking has
+        // a deposit status; the Pay button appears only when the server says
+        // table_deposit_payable (accepted, or hold at an auto-accept restaurant).
+        renderTableDeposit: function(res) {
+            const $box = $('#tableDepositSection');
+            const $body = $('#tableDepositBody');
+            const hidden = ['canceled', 'cancelled', 'rejected'];
+            if (!res.table_deposit_status || hidden.includes(res.status)) {
+                $box.hide();
+                $body.empty();
+                return;
+            }
+
+            const esc = (v) => $('<div>').text(v == null ? '' : String(v)).html();
+            const amount = parseFloat(res.table_deposit_amount) || 0;
+            const money = `EGP ${amount.toFixed(2)}`;
+            const status = res.table_deposit_status;
+            let html = '';
+
+            if (status === 'pending') {
+                html += `<div style="margin-bottom:6px;"><strong><i class="fas fa-wallet" style="color:#5f2265;"></i> Deposit due:</strong> ${money}</div>`;
+                if (res.table_deposit_payable) {
+                    html += '<div style="font-size:13px;color:#777;margin-bottom:12px;">Please pay this deposit to secure your table.</div>';
+                    html += `<button type="button" id="payTableDepositBtn" onclick="VENYO_RESERVATION_DETAILS.payTableDeposit()" class="btn btn-primary btn-block py-2" style="background: var(--venyo-gold); border:none; border-radius:12px; font-weight:800; color:#000;"><i class="fas fa-lock mr-2"></i> Pay ${money}</button>`;
+                } else {
+                    html += '<div style="font-size:13px;color:#777;">This deposit will be available to pay once your reservation is confirmed.</div>';
+                }
+            } else if (status === 'paid') {
+                const paidAt = res.table_deposit_paid_at ? new Date(res.table_deposit_paid_at).toLocaleString() : '';
+                html += `<div style="margin-bottom:6px;"><strong><i class="fas fa-circle-check" style="color:#28a745;"></i> Deposit paid:</strong> ${money}</div>`;
+                if (paidAt) html += `<div style="font-size:13px;color:#777;">Paid on ${esc(paidAt)}</div>`;
+            } else if (status === 'waived_vip') {
+                html += '<div><strong><i class="fas fa-crown" style="color:#b8860b;"></i> Deposit waived</strong> <span style="color:#777;">— as a VIP guest, no table deposit is required for this booking.</span></div>';
+            } else if (status === 'replaced_by_preorder') {
+                html += '<div><strong><i class="fas fa-circle-check" style="color:#28a745;"></i> Deposit covered</strong> <span style="color:#777;">— your paid pre-order covers this table deposit, nothing extra is due.</span></div>';
+            } else if (status === 'failed') {
+                html += '<div><strong><i class="fas fa-triangle-exclamation" style="color:#c62828;"></i> Deposit payment failed</strong> <span style="color:#777;">— please try paying again, or contact the restaurant.</span></div>';
+            } else {
+                html += `<div><strong>Table deposit:</strong> ${esc(status)}${amount > 0 ? ` (${money})` : ''}</div>`;
+            }
+
+            $body.html(html);
+            $box.show();
+        },
+
+        // Release E2: ask the server for a Paymob iframe, then redirect there.
+        // Paymob returns to this page with ?payment=success|failed (handled above).
+        payTableDeposit: function() {
+            const $btn = $('#payTableDepositBtn');
+            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-2"></i> Preparing secure payment...');
+
+            VENYO_API.post(`/customer/reservations/${this.id}/table-deposit/pay`, {}, true)
+                .done((response) => {
+                    if (response.success && response.data && response.data.iframe_url) {
+                        window.location.href = response.data.iframe_url;
+                    } else {
+                        VENYO_UI.showToast('Unable to load payment. Please try again.', 'danger');
+                        $btn.prop('disabled', false).html('<i class="fas fa-lock mr-2"></i> Pay table deposit');
+                    }
+                })
+                .fail((xhr) => {
+                    const errorMsg = xhr.responseJSON?.message || 'Failed to initiate payment.';
+                    VENYO_UI.showToast(errorMsg, 'danger');
+                    $btn.prop('disabled', false).html('<i class="fas fa-lock mr-2"></i> Pay table deposit');
+                });
         },
 
         viewOrderDetails: function(orderId) {

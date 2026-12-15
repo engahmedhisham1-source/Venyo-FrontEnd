@@ -21,6 +21,12 @@ class Reservation extends Model
         'reservation_date',
         'reservation_time',
         'guests_count',
+        // Release E2: table deposit
+        'table_deposit_amount',
+        'table_deposit_status',
+        'table_deposit_paid_at',
+        'table_deposit_payment_transaction_id',
+        'table_deposit_payout_id',
         'occasion',
         'instagram_handle',
         'special_request',
@@ -51,6 +57,11 @@ class Reservation extends Model
     protected $casts = [
         'reservation_date' => 'date',
         'subscribe_newsletter' => 'boolean',
+        // Release E2: table deposit
+        'table_deposit_amount' => 'decimal:2',
+        'table_deposit_paid_at' => 'datetime',
+        'table_deposit_payment_transaction_id' => 'integer',
+        'table_deposit_payout_id' => 'integer',
         'locked_until' => 'datetime',
         'completed_at' => 'datetime',
         'requested_at' => 'datetime',
@@ -189,6 +200,12 @@ class Reservation extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    /** Release E2: the weekly payout line that pays this booking's table deposit. */
+    public function tableDepositPayout(): BelongsTo
+    {
+        return $this->belongsTo(Payout::class, 'table_deposit_payout_id');
     }
 
     public function getActivitylogOptions(): LogOptions

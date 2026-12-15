@@ -462,4 +462,60 @@ class ReservationController extends BaseController
             return $this->error('Failed to initiate payment. Please try again.', 500);
         }
     }
+
+    /** Release E2: initiate Paymob payment for a reservation's table deposit (0% Venyo commission). */
+    public function initiateTableDepositPayment(Request $request, string $id): JsonResponse
+    {
+        $decodedId = Reservation::decodeId($id) ?? (is_numeric($id) ? (int) $id : null);
+        if (!$decodedId) {
+            return $this->error('Invalid reservation id.', 422);
+        }
+
+        $reservation = Reservation::with(['restaurant', 'user'])
+            ->where('id', $decodedId)
+            ->where('user_id', $request->user()->id)
+            ->first();
+
+        if (!$reservation) {
+            return $this->error('Reservation not found.', 404);
+        }
+
+        // Only accept payment when a deposit is actually required and pending
+        if ($reservation->table_deposit_status !== 'pending') {
+            return $this->error('No table deposit is due for this reservation.', 422);
+        }
+
+        $amount = (float) $reservation->table_deposit_amount;
+        if ($amount <= 0) {
+            return $this->error('Invalid table deposit amount.', 422);
+        }
+
+        // Manual-accept restaurants: diner pays only after the restaurant accepts.
+        // Auto-accept restaurants: booking is in hold; paying now moves it to accepted.
+        $restaurant = $reservation->restaurant;
+        if (!$restaurant) {
+            return $this->error('Restaurant not found.', 404);
+        }
+        if (!$restaurant->auto_accept && $reservation->status !== 'accepted') {
+            return $this->error('Table deposit can only be paid after the restaurant accepts your booking.', 422);
+        }
+
+        try {
+            $paymobService = app(\App\Services\PaymobService::class);
+            $paymentResult = $paymobService->createTableDepositPayment($reservation);
+
+            return $this->success([
+                'reservation_id' => $reservation->hashed_id,
+                'table_deposit_amount' => $amount,
+                'iframe_url' => $paymentResult['iframe_url'],
+                'transaction_id' => $paymentResult['transaction_id'],
+            ], 'Table deposit payment initiated.');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::channel('billing')->error('Table deposit payment initiation failed', [
+                'reservation_id' => $reservation->id,
+                'error' => $e->getMessage(),
+            ]);
+            return $this->error('Failed to initiate table deposit payment. Please try again.', 500);
+        }
+    }
 }

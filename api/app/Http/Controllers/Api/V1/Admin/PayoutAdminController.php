@@ -100,7 +100,7 @@ class PayoutAdminController extends BaseController
     public function batch(int $id): JsonResponse
     {
         $batch = PayoutBatch::findOrFail($id);
-        $lines = $batch->payouts()->with(['restaurant', 'paidOrders.reservation'])->orderBy('id')->get()
+        $lines = $batch->payouts()->with(['restaurant', 'paidOrders.reservation', 'paidTableDeposits'])->orderBy('id')->get()
             ->map(fn(Payout $p) => $this->line($p) + [
                 'orders_detail' => $p->paidOrders->map(fn($o) => [
                     'order_number' => $o->order_number,
@@ -110,6 +110,15 @@ class PayoutAdminController extends BaseController
                     'venyo' => (float) $o->venyo_commission,
                     'share' => (float) $o->restaurant_share,
                     'booking_status' => $o->reservation?->status,
+                ])->values(),
+                // Release E2: the table deposits this line pays (100% to the restaurant).
+                'table_deposits_detail' => $p->paidTableDeposits->map(fn($r) => [
+                    'reservation_id' => $r->id,
+                    'date' => optional($r->reservation_date)->format('Y-m-d'),
+                    'guests_count' => (int) $r->guests_count,
+                    'table_deposit_amount' => (float) $r->table_deposit_amount,
+                    'table_deposit_paid_at' => $r->table_deposit_paid_at?->toIso8601String(),
+                    'booking_status' => $r->status,
                 ])->values(),
             ]);
 
@@ -185,6 +194,9 @@ class PayoutAdminController extends BaseController
             'orders' => (int) $p->orders_count,
             'paid_online' => round((float) (clone $orders)->sum('online_amount'), 2),
             'venyo' => round((float) (clone $orders)->sum('venyo_commission'), 2),
+            // Release E2: table deposits paid in this line (100% to the restaurant, no commission).
+            'table_deposits' => (int) $p->paidTableDeposits()->count(),
+            'table_deposit_paid' => round((float) $p->paidTableDeposits()->sum('table_deposit_amount'), 2),
             'due' => (float) $p->amount,
             'status' => match ($p->status) {
                 'scheduled' => 'Ready',

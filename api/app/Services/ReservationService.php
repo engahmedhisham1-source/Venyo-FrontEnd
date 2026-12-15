@@ -212,6 +212,25 @@ class ReservationService
             'acceptance_type' => $restaurant->auto_accept ? 'auto' : null,
         ]));
 
+        // Release E2: apply table deposit rules.
+        // - If deposit required & pending, auto-accept restaurants keep booking in 'hold'
+        //   until payment is confirmed (Paymob callback moves it to accepted/auto).
+        // - Manual-accept restaurants: booking submits as 'pending' with no payment yet;
+        //   diner pays only after restaurant accepts.
+        $reservation->refresh();
+        \App\Services\TableDepositService::applyToReservation($reservation, $reservation->user_id);
+        $reservation->refresh();
+
+        if ($reservation->table_deposit_status === 'pending' && $restaurant->auto_accept) {
+            // Keep in hold until Paymob success callback transitions to accepted/auto
+            $reservation->update([
+                'status' => 'hold',
+                'acceptance_type' => null,
+                'requested_at' => null,
+            ]);
+            $reservation->refresh();
+        }
+
         return $reservation;
     }
 

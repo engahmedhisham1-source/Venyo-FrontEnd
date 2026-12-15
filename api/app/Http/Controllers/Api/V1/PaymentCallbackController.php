@@ -185,7 +185,9 @@ class PaymentCallbackController extends Controller
         // Only activate from GET redirect if HMAC is verified (security)
         if ($success && $hmacValid) {
             try {
-                if ($transaction->payable_type === 'order') {
+                if ($transaction->payable_type === 'reservation') {
+                    $this->paymobService->activateReservationTableDeposit($transaction);
+                } elseif ($transaction->payable_type === 'order') {
                     $this->paymobService->activateOrder($transaction);
                 } elseif ($transaction->invoice && $transaction->invoice->credits) {
                     // Release B: a campaign credit top-up
@@ -233,6 +235,16 @@ class PaymentCallbackController extends Controller
                 $reservationHashedId = $order->reservation->hashed_id;
                 $frontendBaseUrl = rtrim(config('app.frontend_url', 'https://venyo.site'), '/');
                 $customerUrl = "{$frontendBaseUrl}/customer/pre-order.html?reservation_id={$reservationHashedId}&payment=" . ($success ? 'success' : 'failed');
+                return redirect($customerUrl);
+            }
+        }
+
+        // Release E2: table-deposit payment - return to the reservation details page
+        if ($transaction->payable_type === 'reservation') {
+            $reservation = \App\Models\Reservation::find($transaction->payable_id);
+            if ($reservation) {
+                $frontendBaseUrl = rtrim(config('app.frontend_url', 'https://venyo.site'), '/');
+                $customerUrl = "{$frontendBaseUrl}/customer/reservation-details.html?reservation_id={$reservation->hashed_id}&payment=" . ($success ? 'success' : 'failed');
                 return redirect($customerUrl);
             }
         }

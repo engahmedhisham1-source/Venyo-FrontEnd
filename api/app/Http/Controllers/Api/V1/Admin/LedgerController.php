@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Order;
 use App\Models\Payout;
+use App\Models\Reservation;
 use App\Models\Setting;
 use App\Services\WeeklyPayoutService;
 use Illuminate\Http\JsonResponse;
@@ -95,8 +96,12 @@ class LedgerController extends BaseController
             $rows = $rows->filter(fn($r) => $r['transfer'] === $wanted)->values();
         }
 
+        // Release E2: paid table deposits owed now (100% to the restaurant, no commission).
+        $tableDeposits = $this->tableDepositRows($tz);
+
         return $this->success([
             'rows' => $rows->values(),
+            'table_deposits' => $tableDeposits,
             'totals' => $this->totals($rows),
             'truncated' => $truncated,
             'transfer_names' => self::TRANSFER_NAMES,
@@ -126,6 +131,8 @@ class LedgerController extends BaseController
                     }
                     $per[$key]['deposits']++;
                     $share = $r['restaurant_share'];
+                    // Release E2: table deposits on the same reservation add their full amount.
+                    $share += (float) ($r['table_deposit_amount'] ?? 0);
                     if (in_array($r['transfer'], self::OWED_NOW, true)) {
                         $per[$key]['owed_now'] += $share;
                     } elseif ($r['transfer'] === 'coming') {
@@ -195,6 +202,10 @@ class LedgerController extends BaseController
             'rewards' => round((float) ($o->points_discount ?? 0) + (float) ($o->voucher_discount ?? 0), 2),
             'restaurant_share' => round((float) $o->restaurant_share, 2),
             'pay_at_restaurant' => round((float) $o->remaining_amount, 2),
+            // Release E2: the table deposit paid on this booking (100% to the restaurant, no commission).
+            'table_deposit_amount' => (float) ($res?->table_deposit_amount ?? 0),
+            'table_deposit_status' => $res?->table_deposit_status,
+            'table_deposit_paid_at' => $res?->table_deposit_paid_at?->setTimezone($tz)->toIso8601String(),
             'payment_status' => $o->payment_status,
             'transfer' => $transfer,
             'transfer_name' => self::TRANSFER_NAMES[$transfer],
@@ -266,5 +277,62 @@ class LedgerController extends BaseController
             'restaurant_share' => $sum('restaurant_share'),
             'owed_now' => $owed,
         ];
+    }
+
+    /**
+     * Release E2: paid table deposits (100% to the restaurant, 0% commission).
+     * One row per reservation with a paid table deposit, with the same transfer state
+     * as the ledger columns (owed / scheduled / failed / coming / on_hold / sent).
+     */
+    private function tableDepositRows(string $tz): array
+    {
+        $weekly = app(WeeklyPayoutService::class);
+
+        $reservations = Reservation::query()
+            ->where('table_deposit_status', 'paid')
+            ->where('table_deposit_amount', '>', 0)
+            ->with(['restaurant:id,name_en', 'user:id,name,email', 'tableDepositPayout.batch'])
+            ->orderByDesc('table_deposit_paid_at')
+            ->limit(self::MAX_ROWS)
+            ->get();
+
+        return $reservations->map(function (Reservation $r) use ($tz, $weekly) {
+            $payout = $r->tableDepositPayout;
+            if ($payout) {
+                $transfer = match ($payout->status) {
+                    'scheduled' => 'scheduled',
+                    'success', 'pending', 'processing' => 'sent',
+                    default => 'failed',
+                };
+            } elseif (in_array($r->status, WeeklyPayoutService::PAYABLE_STATUSES, true)) {
+                $moment = $weekly->reservationBookingMoment($r);
+                $transfer = ($moment && $moment->greaterThan(\Carbon\Carbon::now(WeeklyPayoutService::TZ)))
+                    ? 'coming'
+                    : 'owed';
+            } elseif (in_array($r->status, ['canceled', 'cancelled', 'rejected'], true)) {
+                $transfer = 'on_hold';
+            } else {
+                $transfer = 'coming';
+            }
+
+            return [
+                'reservation_id' => $r->id,
+                'restaurant_id' => $r->restaurant_id,
+                'restaurant' => $r->restaurant?->name_en ?? ('Restaurant #' . $r->restaurant_id),
+                'booker' => $r->user?->name ?? '-',
+                'booker_email' => $r->user?->email,
+                'booking_date' => $r->reservation_date ? $r->reservation_date->format('Y-m-d') . ' ' . substr((string) $r->reservation_time, 0, 5) : null,
+                'booking_status' => $r->status,
+                'guests_count' => (int) $r->guests_count,
+                'table_deposit_amount' => round((float) $r->table_deposit_amount, 2),
+                'table_deposit_status' => $r->table_deposit_status,
+                'table_deposit_paid_at' => $r->table_deposit_paid_at?->setTimezone($tz)->toIso8601String(),
+                'venyo_commission' => 0.0,
+                'restaurant_share' => round((float) $r->table_deposit_amount, 2),
+                'transfer' => $transfer,
+                'transfer_name' => self::TRANSFER_NAMES[$transfer],
+                'payout_id' => $payout?->id,
+            ];
+        })->values()->all();
     }
 }

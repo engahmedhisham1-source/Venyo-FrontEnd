@@ -101,6 +101,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/capacity', [TimeSlotController::class, 'updateCapacity']);
         Route::put('/{id}/capacity', [TimeSlotController::class, 'updateSlotCapacity'])->whereNumber('id'); // Release B
         Route::post('/toggle-availability', [TimeSlotController::class, 'toggleAvailability']);
+        Route::post('/table-deposit-required', [TimeSlotController::class, 'updateTableDepositRequired']); // Release E2
         Route::delete('/{id}', [TimeSlotController::class, 'destroy']);
     });
 

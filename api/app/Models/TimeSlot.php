@@ -18,10 +18,12 @@ class TimeSlot extends Model
     /** Statuses that consume a booking slot toward the daily cap. */
     public const CAPACITY_STATUSES = ['hold', 'pending', 'accepted', 'completed'];
 
-    protected $fillable = ['restaurant_id', 'start_time', 'archived_at', 'capacity'];
+    protected $fillable = ['restaurant_id', 'start_time', 'archived_at', 'capacity', 'table_deposit_required'];
 
     protected $casts = [
         'archived_at' => 'datetime',
+        // Release E2: whether this recurring time slot requires a table deposit
+        'table_deposit_required' => 'boolean',
     ];
 
     /**

@@ -60,6 +60,12 @@ class TimeSlotController extends BaseController
                     // Release B: own capacity (null = the restaurant's number) and the choice for this date
                     'own_capacity' => (int) $slot->capacity > 0 ? (int) $slot->capacity : null,
                     'access' => $reservationService->accessOf($slot, $date),
+                    // Release E2: effective table-deposit requirement for this date
+                    // (per-date exception overrides the slot default) + the slot default itself.
+                    'table_deposit_required' => $exception && $exception->table_deposit_required !== null
+                        ? (bool) $exception->table_deposit_required
+                        : (bool) $slot->table_deposit_required,
+                    'slot_table_deposit_required' => (bool) $slot->table_deposit_required,
                 ];
             });
 
@@ -263,4 +269,50 @@ class TimeSlotController extends BaseController
                 : 'Time slot template deleted successfully'
         );
     }
+
+    /** Release E2: toggle table_deposit_required for a recurring time slot (no date) or per-date exception. */
+    public function updateTableDepositRequired(Request $request): JsonResponse
+    {
+        $restaurant = $request->user()->restaurant;
+        if (!$restaurant) {
+            return $this->error('Restaurant profile not found', 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'slot_id' => 'required',
+            'table_deposit_required' => 'required|boolean',
+            'date' => 'nullable|date',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationError($validator->errors());
+        }
+
+        $slot = $restaurant->slots()->find($request->slot_id);
+        if (!$slot) {
+            return $this->error('Time slot not found or access denied.', 404);
+        }
+
+        if ($request->filled('date')) {
+            // Per-date exception: create or update TimeSlotException row
+            // Per-date exception: change ONLY the deposit flag. The slot's
+            // availability/access for this date must stay untouched.
+            $exception = $restaurant->slotExceptions()->firstOrNew([
+                'time_slot_id' => $request->slot_id,
+                'exception_date' => $request->date,
+            ]);
+            if (!$exception->exists) {
+                $exception->is_active = true;
+                $exception->access = 'open';
+            }
+            $exception->table_deposit_required = $request->boolean('table_deposit_required');
+            $exception->save();
+            return $this->success($exception, 'Table deposit requirement updated for ' . $request->date);
+        } else {
+            // Update the base slot's table_deposit_required column directly
+            $slot->update(['table_deposit_required' => $request->boolean('table_deposit_required')]);
+            return $this->success(['table_deposit_required' => $slot->table_deposit_required], 'Table deposit requirement updated for slot');
+        }
+    }
+
 }

@@ -49,6 +49,15 @@ class CustomerReservationResource extends JsonResource
             'dietary_preferences' => $this->dietary_preferences,
             'allergies' => $this->allergies,
             'status' => $this->status,
+            // Release E2: table deposit. `table_deposit_payable` mirrors the server rule in
+            // Customer\ReservationController::initiateTableDepositPayment (pending + amount > 0,
+            // accepted bookings, or hold bookings at auto-accept restaurants).
+            'table_deposit_amount' => $this->table_deposit_amount !== null ? (float) $this->table_deposit_amount : null,
+            'table_deposit_status' => $this->table_deposit_status,
+            'table_deposit_paid_at' => $this->table_deposit_paid_at?->toIso8601String(),
+            'table_deposit_payable' => $this->table_deposit_status === 'pending'
+                && (float) $this->table_deposit_amount > 0
+                && ($this->status === 'accepted' || ($this->status === 'hold' && (bool) $restaurant?->auto_accept)),
             'treat_due' => $treats['treat'],
             'badge_perk' => $treats['badge_perk'],
             'visit_number' => $treats['visit_number'],

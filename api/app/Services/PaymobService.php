@@ -443,12 +443,17 @@ class PaymobService
                 'failure_reason' => $failureReason,
             ]);
 
-            // If successful, activate the subscription or promotion
+            // If successful, activate the table deposit (reservation) or subscription/promotion/pre-order
             if ($success) {
-                // Determine if this is a promotion, subscription, or pre-order payment
+                // Determine if this is a reservation table deposit, order, invoice credit, promotion, or subscription
                 $payableType = $transaction->payable_type;
 
-                if ($payableType === 'order') {
+                if ($payableType === 'reservation') {
+                    // Release E2: mark table deposit paid and transition the reservation status.
+                    // For auto-accept restaurants, move from hold -> accepted with acceptance_type='auto'
+                    // after Paymob success; for manual-accept, stay pending until the restaurant accepts.
+                    $this->activateReservationTableDeposit($transaction);
+                } elseif ($payableType === 'order') {
                     $this->activateOrder($transaction);
                 } else {
                     $invoice = $transaction->invoice;
@@ -643,6 +648,59 @@ class PaymobService
             'promotion_id' => $promotion->id,
         ]);
     }
+    /**
+     * Release E2: mark table deposit paid after a successful Paymob callback.
+     * If the restaurant auto-accepts, move hold -> accepted with acceptance_type='auto'.
+     *
+     * @param PaymentTransaction $transaction
+     */
+    public function activateReservationTableDeposit(PaymentTransaction $transaction): void
+    {
+        if ($transaction->payable_type !== 'reservation') {
+            return;
+        }
+
+        $reservation = \App\Models\Reservation::where('id', $transaction->payable_id)
+            ->with('restaurant')->lockForUpdate()
+            ->first();
+
+        if (!$reservation) {
+            \Illuminate\Support\Facades\Log::channel('billing')->warning('No reservation found for table deposit', [
+                'transaction_id' => $transaction->id,
+                'reservation_id' => $transaction->payable_id,
+            ]);
+            return;
+        }
+
+        if ($reservation->table_deposit_status === 'paid') {
+            return;
+        }
+
+        $update = [
+            'table_deposit_status' => 'paid',
+            'table_deposit_paid_at' => now(),
+            'table_deposit_payment_transaction_id' => $transaction->id,
+        ];
+
+        $reservation->update($update);
+
+        if ($reservation->restaurant && $reservation->restaurant->auto_accept && $reservation->status === 'hold') {
+            $reservation->update([
+                'status' => 'accepted',
+                'acceptance_type' => 'auto',
+                'requested_at' => now(),
+            ]);
+            $reservation->refresh();
+        }
+
+        // Release E2: a paid table deposit counts as the pre-order replacement too.
+        \App\Services\TableDepositService::applyPreOrderReplacement($reservation);
+
+        \Illuminate\Support\Facades\Log::channel('billing')->info('Table deposit activated via Paymob', [
+            'transaction_id' => $transaction->id,
+            'reservation_id' => $reservation->id,
+        ]);
+    }
 
     /**
      * Activate order after successful payment.
@@ -680,6 +738,10 @@ class PaymobService
 
         // Notify restaurant owner about paid pre-order
         $reservation = $order->reservation;
+        if ($reservation) {
+            // Release E2: a paid pre-order replaces an unpaid (pending) table deposit.
+            \App\Services\TableDepositService::applyPreOrderReplacement($reservation);
+        }
         if ($reservation && $reservation->restaurant && $reservation->restaurant->owner) {
             $reservation->restaurant->owner->notifyNow(
                 new \App\Notifications\PreOrderPaid($reservation)
@@ -901,6 +963,121 @@ class PaymobService
 
         Log::channel('billing')->info('Pre-Order Payment Initiated', [
             'order_id' => $order->id,
+            'transaction_id' => $transaction->id,
+            'paymob_order_id' => $paymobOrderId,
+        ]);
+
+        return [
+            'iframe_url' => $this->getIframeUrl($paymentKey),
+            'transaction_id' => $transaction->id,
+        ];
+    }
+
+    /**
+     * Release E2: create a Paymob payment for a reservation's table deposit.
+     * payable_type='reservation', payable_id=reservation.id, 0% Venyo commission.
+     *
+     * @param \App\Models\Reservation $reservation
+     * @return array{iframe_url: string, transaction_id: int}
+     * @throws Exception
+     */
+    public function createTableDepositPayment(\App\Models\Reservation $reservation): array
+    {
+        $token = $this->authenticate();
+        $restaurant = $reservation->restaurant;
+        $customer = $reservation->user;
+
+        if (!$restaurant) {
+            throw new Exception('Restaurant not found for table deposit');
+        }
+
+        $amountCents = (int) round((float) $reservation->table_deposit_amount * 100);
+        if ($amountCents <= 0) {
+            throw new Exception('Invalid table deposit amount');
+        }
+
+        $merchantOrderId = 'TD-' . $reservation->id . '-' . time();
+
+        $orderResponse = Http::timeout(30)->post("{$this->baseUrl}/ecommerce/orders", [
+            'auth_token' => $token,
+            'delivery_needed' => false,
+            'amount_cents' => $amountCents,
+            'currency' => 'EGP',
+            'merchant_order_id' => $merchantOrderId,
+            'items' => [
+                [
+                    'name' => 'Table deposit for ' . $restaurant->name_en,
+                    'amount_cents' => $amountCents,
+                    'quantity' => 1,
+                ],
+            ],
+        ]);
+
+        if (!$orderResponse->successful()) {
+            Log::channel('billing')->error('Paymob Table Deposit Order Creation Failed', [
+                'reservation_id' => $reservation->id,
+                'status' => $orderResponse->status(),
+                'body' => $orderResponse->body(),
+            ]);
+            throw new Exception('Failed to create Paymob order for table deposit');
+        }
+
+        $paymobOrderId = $orderResponse->json('id');
+
+        $billingData = [
+            'first_name' => $customer?->name ?? 'Guest',
+            'last_name' => 'Customer',
+            'email' => $customer?->email ?? 'guest@venyo.com',
+            'phone_number' => $this->formatPhoneNumber($customer?->phone ?? '+201000000000'),
+            'apartment' => 'N/A',
+            'floor' => 'N/A',
+            'street' => 'N/A',
+            'building' => 'N/A',
+            'shipping_method' => 'N/A',
+            'postal_code' => 'N/A',
+            'city' => 'Cairo',
+            'state' => 'Cairo',
+            'country' => 'EG',
+        ];
+
+        $keyResponse = Http::timeout(30)->post("{$this->baseUrl}/acceptance/payment_keys", [
+            'auth_token' => $token,
+            'amount_cents' => $amountCents,
+            'expiration' => config('paymob.payment_key_expiration', 3600),
+            'order_id' => $paymobOrderId,
+            'billing_data' => $billingData,
+            'currency' => 'EGP',
+            'integration_id' => (int) $this->integrationId,
+            'lock_order_when_paid' => true,
+        ]);
+
+        if (!$keyResponse->successful()) {
+            Log::channel('billing')->error('Paymob Table Deposit Payment Key Failed', [
+                'reservation_id' => $reservation->id,
+                'paymob_order_id' => $paymobOrderId,
+                'status' => $keyResponse->status(),
+                'body' => $keyResponse->body(),
+            ]);
+            throw new Exception('Failed to generate payment key for table deposit');
+        }
+
+        $paymentKey = $keyResponse->json('token');
+
+        $transaction = PaymentTransaction::create([
+            'restaurant_id' => $restaurant->id,
+            'invoice_id' => null,
+            'paymob_order_id' => $paymobOrderId,
+            'amount' => $reservation->table_deposit_amount,
+            'currency' => 'EGP',
+            'status' => 'pending',
+            'payable_type' => 'reservation',
+            'payable_id' => $reservation->id,
+        ]);
+
+        $reservation->update(['table_deposit_payment_transaction_id' => $transaction->id]);
+
+        Log::channel('billing')->info('Table Deposit Payment Initiated', [
+            'reservation_id' => $reservation->id,
             'transaction_id' => $transaction->id,
             'paymob_order_id' => $paymobOrderId,
         ]);

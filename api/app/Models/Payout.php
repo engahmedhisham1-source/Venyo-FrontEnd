@@ -60,4 +60,10 @@ class Payout extends Model
     {
         return $this->hasMany(Order::class, 'payout_id');
     }
+
+    /** Release E2: the paid table deposits (reservations) a weekly line pays. */
+    public function paidTableDeposits(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Reservation::class, 'table_deposit_payout_id');
+    }
 }

@@ -80,6 +80,8 @@ class ProfileController extends BaseController
             'dress_code' => 'nullable|string',
             'seating_options' => 'nullable|string',
             'main_chef' => 'nullable|string|max:255',
+            // Release E2: table deposit amount per guest (null = off; allowed: 50,100,150,200,300,400,500)
+            'table_deposit_amount' => 'nullable|integer|in:50,100,150,200,300,400,500',
             'bank_name' => 'nullable|string|max:255',
             'account_number' => 'nullable|string|max:50',
             'iban' => 'nullable|string|max:50',
@@ -166,7 +168,9 @@ class ProfileController extends BaseController
             'main_chef',
             'bank_name',
             'account_number',
-            'iban'
+            'iban',
+            // Release E2: table deposit amount
+            'table_deposit_amount'
         ]));
 
         // Release E1: save Operations Director contact and consent details.

@@ -116,6 +116,8 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('throttle:customer-booking');
         Route::post('/order/{id}/retry-payment', [ReservationController::class, 'retryPayment'])
             ->middleware('throttle:customer-booking');
+        Route::post('/{id}/table-deposit/pay', [ReservationController::class, 'initiateTableDepositPayment'])
+            ->middleware('throttle:customer-booking');
     });
 
     // Reviews

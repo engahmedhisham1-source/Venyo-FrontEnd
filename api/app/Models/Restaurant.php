@@ -27,6 +27,9 @@ class Restaurant extends Model
 {
     use HasHashedId, LogsActivity;
 
+    /** Release E2: the allowed per-guest table deposit amounts (EGP); null = table deposit off. */
+    public const TABLE_DEPOSIT_AMOUNTS = [50, 100, 150, 200, 300, 400, 500];
+
     protected $fillable = [
         'owner_id',
         'branch_number', // Release C2 (B112): 1 = main or only restaurant, 2 = 2nd branch, 3 = 3rd or later
@@ -45,6 +48,8 @@ class Restaurant extends Model
         'is_active',
         'is_reservable',
         'auto_accept',
+        // Release E2: per-guest table deposit amount (null = off; allowed: 50,100,150,200,300,400,500)
+        'table_deposit_amount',
         'rating',
         'reviews_count',
         'opening_time',
@@ -103,6 +108,8 @@ class Restaurant extends Model
         'crm_defaults_seeded_at' => 'datetime',
         'ops_director_consent' => 'boolean',
         'ops_director_consent_at' => 'datetime',
+        // Release E2: table deposit amount (nullable integer); null = off
+        'table_deposit_amount' => 'integer',
     ];
 
     /**
